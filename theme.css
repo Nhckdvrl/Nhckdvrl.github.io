@@ -925,5 +925,10 @@ html[data-theme="day"] .blog-row:hover h2 { color: #0f151d; }
 .paper-card--wide { grid-template-columns: minmax(0, 1fr); }
 .paper-card--wide > .paper-figure, .paper-card--wide > :not(.paper-figure) { grid-column: 1; grid-row: auto; }
 .paper-card--wide > .paper-figure { margin: 0 0 24px; padding: 22px 26px; }
-.paper-card--wide .paper-figure img[src*="cvis"] { max-height: none; }
+.paper-card--wide .paper-figure img { max-height: none; }
 .paper-card--wide > :not(.paper-figure):not(.paper-drawer) { max-width: 860px; }
+.figure-zoom { display: block; cursor: zoom-in; border-radius: inherit; }
+.figure-zoom:focus-visible { outline: 2px solid var(--star); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .paper-card--wide > .paper-figure { padding: 10px 8px; margin-bottom: 18px; }
+}
