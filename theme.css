@@ -916,3 +916,14 @@ html[data-theme="day"] .blog-row:hover h2 { color: #0f151d; }
 .paper-card--figure:first-child { border-top: 0; }
 .interest-list { border-top: 0; }
 .paper-card--figure:first-child { padding-top: 12px; }
+
+/* Equal-contribution note after an author list */
+.authors sup { font-size: .72em; margin-left: 1px; color: var(--star); }
+.equal-note { display: inline-block; margin-left: 10px; color: var(--muted); font: 500 11px/1.6 var(--label); letter-spacing: .06em; }
+.paper-card--figure .paper-figure img[src*="cvis"] { max-height: 260px; }
+/* A wide main figure (e.g. C-Vis Figure 2) spans the full row above the text. */
+.paper-card--wide { grid-template-columns: minmax(0, 1fr); }
+.paper-card--wide > .paper-figure, .paper-card--wide > :not(.paper-figure) { grid-column: 1; grid-row: auto; }
+.paper-card--wide > .paper-figure { margin: 0 0 24px; padding: 22px 26px; }
+.paper-card--wide .paper-figure img[src*="cvis"] { max-height: none; }
+.paper-card--wide > :not(.paper-figure):not(.paper-drawer) { max-width: 860px; }
