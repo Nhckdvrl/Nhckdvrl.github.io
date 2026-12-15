@@ -932,3 +932,4 @@ html[data-theme="day"] .blog-row:hover h2 { color: #0f151d; }
 @media (max-width: 640px) {
   .paper-card--wide > .paper-figure { padding: 10px 8px; margin-bottom: 18px; }
 }
+.paper-card--tall .paper-figure img { max-height: 340px; }
