@@ -21,7 +21,7 @@
   }
 
   // Pointer position drives the soft spotlight on cards, at most once per frame.
-  document.querySelectorAll('.card, .blog-row, .project-case').forEach((card) => {
+  document.querySelectorAll('.card').forEach((card) => {
     let pending = 0, x = 0, y = 0;
     card.addEventListener('pointermove', (event) => {
       x = event.clientX; y = event.clientY;
@@ -35,7 +35,7 @@
     }, { passive: true });
   });
 
-  // A highlight glides between navigation links and rests on the current page.
+  // A small light glides under the navigation links and rests on the current page.
   const nav = document.querySelector('.nav-shell nav');
   if (nav) {
     const links = [...nav.querySelectorAll('a')];
@@ -48,8 +48,7 @@
     const moveTo = (link) => {
       if (!link) { glider.style.opacity = '0'; return; }
       glider.style.opacity = '1';
-      glider.style.width = `${link.offsetWidth}px`;
-      glider.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop + (link.offsetHeight - 36) / 2}px)`;
+      glider.style.transform = `translateX(${link.offsetLeft + link.offsetWidth / 2}px)`;
     };
     const rest = () => moveTo(current);
     links.forEach((link) => {
@@ -108,7 +107,7 @@
       toggle.setAttribute('aria-label', `Switch to ${next} mode`);
       toggle.title = `Switch to ${next} mode`;
     }
-    themeColor?.setAttribute('content', theme === 'day' ? '#f4f1ea' : '#0e1623');
+    themeColor?.setAttribute('content', theme === 'day' ? '#e6eef4' : '#070c16');
   };
   if (toggle) {
     applyTheme(root.dataset.theme === 'day' ? 'day' : 'night');
@@ -202,21 +201,5 @@
     const tick = () => clocks.forEach((clock) => { clock.textContent = `${format.format(new Date())} JST`; });
     tick();
     window.setInterval(tick, 30000);
-  }
-
-  // Day theme: the sun sits on its arc at the current hour in Nagoya (06:00 to 18:00).
-  const sun = document.querySelector('.sunpath .sun');
-  if (sun) {
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: 'numeric', hour12: false });
-    const place = () => {
-      const now = Object.fromEntries(parts.formatToParts(new Date()).map((part) => [part.type, part.value]));
-      const hours = (Number(now.hour) % 24) + Number(now.minute) / 60;
-      const t = Math.min(1, Math.max(0, (hours - 6) / 12));
-      const angle = Math.PI * (1 - t);
-      sun.setAttribute('transform', `translate(${(236 + 200 * Math.cos(angle)).toFixed(1)} ${(300 - 280 * Math.sin(angle)).toFixed(1)})`);
-      sun.style.opacity = hours < 6 || hours > 18 ? '.45' : '';
-    };
-    place();
-    window.setInterval(place, 300000);
   }
 })();
