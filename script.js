@@ -92,12 +92,15 @@
   }, { passive: true });
   onScroll();
 
-  // Day / night switch. Without a stored choice the site follows the system setting;
-  // a choice that differs from the system is remembered.
+  // Day / night switch. By default the visitor's clock decides: day from 06:00 to 18:00,
+  // night otherwise. A choice that differs from the clock is remembered; switching back
+  // to what the clock says returns to the default. The inline script in each <head>
+  // applies the same rule before the first paint.
   const root = document.documentElement;
-  const systemLight = window.matchMedia('(prefers-color-scheme: light)');
-  const systemTheme = () => (systemLight.matches ? 'day' : 'night');
-  const storedTheme = () => { try { return localStorage.getItem('xd-theme'); } catch (error) { return null; } };
+  const PICK = 'xd-theme-pick';
+  const clockTheme = () => { const hour = new Date().getHours(); return hour >= 6 && hour < 18 ? 'day' : 'night'; };
+  let memory = null; // stands in when storage is blocked
+  const picked = () => { try { return localStorage.getItem(PICK); } catch (error) { return memory; } };
   const toggle = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const applyTheme = (theme) => {
@@ -114,9 +117,10 @@
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
       const theme = root.dataset.theme === 'day' ? 'night' : 'day';
+      memory = theme === clockTheme() ? null : theme;
       try {
-        if (theme === systemTheme()) localStorage.removeItem('xd-theme');
-        else localStorage.setItem('xd-theme', theme);
+        if (memory) localStorage.setItem(PICK, memory);
+        else localStorage.removeItem(PICK);
       } catch (error) { /* private mode: switch for this page only */ }
       if (reduce || !document.startViewTransition) { applyTheme(theme); return; }
       // The new theme spreads out from the button as a widening circle.
@@ -134,11 +138,14 @@
       }).catch(() => {});
       transition.finished.finally(() => root.classList.remove('theme-switching'));
     });
-    // Follow the system live while no choice is stored.
-    systemLight.addEventListener('change', () => {
-      const stored = storedTheme();
-      if (stored !== 'day' && stored !== 'night') applyTheme(systemTheme());
-    });
+    // An open page follows the clock too, and pages restored from history catch up.
+    const sync = () => {
+      const pick = picked(), theme = pick === 'day' || pick === 'night' ? pick : clockTheme();
+      if (theme !== root.dataset.theme) applyTheme(theme);
+    };
+    window.setInterval(sync, 30000);
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   }
 
   // Papers: Abstract and BibTeX open one at a time; BibTeX copies with one click.
