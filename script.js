@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const zh = () => root.lang.startsWith('zh');
+  const say = (en, cn) => (zh() ? cn : en);
 
   // Sections below the first screen fade in as they enter the viewport.
   // Anything already on screen stays visible, so the first paint is never held back.
@@ -77,6 +80,7 @@
     rest();
     requestAnimationFrame(() => requestAnimationFrame(() => { glider.style.transition = ''; }));
     window.addEventListener('resize', rest, { passive: true });
+    document.addEventListener('xd:lang', rest);
     document.fonts?.ready.then(rest);
   }
 
@@ -112,20 +116,21 @@
   // night otherwise. A choice that differs from the clock is remembered; switching back
   // to what the clock says returns to the default. The inline script in each <head>
   // applies the same rule before the first paint.
-  const root = document.documentElement;
   const PICK = 'xd-theme-pick';
   const clockTheme = () => { const hour = new Date().getHours(); return hour >= 6 && hour < 18 ? 'day' : 'night'; };
   let memory = null; // stands in when storage is blocked
   const picked = () => { try { return localStorage.getItem(PICK); } catch (error) { return memory; } };
   const toggle = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
+  const labelTheme = () => {
+    if (!toggle) return;
+    const next = root.dataset.theme === 'day' ? say('Switch to night mode', '切换到夜间模式') : say('Switch to day mode', '切换到日间模式');
+    toggle.setAttribute('aria-label', next);
+    toggle.title = next;
+  };
   const applyTheme = (theme) => {
     root.dataset.theme = theme;
-    const next = theme === 'day' ? 'night' : 'day';
-    if (toggle) {
-      toggle.setAttribute('aria-label', `Switch to ${next} mode`);
-      toggle.title = `Switch to ${next} mode`;
-    }
+    labelTheme();
     themeColor?.setAttribute('content', theme === 'day' ? '#e6eef4' : '#070c16');
   };
   if (toggle) {
@@ -164,6 +169,62 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   }
 
+  // Language. Both editions sit in the page and <html lang> decides which one shows; the inline
+  // script in each <head> sets it from the last choice, or from the browser on a first visit.
+  const langToggle = document.querySelector('.lang-toggle');
+  const title = document.querySelector('title[data-zh]');
+  const enTitle = document.title;
+  const translate = () => {
+    if (title) document.title = say(enTitle, title.dataset.zh);
+    for (const name of ['alt', 'aria-label']) {
+      document.querySelectorAll(`[data-zh-${name}]`).forEach((node) => {
+        if (!node.hasAttribute(`data-en-${name}`)) node.setAttribute(`data-en-${name}`, node.getAttribute(name));
+        node.setAttribute(name, node.getAttribute(`data-${say('en', 'zh')}-${name}`));
+      });
+    }
+    labelTheme();
+    if (langToggle) langToggle.title = say('切换到中文', 'Switch to English');
+    langToggle?.setAttribute('aria-label', langToggle.title);
+  };
+  translate();
+  if (langToggle) {
+    const remember = (lang) => { try { localStorage.setItem('xd-lang', lang); } catch (error) { /* private mode: this page only */ } };
+    // A link with ?lang=zh or ?lang=en opens that edition and counts as a choice.
+    const asked = new URLSearchParams(location.search).get('lang');
+    if (asked === 'zh' || asked === 'en') remember(asked);
+    langToggle.hidden = false;
+    // The Chinese faces start loading as soon as the pointer comes near the button.
+    const faces = () => Promise.all(['400 20px "Song SC"', '400 14px "Hei SC"', '500 14px "Hei SC"'].map((face) => document.fonts?.load(face, '中')));
+    langToggle.addEventListener('pointerenter', () => { faces().catch(() => {}); });
+    // The two editions differ in length, so the block being read is held in place.
+    const hold = () => {
+      const line = Math.max(0, document.querySelector('.nav-shell').getBoundingClientRect().bottom) + 6;
+      const block = window.scrollY < 40 ? null : [...document.querySelectorAll('main :is(h1, h2, h3, p, li, figure)')].find((node) => node.offsetParent && !node.closest('.pet-dock, .split-head, .about-photo') && node.getBoundingClientRect().bottom > line);
+      const top = block?.getBoundingClientRect().top;
+      return () => { if (block) window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: 'instant' }); };
+    };
+    let busy = false;
+    langToggle.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      const next = say('zh', 'en');
+      remember(next);
+      if (asked) history.replaceState(history.state, '', location.pathname + location.hash);
+      const pause = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
+      root.classList.add('is-translating');
+      await Promise.all([pause(reduce ? 0 : 170), next === 'zh' ? Promise.race([faces().catch(() => {}), pause(1200)]) : null]);
+      const settle = hold();
+      root.style.overflowAnchor = 'none';       // or the browser moves the page on its own as well
+      root.lang = next === 'zh' ? 'zh-CN' : 'en';
+      translate();
+      settle();
+      requestAnimationFrame(() => requestAnimationFrame(() => { root.style.overflowAnchor = ''; }));
+      document.dispatchEvent(new Event('xd:lang'));
+      root.classList.remove('is-translating');
+      busy = false;
+    });
+  }
+
   // Papers: Abstract and BibTeX open one at a time; BibTeX copies with one click.
   document.querySelectorAll('.paper-toggle').forEach((button) => {
     const drawer = document.getElementById(button.getAttribute('aria-controls'));
@@ -181,11 +242,12 @@
     });
   });
   document.querySelectorAll('.copy-bib').forEach((button) => {
+    const label = button.innerHTML;
     button.addEventListener('click', async () => {
       const text = button.parentElement.querySelector('code')?.textContent || '';
-      try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
-      catch (error) { button.textContent = 'Select and copy'; }
-      window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+      try { await navigator.clipboard.writeText(text); button.textContent = say('Copied', '已复制'); }
+      catch (error) { button.textContent = say('Select and copy', '请手动复制'); }
+      window.setTimeout(() => { button.innerHTML = label; }, 1600);
     });
   });
 
@@ -221,8 +283,9 @@
   const clocks = document.querySelectorAll('[data-clock]');
   if (clocks.length) {
     const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false });
-    const tick = () => clocks.forEach((clock) => { clock.textContent = `${format.format(new Date())} JST`; });
+    const tick = () => clocks.forEach((clock) => { clock.textContent = format.format(new Date()) + say(' JST', ''); });
     tick();
+    document.addEventListener('xd:lang', tick);
     window.setInterval(tick, 30000);
   }
 })();

@@ -49,6 +49,7 @@ export function createSpritePet(doc = document, win = window) {
     target.addEventListener(event, handler, options);
     removers.push(() => target.removeEventListener(event, handler, options));
   };
+  const say = (en, zh) => (doc.documentElement.lang.startsWith('zh') ? zh : en);
   const announce = text => { status.textContent = text; };
   const allowed = () => !destroyed && !!ctx && !hidden && !paused && visible && !doc.hidden;
   function cancel() {
@@ -120,10 +121,16 @@ export function createSpritePet(doc = document, win = window) {
     show.hidden = !hidden;
     dock.dataset.motion = allowed() ? 'allowed' : 'stopped';
     motion.textContent = paused ? '▷' : 'Ⅱ';
-    motion.setAttribute('aria-label', paused ? 'Resume Pearlfin animation' : 'Pause Pearlfin animation');
-    motion.title = paused ? 'Resume animation' : 'Pause animation';
-    play.title = paused ? 'Say hello to Pearlfin · animation paused' : 'Click to say hello · click again to jump';
+    relabel();
     if (allowed()) sequence('idle');
+  }
+  function relabel() {
+    motion.setAttribute('aria-label', paused ? say('Resume Pearlfin animation', '继续播放 Pearlfin 的动画') : say('Pause Pearlfin animation', '暂停 Pearlfin 的动画'));
+    motion.title = paused ? say('Resume animation', '继续播放') : say('Pause animation', '暂停动画');
+    play.title = paused ? say('Say hello to Pearlfin · animation paused', '和 Pearlfin 打个招呼（动画已暂停）') : say('Click to say hello · click again to jump', '点一下打招呼，再点一下跳起来');
+    play.setAttribute('aria-label', say('Say hello to Pearlfin', '和 Pearlfin 打个招呼'));
+    hide.setAttribute('aria-label', say('Hide Pearlfin', '收起 Pearlfin'));
+    hide.title = say('Hide Pearlfin', '收起 Pearlfin');
   }
   function setHidden(value) {
     hidden = value;
@@ -136,7 +143,7 @@ export function createSpritePet(doc = document, win = window) {
     const now = win.performance.now();
     const jump = now - lastGesture < 650 || kind === 'wave';
     lastGesture = now;
-    announce(!allowed() ? 'Pearlfin says hello! Animation is paused.' : jump ? 'Pearlfin does a happy little jump!' : 'Pearlfin says hello!');
+    announce(!allowed() ? say('Pearlfin says hello! Animation is paused.', 'Pearlfin 跟你打了个招呼！动画已暂停。') : jump ? say('Pearlfin does a happy little jump!', 'Pearlfin 开心地跳了一下！') : say('Pearlfin says hello!', 'Pearlfin 跟你打了个招呼！'));
     // Let an in-flight hop finish instead of stuttering on repeated clicks.
     if (allowed() && kind !== 'jump') sequence(jump ? 'jump' : 'wave');
   }
@@ -147,9 +154,14 @@ export function createSpritePet(doc = document, win = window) {
   on(motion, 'click', () => {
     paused = !paused;
     reconcile();
-    announce(paused ? 'Pearlfin animation paused.' : 'Pearlfin animation resumed.');
+    announce(paused ? say('Pearlfin animation paused.', 'Pearlfin 的动画已暂停。') : say('Pearlfin animation resumed.', 'Pearlfin 的动画已继续。'));
   });
   on(doc, 'visibilitychange', reconcile);
+  if (win.MutationObserver) {
+    const language = new win.MutationObserver(relabel);
+    language.observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    removers.push(() => language.disconnect());
+  }
   on(win, 'pagehide', () => { visible = false; reconcile(); });
   on(win, 'pageshow', () => { visible = inViewport(); reconcile(); });
   const mediaChange = event => { paused = event.matches; reconcile(); };

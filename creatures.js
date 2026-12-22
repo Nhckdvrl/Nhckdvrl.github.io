@@ -526,8 +526,9 @@
   const label = () => buttons.forEach((button) => {
     button.hidden = false;
     button.dataset.state = paused ? 'paused' : 'playing';
-    button.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
-    button.title = paused ? 'Play' : 'Pause';
+    const zh = root.lang.startsWith('zh');
+    button.setAttribute('aria-label', paused ? (zh ? '播放动画' : 'Play the animation') : (zh ? '暂停动画' : 'Pause the animation'));
+    button.title = paused ? (zh ? '播放' : 'Play') : (zh ? '暂停' : 'Pause');
   });
   buttons.forEach((button) => button.addEventListener('click', () => {
     paused = !paused; store.set('creature-paused', paused ? '1' : '0');
@@ -540,7 +541,7 @@
   window.addEventListener('resize', () => { measure(); wake(); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   window.addEventListener('pageshow', wake);
-  new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { label(); wake(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
   canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); canvas.remove(); root.classList.add('no-creatures'); });
 
   measure();

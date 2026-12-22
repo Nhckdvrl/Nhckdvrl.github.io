@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en" data-theme="night">
 <head>
-  <meta charset="utf-8"><script>(function(){var t,h=new Date().getHours();try{t=localStorage.getItem("xd-theme-pick")}catch(e){}document.documentElement.dataset.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night"})()</script>
+  <meta charset="utf-8"><script>(function(){var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){}},t=g("xd-theme-pick"),h=new Date().getHours(),l=(/[?&]lang=(zh|en)\b/.exec(location.search)||[])[1]||g("xd-lang")||navigator.language||"";d.dataset.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";d.lang=/^zh/i.test(l)?"zh-CN":"en"})()</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Xiang Ding — Master’s student at Nagoya University exploring NLP, language model post-training, AI agents, and interpretability.">
-  <title>Xiang Ding | NLP, Language Models &amp; Agents</title>
+  <title data-zh="Xiang Ding | NLP、大语言模型与 Agent">Xiang Ding | NLP, Language Models &amp; Agents</title>
   <meta name="theme-color" content="#070c16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -18,47 +18,47 @@
   <meta property="og:url" content="https://nhckdvrl.github.io/">
   <link rel="preload" href="./assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <script defer src="./script.js?v=20261223b"></script>
-<script defer src="./sky.js?v=20261223b"></script>
-<script defer src="./creatures.js?v=20261223b"></script>
+  <script defer src="./script.js?v=20261223c"></script>
+<script defer src="./sky.js?v=20261223c"></script>
+<script defer src="./creatures.js?v=20261223c"></script>
   <link rel="stylesheet" href="./pet.css?v=pearlfin2">
-  <script type="module" src="./pet-sprite.js?v=20261223b"></script>
-<link rel="stylesheet" href="./site.css?v=20261223b">
+  <script type="module" src="./pet-sprite.js?v=20261223c"></script>
+<link rel="stylesheet" href="./site.css?v=20261223c">
 </head>
 <body>
 <div class="sky" data-look="116,40" aria-hidden="true"></div>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="zh" lang="zh-CN">跳到正文</span></a>
 
   <header class="nav-shell">
     <a class="wordmark" href="./index.html">Xiang Ding</a>
-    <nav aria-label="Main navigation">
-      <a class="active" aria-current="page" href="./index.html">Home</a>
-      <a href="./research.html">Research</a>
-      <a href="./projects.html">Projects</a>
-      <a href="./experience.html">Experience</a>
-      <a href="./blog/">Blog</a>
-      <a href="./about.html">About</a>
-    </nav><button class="theme-toggle" type="button" aria-label="Switch to day mode" title="Switch to day mode" hidden><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+    <nav aria-label="Main navigation" data-zh-aria-label="主导航">
+      <a class="active" aria-current="page" href="./index.html"><span class="en">Home</span><span class="zh" lang="zh-CN">首页</span></a>
+      <a href="./research.html"><span class="en">Research</span><span class="zh" lang="zh-CN">研究</span></a>
+      <a href="./projects.html"><span class="en">Projects</span><span class="zh" lang="zh-CN">项目</span></a>
+      <a href="./experience.html"><span class="en">Experience</span><span class="zh" lang="zh-CN">经历</span></a>
+      <a href="./blog/"><span class="en">Blog</span><span class="zh" lang="zh-CN">博客</span></a>
+      <a href="./about.html"><span class="en">About</span><span class="zh" lang="zh-CN">关于</span></a>
+    </nav><button class="lang-toggle" type="button" hidden><span class="en" lang="zh-CN">中</span><span class="zh" lang="en">EN</span></button><button class="theme-toggle" type="button" aria-label="Switch to day mode" title="Switch to day mode" hidden><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
   </header>
 
   <main id="main">
     <section class="hero wrap" aria-labelledby="name">
       <div class="stage hero-stage" data-stage="goldfish" data-fit="1" data-turn="2.36"></div>
       <div class="hero-copy">
-        <div class="avatar-orbit"><img class="avatar" src="./assets/avatar.jpg" width="160" height="160" alt="Xiang Ding’s GitHub avatar"></div>
-        <h1 id="name">Xiang Ding</h1>
-        <p class="hero-lead">I’m a first-year master’s student at <strong>Nagoya University</strong>, with research interests in natural language processing, large language models, and AI agents.</p>
+        <div class="avatar-orbit"><img class="avatar" src="./assets/avatar.jpg" width="160" height="160" alt="Xiang Ding’s GitHub avatar" data-zh-alt="Xiang Ding 的 GitHub 头像"></div>
+        <h1 id="name" lang="en">Xiang Ding</h1>
+        <p class="hero-lead"><span class="en">I’m a first-year master’s student at <strong>Nagoya University</strong>, with research interests in natural language processing, large language models, and AI agents.</span><span class="zh" lang="zh-CN"><strong>名古屋大学</strong>硕士一年级在读，研究方向是<span class="nb">自然语言处理</span>、<span class="nb">大语言模型</span>和 <span class="nb">AI Agent</span>。</span></p>
         <div class="hero-actions">
-          <a class="pill pill--primary" href="./research.html">Research <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="pill" href="./projects.html">Projects</a>
-          <div class="hero-links"><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>Google Scholar</a><a href="https://github.com/Nhckdvrl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7.5"/></svg>GitHub</a></div>
+          <a class="pill pill--primary" href="./research.html"><span class="en">Research</span><span class="zh" lang="zh-CN">研究</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="pill" href="./projects.html"><span class="en">Projects</span><span class="zh" lang="zh-CN">项目</span></a>
+          <div class="hero-links"><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span class="en">Google Scholar</span><span class="zh" lang="zh-CN">Google 学术</span></a><a href="https://github.com/Nhckdvrl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7.5"/></svg>GitHub</a></div>
         </div>
       </div>
-      <div class="hero-note"><p>Small interactions. Emergent form.</p><button class="creature-toggle" type="button" aria-label="Pause the animation" hidden></button></div>
-      <aside class="pet-dock" aria-label="Pearlfin, a sea-cat companion">
+      <div class="hero-note"><p><span class="en">Small interactions. Emergent form.</span><span class="zh" lang="zh-CN">积水成渊，蛟龙生焉。</span></p><button class="creature-toggle" type="button" aria-label="Pause the animation" hidden></button></div>
+      <aside class="pet-dock" aria-label="Pearlfin, a sea-cat companion" data-zh-aria-label="海猫 Pearlfin">
           <div class="pet-stage">
             <button class="pet-play" type="button" aria-label="Say hello to Pearlfin" title="Pearlfin, a sea-cat companion" disabled>
-              <img class="pet-fallback" src="./assets/pearlfin/neutral.webp" width="192" height="208" alt="Pearlfin, a pearl-white sea-cat with rosy fins, pink eyes, and a flower on a black beret" decoding="async">
+              <img class="pet-fallback" src="./assets/pearlfin/neutral.webp" width="192" height="208" alt="Pearlfin, a pearl-white sea-cat with rosy fins, pink eyes, and a flower on a black beret" data-zh-alt="Pearlfin：一只珍珠白的海猫，粉色鱼鳍和眼睛，黑色贝雷帽上别着一朵花" decoding="async">
             </button>
             <button class="pet-motion" type="button" aria-label="Pause Pearlfin animation" title="Pause animation" hidden>Ⅱ</button>
             <button class="pet-hide" type="button" aria-label="Hide Pearlfin" title="Hide Pearlfin" hidden>×</button>
@@ -68,45 +68,45 @@
     </section>
 
     <section class="wrap block split" aria-labelledby="news-heading">
-      <div class="split-head"><h2 id="news-heading">Recently</h2>
+      <div class="split-head"><h2 id="news-heading"><span class="en">Recently</span><span class="zh" lang="zh-CN">近况</span></h2>
         <div class="stage news-stage" data-stage="goldfish" data-fit=".98" data-turn="1.2"></div></div>
       <ol class="news reveal">
-      <li><time datetime="2026-12">December<span>2026</span></time>
+      <li><time datetime="2026-12"><span class="en">December</span><span class="zh" lang="zh-CN">十二月</span><span class="year">2026</span></time>
         <ul>
-          <li>New first-author preprint, <a href="./research.html#whose-rule"><cite>Whose Rule Is It Anyway? Shared Labels Mix and Names Separate Source-Specific Rules in In-Context Learning</cite></a>, on how in-context learning mixes rules from different sources, under review at ACL ARR.</li>
-          <li>New preprint as co-first author, <a href="./research.html#c-vis"><cite>C-Vis: Targeted Self-Evolution of Vision-Language Models via Autonomous Curriculum Synthesis</cite></a>, under review at CVPR.</li>
+          <li><span class="en">New first-author preprint, <a href="./research.html#whose-rule"><cite>Whose Rule Is It Anyway? Shared Labels Mix and Names Separate Source-Specific Rules in In-Context Learning</cite></a>, on how in-context learning mixes rules from different sources, under review at ACL ARR.</span><span class="zh" lang="zh-CN">新论文：<a href="./research.html#whose-rule"><cite lang="en">Whose Rule Is It Anyway? Shared Labels Mix and Names Separate Source-Specific Rules in In-Context Learning</cite></a>（一作），<span class="nb">ACL ARR 在投。</span></span></li>
+          <li><span class="en">New preprint as co-first author, <a href="./research.html#c-vis"><cite>C-Vis: Targeted Self-Evolution of Vision-Language Models via Autonomous Curriculum Synthesis</cite></a>, under review at CVPR.</span><span class="zh" lang="zh-CN">新论文：<a href="./research.html#c-vis"><cite lang="en">C-Vis: Targeted Self-Evolution of Vision-Language Models via Autonomous Curriculum Synthesis</cite></a>（共同一作），<span class="nb">CVPR 在投。</span></span></li>
         </ul></li>
-      <li><time datetime="2026-11">November</time>
+      <li><time datetime="2026-11"><span class="en">November</span><span class="zh" lang="zh-CN">十一月</span></time>
         <ul>
-          <li>Released <a href="./projects.html#shiori">Shiori</a>, a Windows launcher that scans game folders and fills in visual-novel details from Bangumi and VNDB.</li>
-          <li>Started contributing to <a href="./projects.html#community-heading">PenguinHarness</a>, an open-source framework for agent self-evolution.</li>
+          <li><span class="en">Released <a href="./projects.html#shiori">Shiori</a>, a Windows launcher that scans game folders and fills in visual-novel details from Bangumi and VNDB.</span><span class="zh" lang="zh-CN">发布 <a href="./projects.html#shiori">Shiori</a>，一个 Windows 上的 galgame 启动器。</span></li>
+          <li><span class="en">Started contributing to <a href="./projects.html#community-heading">PenguinHarness</a>, an open-source framework for agent self-evolution.</span><span class="zh" lang="zh-CN">参与开源项目 <a href="./projects.html#community-heading">PenguinHarness</a>（Agent 自进化框架）。</span></li>
         </ul></li>
-      <li><time datetime="2026-10">October</time>
+      <li><time datetime="2026-10"><span class="en">October</span><span class="zh" lang="zh-CN">十月</span></time>
         <ul>
-          <li>New preprint, <a href="./research.html#papers-heading"><cite>Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences</cite></a>.</li>
-          <li>New note on latent communication: <a href="./blog/how-models-read-latent-messages.html" lang="zh-CN">隐状态传过去，接收模型就能用吗？</a></li>
+          <li><span class="en">New preprint, <a href="./research.html#papers-heading"><cite>Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences</cite></a>.</span><span class="zh" lang="zh-CN">新论文：<a href="./research.html#papers-heading"><cite lang="en">Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences</cite></a>。</span></li>
+          <li><span class="en">New note on latent communication: <a href="./blog/how-models-read-latent-messages.html" lang="zh-CN">隐状态传过去，接收模型就能用吗？</a></span><span class="zh" lang="zh-CN">新博客：<a href="./blog/how-models-read-latent-messages.html">隐状态传过去，接收模型就能用吗？</a></span></li>
         </ul></li>
-      <li><time datetime="2026-08">August</time>
+      <li><time datetime="2026-08"><span class="en">August</span><span class="zh" lang="zh-CN">八月</span></time>
         <ul>
-          <li>Joined <a href="./experience.html#noetix">Noetix Robotics</a> as an Agent Algorithm Intern, working on the dialogue system for a humanoid robot.</li>
-          <li>Updated preprint, <a href="./research.html#papers-heading"><cite>Where Reasoning Diverges: Localized Multi-Agent Debate for Multi-Hop Question Answering</cite></a>, now under review at ACL Rolling Review.</li>
+          <li><span class="en">Joined <a href="./experience.html#noetix">Noetix Robotics</a> as an Agent Algorithm Intern, working on the dialogue system for a humanoid robot.</span><span class="zh" lang="zh-CN">加入<a href="./experience.html#noetix">松延动力</a>，担任 Agent 算法实习生，做人形机器人的对话系统。</span></li>
+          <li><span class="en">Updated preprint, <a href="./research.html#papers-heading"><cite>Where Reasoning Diverges: Localized Multi-Agent Debate for Multi-Hop Question Answering</cite></a>, now under review at ACL Rolling Review.</span><span class="zh" lang="zh-CN">论文更新：<a href="./research.html#papers-heading"><cite lang="en">Where Reasoning Diverges: Localized Multi-Agent Debate for Multi-Hop Question Answering</cite></a>，<span class="nb">ACL ARR 在投。</span></span></li>
         </ul></li>
-      <li><time datetime="2026-04">April</time>
+      <li><time datetime="2026-04"><span class="en">April</span><span class="zh" lang="zh-CN">四月</span></time>
         <ul>
-          <li>Began my master’s at the <a href="./experience.html#education-heading">Graduate School of Informatics, Nagoya University</a>.</li>
+          <li><span class="en">Began my master’s at the <a href="./experience.html#education-heading">Graduate School of Informatics, Nagoya University</a>.</span><span class="zh" lang="zh-CN">入学<a href="./experience.html#education-heading">名古屋大学信息学研究科</a>，攻读硕士学位。</span></li>
         </ul></li>
       </ol>
     </section>
 
     <section class="wrap block" aria-labelledby="explore-heading">
-      <h2 class="block-head" id="explore-heading">On this site</h2>
+      <h2 class="block-head" id="explore-heading"><span class="en">On this site</span><span class="zh" lang="zh-CN">更多内容</span></h2>
       <div class="card voyage">
         <ul class="voyage-list" data-forms-for="#voyage-stage">
-          <li data-form="school"><h3><a class="stretched" href="./research.html">Research<span class="arrow" aria-hidden="true">→</span></a></h3><p>Language models, agent systems and interpretability. Four papers and preprints.</p></li>
-          <li data-form="nautilus"><h3><a class="stretched" href="./projects.html">Projects<span class="arrow" aria-hidden="true">→</span></a></h3><p>Kirakira Agent, ShopAgent RL, the Shiori launcher, the Sora character demo, and open source.</p></li>
-          <li data-form="manta"><h3><a class="stretched" href="./experience.html">Experience<span class="arrow" aria-hidden="true">→</span></a></h3><p>Agent algorithms at Noetix Robotics, and my master’s at Nagoya University.</p></li>
-          <li data-form="jelly"><h3><a class="stretched" href="./blog/">Blog<span class="arrow" aria-hidden="true">→</span></a></h3><p>Research notes and less formal writing.</p></li>
-          <li data-form="goldfish"><h3><a class="stretched" href="./about.html">About<span class="arrow" aria-hidden="true">→</span></a></h3><p>Background, skills and languages, and how to reach me.</p></li>
+          <li data-form="school"><h3><a class="stretched" href="./research.html"><span class="en">Research</span><span class="zh" lang="zh-CN">研究</span><span class="arrow" aria-hidden="true">→</span></a></h3><p><span class="en">Language models, agent systems and interpretability. Four papers and preprints.</span><span class="zh" lang="zh-CN">大语言模型、Agent、可解释性，共四篇论文。</span></p></li>
+          <li data-form="nautilus"><h3><a class="stretched" href="./projects.html"><span class="en">Projects</span><span class="zh" lang="zh-CN">项目</span><span class="arrow" aria-hidden="true">→</span></a></h3><p><span class="en">Kirakira Agent, ShopAgent RL, the Shiori launcher, the Sora character demo, and open source.</span><span class="zh" lang="zh-CN">Kirakira Agent、ShopAgent RL、Shiori、Sora 和开源贡献。</span></p></li>
+          <li data-form="manta"><h3><a class="stretched" href="./experience.html"><span class="en">Experience</span><span class="zh" lang="zh-CN">经历</span><span class="arrow" aria-hidden="true">→</span></a></h3><p><span class="en">Agent algorithms at Noetix Robotics, and my master’s at Nagoya University.</span><span class="zh" lang="zh-CN">松延动力 Agent 算法实习生，名古屋大学硕士在读。</span></p></li>
+          <li data-form="jelly"><h3><a class="stretched" href="./blog/"><span class="en">Blog</span><span class="zh" lang="zh-CN">博客</span><span class="arrow" aria-hidden="true">→</span></a></h3><p><span class="en">Research notes and less formal writing.</span><span class="zh" lang="zh-CN">研究笔记和随笔。</span></p></li>
+          <li data-form="goldfish"><h3><a class="stretched" href="./about.html"><span class="en">About</span><span class="zh" lang="zh-CN">关于</span><span class="arrow" aria-hidden="true">→</span></a></h3><p><span class="en">Background, skills and languages, and how to reach me.</span><span class="zh" lang="zh-CN">个人简介、技能和联系方式。</span></p></li>
         </ul>
         <div class="stage voyage-stage" id="voyage-stage" data-stage="school" data-fit=".9" data-turn="2.2">
           <p class="plate" aria-hidden="true" lang="la"><span class="of-school">Sardinops sagax</span><span class="of-nautilus">Nautilus pompilius</span><span class="of-manta">Mobula birostris</span><span class="of-jelly">Aurelia aurita</span><span class="of-goldfish">Carassius auratus</span></p>
@@ -115,7 +115,7 @@
     </section>
   </main>
 
-  <footer class="footer wrap"><p>© 2026 Xiang Ding <button class="pet-show" type="button" hidden>Show Pearlfin</button></p><p class="footer-meta">Nagoya <span data-clock></span></p><div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN" target="_blank" rel="noreferrer">Scholar</a><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
+  <footer class="footer wrap"><p>© 2026 Xiang Ding <button class="pet-show" type="button" hidden><span class="en">Show Pearlfin</span><span class="zh" lang="zh-CN">让 Pearlfin 回来</span></button></p><p class="footer-meta"><span class="en">Nagoya</span><span class="zh" lang="zh-CN">名古屋</span> <span data-clock></span></p><div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN" target="_blank" rel="noreferrer"><span class="en">Scholar</span><span class="zh" lang="zh-CN">Google 学术</span></a><a class="to-top" href="#top"><span class="en">Top</span><span class="zh" lang="zh-CN">回到顶部</span> <span class="up" aria-hidden="true">↑</span></a></div></footer>
 </body>
 </html>
 
