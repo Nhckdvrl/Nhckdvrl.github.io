@@ -6,9 +6,10 @@
   <meta name="description" content="Blog — Xiang Ding">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=20261004c"><script defer src="../script.js?v=20261105g"></script>
-<link rel="stylesheet" href="../starfield.css?v=20261026g">
-<meta name="theme-color" content="#0e1623">
+<script defer src="../script.js?v=20261222b"></script>
+<script defer src="../sky.js?v=20261222b"></script>
+<script defer src="../creatures.js?v=20261222b"></script>
+<meta name="theme-color" content="#070c16">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta property="og:image" content="https://nhckdvrl.github.io/assets/og-card.jpg">
@@ -19,11 +20,10 @@
 <meta property="og:title" content="Blog — Xiang Ding">
 <meta property="og:description" content="Blog — Xiang Ding">
 <meta property="og:url" content="https://nhckdvrl.github.io/blog/">
-<link rel="stylesheet" href="../parallax-stars.css?v=20261026g">
-<link rel="stylesheet" href="../theme.css?v=20261215a">
+<link rel="stylesheet" href="../site.css?v=20261222b">
 </head>
 <body>
-<div class="parallax-sky" aria-hidden="true"><div class="star-tile"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div></div>
+<div class="sky" aria-hidden="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="nav-shell">
@@ -33,24 +33,24 @@
 
 <main id="main" class="inner-page">
   <section class="page-hero wrap">
-    <svg class="page-constellation" viewBox="0 0 290 200" aria-hidden="true" focusable="false"><g class="links"><line x1="56" y1="58" x2="226" y2="82" pathLength="1" style="--i:0"/><line x1="226" y1="82" x2="140" y2="168" pathLength="1" style="--i:1"/><line x1="140" y1="168" x2="56" y2="58" pathLength="1" style="--i:2"/></g><g class="stars"><g class="star star--gold" style="--i:0"><circle class="halo" cx="56" cy="58" r="7"/><circle cx="56" cy="58" r="2.4"/></g><g class="star" style="--i:1"><circle class="halo" cx="226" cy="82" r="7"/><circle cx="226" cy="82" r="1.8"/></g><g class="star" style="--i:2"><circle class="halo" cx="140" cy="168" r="7"/><circle cx="140" cy="168" r="1.8"/></g></g></svg>
-    <p class="eyebrow">Blog / notebook</p>
+    <div class="stage page-stage" data-stage="jelly" data-fit="1"></div>
+    <button class="creature-toggle" type="button" aria-label="Pause the animation" hidden></button>
     <h1>Blog</h1>
     <p class="page-lead">Research notes, paper reactions, engineering postmortems, travel fragments, and anything else I want to keep outside a PDF.</p>
   </section>
 
   <section class="wrap blog-list">
-    <a class="blog-row" href="./how-models-read-latent-messages.html">
-      <div class="blog-date"><span>04</span><small>OCT · 2026</small></div>
+    <a class="blog-row split" href="./how-models-read-latent-messages.html">
+      <div class="blog-date">4 October<span>2026</span></div>
       <div>
-        <p class="mono accent">MULTI-AGENT SYSTEMS · LATENT COMMUNICATION · 中文 · 34 MIN</p>
-        <h2 lang="zh-CN">隐状态传过去，接收模型就能用吗？</h2>
+        <h2 lang="zh-CN">隐状态传过去，接收模型就能用吗？<span class="arrow" aria-hidden="true">→</span></h2>
         <p lang="zh-CN">从词汇概率到 KV cache，沿着一个文档问答例子，理解连续消息的接口、训练与证据。</p>
+        <p class="blog-meta">Multi-agent systems, latent communication. In Chinese, 34 min read.</p>
       </div>
     </a>
   </section>
 
 </main>
 
-<footer class="footer wrap"><p>© 2026 Xiang Ding</p><div class="footer-meta"><span>Nagoya, Japan</span><span data-clock></span></div><div><a href="../index.html">Home</a><span>·</span><a href="../research.html">Research</a><span>·</span><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
+<footer class="footer wrap"><p>© 2026 Xiang Ding</p><p class="footer-meta">Nagoya <span data-clock></span></p><div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN" target="_blank" rel="noreferrer">Scholar</a><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
 </body></html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Xiang Ding — Master’s student at Nagoya University exploring NLP, language model post-training, AI agents, and multi-agent collaboration.">
   <title>Xiang Ding | NLP, Language Models &amp; Agents</title>
-  <meta name="theme-color" content="#0e1623">
+  <meta name="theme-color" content="#070c16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:image" content="https://nhckdvrl.github.io/assets/og-card.jpg">
@@ -18,18 +18,15 @@
   <meta property="og:url" content="https://nhckdvrl.github.io/">
   <link rel="preload" href="./assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=20261005scholar">
-  <script defer src="./script.js?v=20261105g"></script>
-  <link rel="stylesheet" href="./particle-fish.css?v=20261024b">
-  <script defer src="./particle-fish.js?v=20261024swim2"></script>
+  <script defer src="./script.js?v=20261222b"></script>
+<script defer src="./sky.js?v=20261222b"></script>
+<script defer src="./creatures.js?v=20261222b"></script>
   <link rel="stylesheet" href="./pet.css?v=pearlfin2">
-  <script type="module" src="./pet-sprite.js?v=pearlfin3"></script>
-  <link rel="stylesheet" href="./starfield.css?v=20261026g">
-<link rel="stylesheet" href="./parallax-stars.css?v=20261026g">
-  <link rel="stylesheet" href="./theme.css?v=20261215a">
+  <script type="module" src="./pet-sprite.js?v=20261222b"></script>
+<link rel="stylesheet" href="./site.css?v=20261222b">
 </head>
 <body>
-<div class="parallax-sky" aria-hidden="true"><div class="star-tile"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div></div>
+<div class="sky" aria-hidden="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="nav-shell">
@@ -44,25 +41,21 @@
     </nav><button class="theme-toggle" type="button" aria-label="Switch to day mode" title="Switch to day mode" hidden><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
   </header>
 
-  <main id="main" class="wrap home-main">
-    <section class="profile" aria-labelledby="name">
-      <svg class="sunpath" viewBox="0 0 460 400" aria-hidden="true" focusable="false"><path class="arc" d="M36 300 A200 280 0 0 1 436 300" pathLength="1"/><g class="hours"><text x="36" y="320" text-anchor="middle">06</text><text x="236" y="10" text-anchor="middle">12</text><text x="436" y="320" text-anchor="middle">18</text></g><g class="sun" transform="translate(236 20)"><circle class="halo" r="16"/><circle r="5.5"/></g></svg>
-      <svg class="constellation" viewBox="0 0 460 400" aria-hidden="true" focusable="false"><circle class="orbit-trace" cx="236" cy="130" r="102" pathLength="1"/><g class="links"><line x1="48" y1="30" x2="120" y2="78" pathLength="1" style="--i:0"/><line x1="120" y1="78" x2="142.8" y2="88.2" pathLength="1" style="--i:1"/><line x1="324.5" y1="79.3" x2="372" y2="52" pathLength="1" style="--i:2"/><line x1="372" y1="52" x2="430" y2="150" pathLength="1" style="--i:3"/><line x1="300.6" y1="208.9" x2="344" y2="262" pathLength="1" style="--i:4"/><line x1="344" y1="262" x2="212" y2="340" pathLength="1" style="--i:5"/><line x1="212" y1="340" x2="96" y2="262" pathLength="1" style="--i:6"/></g><g class="stars"><g class="star" style="--i:0"><circle class="halo" cx="48" cy="30" r="5.1"/><circle cx="48" cy="30" r="1.6"/></g><g class="star" style="--i:1"><circle class="halo" cx="120" cy="78" r="7.0"/><circle cx="120" cy="78" r="2.2"/></g><g class="star" style="--i:2"><circle class="halo" cx="372" cy="52" r="8.3"/><circle cx="372" cy="52" r="2.6"/></g><g class="star" style="--i:3"><circle class="halo" cx="430" cy="150" r="5.8"/><circle cx="430" cy="150" r="1.8"/></g><g class="star" style="--i:4"><circle class="halo" cx="344" cy="262" r="7.0"/><circle cx="344" cy="262" r="2.2"/></g><g class="star" style="--i:5"><circle class="halo" cx="212" cy="340" r="5.1"/><circle cx="212" cy="340" r="1.6"/></g><g class="star" style="--i:6"><circle class="halo" cx="96" cy="262" r="6.4"/><circle cx="96" cy="262" r="2"/></g></g></svg>
-      <div class="profile-copy">
-        <p class="eyebrow">Natural language processing · Language models · Agents</p>
-        <h1 id="name">Xiang Ding</h1>
-        <p class="profile-lead">I’m a first-year master’s student at <strong>Nagoya University</strong>, with research interests in natural language processing, large language models, and AI agents.</p>
-        <div class="pill-links">
-          <a class="pill pill--primary" href="./research.html">Research <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="pill" href="./projects.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Projects</a>
-          <a class="pill" href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>Google Scholar</a>
-          <a class="pill" href="https://github.com/Nhckdvrl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7.5"/></svg>GitHub</a>
-          <a class="pill" href="./assets/cv/xiang-ding-cv-en.pdf" type="application/pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>CV (English)</a>
-        </div>
-      </div>
-      <div class="profile-aside">
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="name">
+      <div class="stage hero-stage" data-stage="koi" data-fit="1.04" data-turn="2.36"></div>
+      <div class="hero-copy">
         <div class="avatar-orbit"><img class="avatar" src="./assets/avatar.jpg" width="160" height="160" alt="Xiang Ding’s GitHub avatar"></div>
-        <aside class="pet-dock" aria-label="Pearlfin, a sea-cat companion">
+        <h1 id="name">Xiang Ding</h1>
+        <p class="hero-lead">I’m a first-year master’s student at <strong>Nagoya University</strong>, with research interests in natural language processing, large language models, and AI agents.</p>
+        <div class="hero-actions">
+          <a class="pill pill--primary" href="./research.html">Research <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="pill" href="./projects.html">Projects</a>
+        </div>
+        <div class="hero-links"><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>Google Scholar</a><a href="https://github.com/Nhckdvrl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7.5"/></svg>GitHub</a></div>
+      </div>
+      <div class="hero-note"><p>Small interactions. Emergent form.</p><button class="creature-toggle" type="button" aria-label="Pause the animation" hidden></button></div>
+      <aside class="pet-dock" aria-label="Pearlfin, a sea-cat companion">
           <div class="pet-stage">
             <button class="pet-play" type="button" aria-label="Say hello to Pearlfin" title="Pearlfin, a sea-cat companion" disabled>
               <img class="pet-fallback" src="./assets/pearlfin/neutral.webp" width="192" height="208" alt="Pearlfin, a pearl-white sea-cat with rosy fins, pink eyes, and a flower on a black beret" decoding="async">
@@ -72,64 +65,55 @@
           </div>
           <p class="pet-status" role="status" aria-live="polite"></p>
         </aside>
-      </div>
     </section>
 
-    <figure class="particle-study reveal" data-particle-fish aria-labelledby="fish-title" aria-describedby="fish-description">
-      <figcaption class="fish-intro">
-        <p class="fish-index">Particle study / 001</p>
-        <h2 id="fish-title">Small interactions.<br> <span>Emergent form.</span></h2>
-        <p id="fish-description">An original generative sketch.<br>Many particles, one quiet current.</p>
-      </figcaption>
-      <div class="fish-art">
-        <img class="fish-static" src="./assets/particle-fish.webp" width="1140" height="780" alt="A koi-like fish made of translucent blue and peach particles, swimming diagonally upward." loading="lazy" decoding="async">
-        <canvas aria-hidden="true"></canvas>
-        <svg class="fish-annotations" viewBox="0 0 570 390" aria-hidden="true">
-          <path d="M218 125 L411 70 L430 242 L168 317 Z"/>
-          <circle cx="218" cy="125" r="2.4"/><circle cx="411" cy="70" r="2.4"/>
-          <circle cx="430" cy="242" r="2.4"/><circle cx="168" cy="317" r="2.4"/>
-          <text x="208" y="118" text-anchor="end">01 / REASONING</text>
-          <text x="416" y="58" text-anchor="middle">02 / INTERACTION</text>
-          <text x="438" y="258">03 / MEMORY</text>
-          <text x="168" y="335" text-anchor="middle">PATTERNS IN MOTION</text>
-          <text class="fish-note" x="168" y="347" text-anchor="middle">a visual metaphor, not research data</text>
-        </svg>
-      </div>
-      <div class="fish-footer"><span>BLUE + PEACH · A PROCEDURAL FIELD</span><button class="fish-motion" type="button" aria-label="Pause particle fish animation" aria-pressed="true" hidden>Ⅱ Pause</button></div>
-    </figure>
-
-    <section class="home-block reveal" aria-labelledby="news-heading">
-      <div class="section-heading"><h2 id="news-heading"><span class="section-index"><b>01</b>NEWS</span>Recently</h2></div>
-      <ol class="news-list">
-        <li><time datetime="2026-12">DEC 2026</time><p>New first-author preprint, <a href="./research.html#whose-rule"><cite>Whose Rule Is It Anyway? Shared Labels Mix and Names Separate Source-Specific Rules in In-Context Learning</cite></a>, on how in-context learning mixes rules from different sources, under review at ACL ARR.</p></li>
-        <li><time datetime="2026-12">DEC 2026</time><p>New preprint as co-first author, <a href="./research.html#c-vis"><cite>C-Vis: Targeted Self-Evolution of Vision-Language Models via Autonomous Curriculum Synthesis</cite></a>, under review at CVPR.</p></li>
-        <li><time datetime="2026-11">NOV 2026</time><p>Released <a href="./projects.html#shiori">Shiori</a>, a Windows launcher that scans game folders and fills in visual-novel details from Bangumi and VNDB.</p></li>
-        <li><time datetime="2026-11">NOV 2026</time><p>Started contributing to <a href="./projects.html#community-heading">PenguinHarness</a>, an open-source framework for agent self-evolution.</p></li>
-        <li><time datetime="2026-10">OCT 2026</time><p>New preprint, <a href="./research.html#papers-heading"><cite>Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences</cite></a>.</p></li>
-        <li><time datetime="2026-10">OCT 2026</time><p>New note on latent communication: <a href="./blog/how-models-read-latent-messages.html" lang="zh-CN">隐状态传过去，接收模型就能用吗？</a></p></li>
-        <li><time datetime="2026-08">AUG 2026</time><p>Joined <a href="./experience.html#noetix">Noetix Robotics</a> as an Agent Algorithm Intern, working on the dialogue system for a humanoid robot.</p></li>
-        <li><time datetime="2026-08">AUG 2026</time><p>Updated preprint, <a href="./research.html#papers-heading"><cite>Where Reasoning Diverges: Localized Multi-Agent Debate for Multi-Hop Question Answering</cite></a>, now under review at ACL Rolling Review.</p></li>
-        <li><time datetime="2026-04">APR 2026</time><p>Began my master’s at the <a href="./experience.html#education-heading">Graduate School of Informatics, Nagoya University</a>.</p></li>
+    <section class="wrap block split" aria-labelledby="news-heading">
+      <div class="split-head"><h2 id="news-heading">Recently</h2>
+        <div class="stage news-stage" data-stage="koi" data-fit=".98" data-turn="1.2"></div></div>
+      <ol class="news reveal">
+      <li><time datetime="2026-12">December<span>2026</span></time>
+        <ul>
+          <li>New first-author preprint, <a href="./research.html#whose-rule"><cite>Whose Rule Is It Anyway? Shared Labels Mix and Names Separate Source-Specific Rules in In-Context Learning</cite></a>, on how in-context learning mixes rules from different sources, under review at ACL ARR.</li>
+          <li>New preprint as co-first author, <a href="./research.html#c-vis"><cite>C-Vis: Targeted Self-Evolution of Vision-Language Models via Autonomous Curriculum Synthesis</cite></a>, under review at CVPR.</li>
+        </ul></li>
+      <li><time datetime="2026-11">November<span>2026</span></time>
+        <ul>
+          <li>Released <a href="./projects.html#shiori">Shiori</a>, a Windows launcher that scans game folders and fills in visual-novel details from Bangumi and VNDB.</li>
+          <li>Started contributing to <a href="./projects.html#community-heading">PenguinHarness</a>, an open-source framework for agent self-evolution.</li>
+        </ul></li>
+      <li><time datetime="2026-10">October<span>2026</span></time>
+        <ul>
+          <li>New preprint, <a href="./research.html#papers-heading"><cite>Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences</cite></a>.</li>
+          <li>New note on latent communication: <a href="./blog/how-models-read-latent-messages.html" lang="zh-CN">隐状态传过去，接收模型就能用吗？</a></li>
+        </ul></li>
+      <li><time datetime="2026-08">August<span>2026</span></time>
+        <ul>
+          <li>Joined <a href="./experience.html#noetix">Noetix Robotics</a> as an Agent Algorithm Intern, working on the dialogue system for a humanoid robot.</li>
+          <li>Updated preprint, <a href="./research.html#papers-heading"><cite>Where Reasoning Diverges: Localized Multi-Agent Debate for Multi-Hop Question Answering</cite></a>, now under review at ACL Rolling Review.</li>
+        </ul></li>
+      <li><time datetime="2026-04">April<span>2026</span></time>
+        <ul>
+          <li>Began my master’s at the <a href="./experience.html#education-heading">Graduate School of Informatics, Nagoya University</a>.</li>
+        </ul></li>
       </ol>
     </section>
 
-    <section class="home-block reveal" aria-labelledby="explore-heading">
-      <div class="section-heading"><h2 id="explore-heading"><span class="section-index"><b>02</b>EXPLORE</span>On this site</h2></div>
-      <div class="explore-grid">
-        <article class="card explore-card"><span class="card-index" aria-hidden="true">01</span><h3><a class="stretched" href="./research.html">Research<span class="arrow" aria-hidden="true">→</span></a></h3><p>Directions in language models, agent systems, and multi-agent collaboration, with papers and preprints, including vision-language self-evolution.</p><p class="explore-meta">4 PAPERS · 3 DIRECTIONS</p></article>
-        <article class="card explore-card"><span class="card-index" aria-hidden="true">02</span><h3><a class="stretched" href="./projects.html">Projects<span class="arrow" aria-hidden="true">→</span></a></h3><p>Kirakira Agent, ShopAgent RL, the Shiori launcher, and the Sora character demo, plus open-source work on PenguinHarness.</p><p class="explore-meta">4 PROJECTS · SORA DEMO</p></article>
-        <article class="card explore-card"><span class="card-index" aria-hidden="true">03</span><h3><a class="stretched" href="./experience.html">Experience<span class="arrow" aria-hidden="true">→</span></a></h3><p>The agent algorithm internship at Noetix Robotics, and my master’s at Nagoya University.</p><p class="explore-meta">INTERNSHIP · EDUCATION</p></article>
-        <article class="card explore-card"><span class="card-index" aria-hidden="true">04</span><h3><a class="stretched" href="./blog/">Blog<span class="arrow" aria-hidden="true">→</span></a></h3><p>Research notes and less formal writing, starting with how a receiving model reads latent messages.</p><p class="explore-meta">LATEST · OCT 2026</p></article>
-        <article class="card explore-card"><span class="card-index" aria-hidden="true">05</span><h3><a class="stretched" href="./about.html">About<span class="arrow" aria-hidden="true">→</span></a></h3><p>Background, interests, skills and languages, my CV, and how to reach me.</p><p class="explore-meta">SKILLS · CV · CONTACT</p></article>
+    <section class="wrap block" aria-labelledby="explore-heading">
+      <h2 class="block-head" id="explore-heading">On this site</h2>
+      <div class="card voyage">
+        <ul class="voyage-list" data-forms-for="#voyage-stage">
+          <li data-form="school"><h3><a class="stretched" href="./research.html">Research<span class="arrow" aria-hidden="true">→</span></a></h3><p>Language models, agent systems and multi-agent collaboration. Four papers and preprints.</p></li>
+          <li data-form="nautilus"><h3><a class="stretched" href="./projects.html">Projects<span class="arrow" aria-hidden="true">→</span></a></h3><p>Kirakira Agent, ShopAgent RL, the Shiori launcher, the Sora character demo, and open source.</p></li>
+          <li data-form="manta"><h3><a class="stretched" href="./experience.html">Experience<span class="arrow" aria-hidden="true">→</span></a></h3><p>Agent algorithms at Noetix Robotics, and my master’s at Nagoya University.</p></li>
+          <li data-form="jelly"><h3><a class="stretched" href="./blog/">Blog<span class="arrow" aria-hidden="true">→</span></a></h3><p>Research notes and less formal writing.</p></li>
+          <li data-form="koi"><h3><a class="stretched" href="./about.html">About<span class="arrow" aria-hidden="true">→</span></a></h3><p>Background, skills and languages, and how to reach me.</p></li>
+        </ul>
+        <div class="stage voyage-stage" id="voyage-stage" data-stage="school" data-fit=".9"></div>
       </div>
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <p>© 2026 Xiang Ding <button class="pet-show" type="button" hidden>Show Pearlfin</button></p>
-    <div class="footer-meta"><span>Nagoya, Japan</span><span data-clock></span></div>
-    <div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><span>·</span><a href="./blog/">Blog</a><span>·</span><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div>
-  </footer>
+  <footer class="footer wrap"><p>© 2026 Xiang Ding <button class="pet-show" type="button" hidden>Show Pearlfin</button></p><p class="footer-meta">Nagoya <span data-clock></span></p><div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN" target="_blank" rel="noreferrer">Scholar</a><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
 </body>
 </html>
 
