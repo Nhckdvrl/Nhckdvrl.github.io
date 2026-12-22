@@ -1,11 +1,12 @@
-/* Star-dust sea creatures. One set of particles, five forms: a koi, a school of
-   small fish, a nautilus, a manta ray and a jellyfish. All geometry is generated
+/* Star-dust sea creatures. One set of particles, five forms: a butterfly-tail
+   goldfish, a school of small fish, a nautilus, a manta ray and a jellyfish. All geometry is generated
    here and animated in one vertex shader; no libraries, images or requests.
 
-   Markup: any element with data-stage="koi|school|nautilus|manta|jelly|stray"
+   Markup: any element with data-stage="goldfish|school|nautilus|manta|jelly|stray"
    reserves the space. The creature rests on the stage nearest the middle of the
    screen and swims across when that changes. Elements with data-form="..." inside
-   a [data-forms-for] list change the form while they are hovered or focused. */
+   a [data-forms-for] list change the form while they are hovered or focused.
+   data-turn is the heading of the goldfish at rest, in radians. */
 (() => {
   'use strict';
   const stages = [...document.querySelectorAll('[data-stage]')];
@@ -14,52 +15,57 @@
   const root = document.documentElement;
   const TAU = Math.PI * 2;
   const COUNT = window.matchMedia('(max-width: 680px)').matches ? 15000 : 26000;
-  const KINDS = { koi: 0, school: 1, nautilus: 2, manta: 3, jelly: 4, stray: 1 };
+  const KINDS = { goldfish: 0, school: 1, nautilus: 2, manta: 3, jelly: 4, stray: 1 };
 
   function random(seed) {
     return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let n = Math.imul(seed ^ seed >>> 15, 1 | seed); n ^= n + Math.imul(n ^ n >>> 7, 61 | n); return ((n ^ n >>> 14) >>> 0) / 4294967296; };
   }
 
   /* ---------- Forms: four numbers, a tint and a size for every particle ---------- */
-  // tint: 0 cool, 1 warm accent, 2 bright detail. The shader gives the numbers their meaning.
+  // tint: 0 cool, 1 warm accent, 2 bright detail, 3 drawn only by day. The shader gives the numbers their meaning.
   const FORMS = {
-    koi(rng, put, n) {
-      const patches = [[.07, .0, .075, .9], [.33, .5, .13, 1.15], [.36, -.7, .07, .6], [.62, -.35, .1, .95], [.86, .3, .07, .9]];
+    goldfish(rng, put, n) {
+      // Seen from above, with a short round body and a tail that opens like a butterfly.
+      // s runs from the nose (0) to the root of the tail (1); a is the angle around the body.
+      const patches = [[.13, .1, .13, 1.0], [.5, .55, .2, 1.0], [.56, -.75, .12, .5], [.86, -.2, .12, 1.1]];
       const warm = (s, a) => {
-        if (Math.sin(a) < -.15) return 0;
-        const side = Math.cos(a), wob = .22 * Math.sin(s * 41 + side * 5) + .16 * Math.sin(s * 23 - side * 9);
+        if (Math.sin(a) < -.1) return 0;
+        const side = Math.cos(a), wob = .22 * Math.sin(s * 31 + side * 5) + .16 * Math.sin(s * 17 - side * 9);
         return patches.some(([ps, pa, rs, ra]) => ((s - ps) / rs) ** 2 + ((side - pa) / ra) ** 2 < 1 + wob) ? 1 : 0;
       };
-      // Scales: rows of small arcs, each opening toward the tail.
-      const rows = 44, cols = 26, perArc = Math.max(5, Math.round(n * .36 / (rows * cols)));
-      for (let i = 0; i < rows; i++) {
-        const s0 = .2 + .77 * i / rows, ds = .77 / rows;
+      const eye = (s, a) => { const f = Math.cos(a) < 0 ? Math.PI - a : a; return ((s - .185) * .68 / .0095) ** 2 + (Math.atan2(Math.sin(f - .62), Math.cos(f - .62)) * .125 / .0095) ** 2 < 1.4; };
+      const skin = (s, a, size) => { if (!eye(s, a)) put(0, s, a, 0, warm(s, a), size); };
+      const rows = 25, cols = 24, perArc = Math.max(5, Math.round(n * .27 / (rows * cols)));
+      for (let i = 0; i < rows; i++) {              // scales, each opening toward the tail
+        const s0 = .31 + .67 * i / rows, ds = .67 / rows;
         for (let j = 0; j < cols; j++) {
-          const a0 = (j + (i % 2) * .5) / cols * TAU, tint = warm(s0, a0);
-          for (let k = 0; k < perArc; k++) {
-            const f = (k + rng() * .7) / perArc * 2 - 1;
-            put(0, s0 + ds * 1.15 * (1 - f * f), a0 + f * TAU / cols * .5, 0, tint, .8 + rng() * .5);
-          }
+          const a0 = (j + (i % 2) * .5) / cols * TAU;
+          for (let k = 0; k < perArc; k++) { const f = (k + rng() * .7) / perArc * 2 - 1; skin(s0 + ds * 1.14 * (1 - f * f), a0 + f * TAU / cols * .5, .8 + rng() * .45); }
         }
       }
-      for (let i = 0; i < n * .1; i++) { const s = rng() ** 1.15 * .235, a = rng() * TAU; put(0, s, a, 0, warm(s, a), .7 + rng() * .6); } // head
-      for (let i = 0; i < n * .018; i++) { const a = (rng() - .5) * 2.6 + (rng() < .5 ? 0 : Math.PI); put(0, .2 + .022 * Math.cos(a * 2.2), a, 0, 0, 1.05); } // gill covers
-      for (let i = 0; i < n * .05; i++) { const s = rng() * .98, a = rng() * TAU; put(0, s, a, 0, warm(s, a), .5 + rng() * .5); } // soft fill
-      const rays = (count, part, w, share, tint) => {
+      const rings = 26, dots = n * .1;               // head: an even stipple
+      for (let i = 0; i < rings; i++) {
+        const s = .006 + .3 * ((i + .5) / rings) ** 1.2, around = Math.round(dots / rings * 1.5 * Math.sin(Math.PI / 2 * Math.min(1, s / .28)) ** .7);
+        for (let k = 0; k < around; k++) skin(s + (rng() - .5) * .006, (k + (i % 2) * .5 + (rng() - .5) * .3) / around * TAU, .7 + rng() * .4);
+      }
+      for (let i = 0; i < n * .012; i++) { const t = (rng() * 2 - 1) * 1.15; put(0, .295 + .024 * Math.cos(t * 1.5), rng() < .5 ? t : Math.PI - t, 0, 0, .9); } // gill covers
+      for (let i = 0; i < n * .035; i++) skin(.28 + rng() * .7, rng() * TAU, .5 + rng() * .5);
+      const rays = (count, part, w, share, tint, keep = .6) => {
         for (let i = 0; i < n * share; i++) {
-          const u = (Math.floor(rng() * count) + .5 + (rng() - .5) * .16) / count;
-          const v = rng() ** .62;
-          put(part, u, v, w, tint && v < .42 + .3 * Math.sin(u * 11) && rng() < .75 ? 1 : 0, .95 - v * .4 + rng() * .4);
+          const u = (Math.floor(rng() * count) + .5 + (rng() - .5) * .14) / count, v = rng() ** keep;
+          put(part, u, v, w, tint && v < .34 + .2 * Math.sin(u * 9 + w) && rng() < .8 ? 1 : 0, .92 - v * .34 + rng() * .36);
         }
       };
-      rays(58, 1, 0, .26, 1);                       // tail
-      rays(22, 2, 1, .075, 0); rays(22, 2, -1, .075, 0); // pectoral fins
-      rays(13, 3, 1, .02, 0); rays(13, 3, -1, .02, 0); // pelvic fins
-      rays(30, 4, 0, .035, 1);                      // dorsal fin
       for (const side of [1, -1]) {
-        for (let i = 0; i < 34; i++) put(5, i / 34, side, 0, 0, .8);              // barbels
-        for (let i = 0; i < 26; i++) put(6, rng() * TAU, side, Math.sqrt(rng()), 2, 1.2); // eyes
+        rays(44, 1, side, .185, 1, .56);            // the tail opens like two wings
+        for (let i = 0; i < n * .02; i++) put(1, rng(), .99 + rng() * .012, side, 0, .8);     // its hem
+        for (let i = 0; i < n * .008; i++) put(1, rng() < .5 ? .006 : .994, rng() ** .7, side, 0, .85);
+        rays(16, 2, side, .034, 0);                 // pectoral fins
+        rays(10, 3, side, .014, 0);                 // pelvic fins
+        for (let i = 0; i < 30; i++) put(6, i / 30 * TAU, side, 1, 0, .5);           // small, quiet eyes
+        for (let i = 1; i < 46; i++) put(6, i * 2.399963, side, Math.sqrt(i / 46) * .82, 3, .8);
       }
+      rays(24, 4, 0, .018, 1);                       // dorsal fin
     },
     school(rng, put, n, stray) {
       const body = 44, fish = Math.floor(n * .97 / body);
@@ -119,7 +125,7 @@
     const rng = random(20261222), data = new Float32Array(COUNT * 6);
     let i = 0;
     const put = (a, b, c, d, tint, size) => { if (i < COUNT) data.set([a, b, c, d, tint, size], i++ * 6); };
-    const key = name === 'stray' ? 'school' : name;
+    const key = name === 'stray' ? 'school' : FORMS[name] ? name : 'goldfish';
     FORMS[key](rng, put, COUNT * .985, name === 'stray');
     const drawn = i;
     // Whatever is left repeats existing points as loose dust (negative size marks it).
@@ -142,47 +148,52 @@
   const float TAU = 6.2831853;
   mat2 rot(float r) { float c = cos(r), s = sin(r); return mat2(c, s, -s, c); }
 
-  float koiW(float s) { return .158 * pow(max(sin(3.1416 * pow(clamp(s, 0., 1.), .54)), 0.), .82) + .026 * smoothstep(.0, .9, s); }
-  vec2 spine(float s) {
-    float e = min(s, 1.) + .42 * max(s - 1., 0.), amp = .014 + .105 * e * e, q = e - .3;
-    return vec2(.6 - s, amp * sin(s * 4.1 - beat) + bend * q * abs(q));
+  // Goldfish seen from above: a short round body and a tail that opens like a butterfly.
+  float swell(float s, float peak, float blunt, float taper) {
+    float k = 1. - min(s / peak, 1.); return s < peak ? pow(max(1. - k * k, 0.), blunt) : pow(max(cos(1.5708 * min(1., (s - peak) / (1. - peak))), 0.), taper);
   }
-  vec3 koi(vec4 p, vec4 sd, out float glow) {
+  float bodyW(float s) { s = clamp(s, 0., 1.); return .192 * swell(s, .44, .56, 1.) + .02 * smoothstep(.3, 1., s); }
+  vec2 spine(float s) {
+    float e = min(s, 1.) + .4 * max(s - 1., 0.), amp = .008 + .058 * e * e, q = e - .3;
+    return vec2(.44 - .68 * s, amp * sin(s * 3.1 - beat) + bend * .62 * q * abs(q));
+  }
+  vec3 goldfish(vec4 p, vec4 sd, out float glow) {
     glow = 1.;
     if (p.x < .5) {
       vec2 c = spine(p.y), d = normalize(spine(p.y + .02) - c), n = vec2(-d.y, d.x);
-      float w = koiW(p.y), up = sin(p.z);
-      glow = .24 + .95 * pow(1. - abs(up), 1.7) + .62 * smoothstep(.1, .9, up);
-      return vec3(c + n * w * cos(p.z), w * .82 * up);
+      float w = bodyW(p.y), up = sin(p.z);
+      glow = .24 + .95 * pow(1. - abs(up), 1.8) + .6 * smoothstep(.1, .9, up);
+      if (up < -.05) glow *= .5;
+      return vec3(c + n * w * cos(p.z), w * .8 * up);
     }
     if (p.x < 1.5) {
-      float u = p.y * 2. - 1., v = p.z, m = abs(u), len = .25 + .5 * pow(m, .9) * (1.12 - .3 * m) + .018 * sin(u * 31.);
-      float s = .965 + v * len, side = u * (.03 + v * len * (.74 - .16 * v));
-      vec2 c = spine(s), d = normalize(spine(s + .02) - c), n = vec2(-d.y, d.x);
-      side += .032 * v * v * sin(v * 6. - beat * 1.1 + u * 2.4);
-      glow = (1. - v * .62) * (.72 + .5 * m) + .35 * smoothstep(.93, 1., m);
-      vec2 dust = (sd.xy - .5) * pow(v, 6.) * .15;
-      return vec3(c + n * side + dust, .09 * v * sin(v * 5. - beat * .9 + u * 2.6));
+      float u = p.y, v = p.z, open = (1. + .07 * sin(beat * .5)) * (1. - .6 * travel);
+      vec2 c = spine(.97), d = normalize(spine(1.) - spine(.9)), n = vec2(-d.y, d.x) * p.w;
+      float a0 = mix(1.46, -.035, pow(u, .92)) * open, len = (.6 + .05 * sin(u * 9.) * (1. - u) - .13 * exp(-pow((u - .52) / .17, 2.)) - .27 * smoothstep(.74, 1.02, u) + .01 * abs(sin(u * 20.4))) * (1. + .1 * travel);
+      float ang = a0 - (.24 + .4 * (1. - u)) * v * v + (.12 - .085 * u) * v * sin(v * 3.4 - beat + u * 1.6);
+      vec2 q = c + n * .006 + (d * cos(ang) + n * sin(ang)) * v * len;
+      float fold = sin(u * 15. + v * 4.5 - beat * .8 + p.w);
+      glow = (1. - v * .46) * (1.3 + .42 * fold) + .5 * smoothstep(.955, 1., v) + .3 * smoothstep(.02, .0, u) + .15 * smoothstep(.98, 1., u);
+      return vec3(q + (sd.xy - .5) * pow(v, 9.) * .016, .012 + (.075 - .035 * u) * v * sin(v * 4.2 - beat * .9 + u * 5. + p.w * .7) - .07 * v * v);
     }
     if (p.x < 3.5) {
-      float big = p.x < 2.5 ? 1. : 0., root = mix(.6, .225, big), v = p.z;
+      float big = p.x < 2.5 ? 1. : 0., root = mix(.66, .335, big), v = p.z;
       vec2 c = spine(root), d = normalize(spine(root + .02) - c), n = vec2(-d.y, d.x) * p.w;
-      float stroke = sin(time * mix(1.3, 1.7, big) + p.w * .6) * mix(.12, .2, big);
-      float ang = mix(.25, 1.32, p.y) + stroke, len = mix(.15, .36, big) * (.7 + .4 * sin(p.y * 2.5 + .5));
-      ang -= v * v * .42;
+      float stroke = sin(time * mix(1.5, 2.1, big) + p.w * .7) * mix(.12, .24, big);
+      float ang = mix(.3, 1.4, p.y) + stroke, len = mix(.13, .235, big) * (.72 + .38 * sin(p.y * 2.5 + .45));
+      ang -= v * v * .4;
       vec2 o = (d * cos(ang) + n * sin(ang)) * v * len;
-      glow = (1. - v * .5) * 1.3 + .5 * smoothstep(.94, 1., p.y) + .3 * smoothstep(.9, 1., v);
-      return vec3(c + n * koiW(root) * .88 + o + (sd.xy - .5) * pow(v, 8.) * .05, -.03 + .05 * v * sin(time * 1.6 + p.y * 3.));
+      glow = (1. - v * .5) * 1.25 + .45 * smoothstep(.94, 1., v) + .3 * smoothstep(.94, 1., p.y);
+      return vec3(c + n * bodyW(root) * .9 + o + (sd.xy - .5) * pow(v, 8.) * .03, -.04 + .04 * v * sin(time * 1.8 + p.y * 3.));
     }
     if (p.x < 4.5) {
-      float s = .3 + p.y * .42, h = (.12 - .06 * p.y) * (.6 + .4 * sin(p.y * 3.1));
-      vec2 c = spine(s + p.z * .1), d = normalize(spine(s + .02) - spine(s)), n = vec2(-d.y, d.x);
-      glow = 1. - p.z * .5;
-      return vec3(c + n * p.z * h * (.75 + .3 * sin(time * .9 + p.y * 3.)), koiW(s) * .8 + p.z * h * .7);
+      float s = .36 + p.y * .44, h = (.1 - .045 * p.y) * (.55 + .45 * sin(p.y * 2.9 + .2));
+      vec2 c = spine(s + p.z * .12), d = normalize(spine(s + .02) - spine(s)), n = vec2(-d.y, d.x);
+      glow = 1.05 - p.z * .4;
+      return vec3(c + n * p.z * h * (.5 + .45 * sin(time * .9 + p.y * 2.6)), bodyW(s) * .78 + p.z * h);
     }
-    if (p.x < 5.5) { vec2 c = spine(.012); return vec3(c + vec2(p.y * .05, p.z * (.022 + p.y * .05 + .012 * sin(time * 1.4 + p.y * 3.))), .0); }
-    vec2 c = spine(.075); float w = koiW(.075); glow = 2.2;
-    return vec3(c + vec2(cos(p.y) * .011 * p.w, p.z * w * .78 + sin(p.y) * .008 * p.w), w * .5);
+    vec2 c = spine(.185); float w = bodyW(.185); glow = p.w > .95 ? .75 : 1.3;
+    return vec3(c + vec2(cos(p.y) * .0105 * p.w, p.z * w * cos(.62) + sin(p.y) * .0092 * p.w), w * .8 * sin(.62));
   }
 
   vec3 school(vec4 p, vec4 sd, out float glow) {
@@ -261,8 +272,8 @@
   }
 
   vec3 shape(float kind, vec4 p, vec4 sd, out float glow) {
-    vec3 q; mat2 m;
-    if (kind < .5) { q = koi(p, sd, glow); q.yz = rot(-.5) * q.yz; q *= 1.0; }
+    vec3 q;
+    if (kind < .5) { q = goldfish(p, sd, glow); q.x += .19; q.yz = rot(-.15 + .07 * sin(time * .55)) * q.yz; q *= 1.2; q.xy = rot(turn) * q.xy; }
     else if (kind < 1.5) { q = school(p, sd, glow); q.yz = rot(-1.0) * q.yz; q.xy = rot(-.24) * q.xy; }
     else if (kind < 2.5) { q = nautilus(p, sd, glow); q.xz = rot(.35 * sin(time * .32) + .25) * q.xz; q.xy = rot(.09 * sin(time * .5)) * q.xy; q.y += .03 * sin(time * .7); }
     else if (kind < 3.5) { q = manta(p, sd, glow); q.xy = rot(2.05) * q.xy; q.yz = rot(-.82 + .06 * sin(time * .3)) * q.yz; q *= .98; }
@@ -282,7 +293,6 @@
     vec3 cloud = normalize(seed.xyz - .5 + 1e-4);
     q += cloud * sin(3.1416 * k) * (.16 + .5 * seed.w);
     q.xz = rot(look.x) * q.xz; q.yz = rot(look.y) * q.yz;
-    q.xy = rot(turn) * q.xy;
     float loose = step(info.y, 0.), size = abs(info.y);
     if (loose > .5) { q += cloud * (.12 + .5 * seed.w) + .03 * vec3(sin(time * .3 + seed.x * 40.), cos(time * .24 + seed.y * 40.), 0.); glow = .55 + .45 * sin(time * (.6 + seed.z) + seed.x * 60.); }
 
@@ -308,6 +318,7 @@
     vec3 dayC = tint < .5 ? ink : (tint < 1.5 ? coral : vec3(.05, .12, .2));
     float al = clamp(glow * (tint > .5 && tint < 1.5 ? mix(1.55, 1., day) : 1.), .0, 1.7) * mix(.44, .62, day) * alpha * mix(.5, 1., arrive);
     al *= (1. + near * .8) * mix(.5, 1., smoothstep(110., 330., scale));
+    if (tint > 2.5) al *= day;
     color = vec4(mix(nightC, dayC, day), al);
   }`;
 
@@ -343,7 +354,7 @@
   document.body.prepend(canvas);
   gl.useProgram(program);
   const uniform = {};
-  for (const name of ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn']) uniform[name] = gl.getUniformLocation(program, name);
+  for (const name of ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel']) uniform[name] = gl.getUniformLocation(program, name);
   const attribute = {};
   for (const name of ['a', 'b', 'ai', 'bi', 'seed']) attribute[name] = gl.getAttribLocation(program, name);
   const seeds = new Float32Array(COUNT * 4), srng = random(7);
@@ -422,7 +433,7 @@
       body.scale += (size - body.scale) * Math.min(1, dt * 3.2);
       const speed = Math.hypot(body.vx, body.vy);
       let heading = rest;
-      if ((current === 'koi' || next === 'koi') && speed > 260 && far > 160) heading = Math.atan2(-body.vy, body.vx);
+      if ((current === 'goldfish' || next === 'goldfish') && speed > 260 && far > 160) heading = Math.atan2(-body.vy, body.vx);
       let diff = (heading - body.turn + Math.PI * 3) % TAU - Math.PI;
       body.turn += diff * Math.min(1, dt * (speed > 260 ? 5 : 2.2));
       body.bend += ((.3 + Math.max(-.9, Math.min(.9, -diff)) * .55) - body.bend) * Math.min(1, dt * 3);
@@ -447,14 +458,14 @@
     gl.clear(gl.COLOR_BUFFER_BIT);
     point(current, attribute.a, attribute.ai);
     point(next || current, attribute.b, attribute.bi);
-    gl.uniform1f(uniform.kindA, KINDS[current]); gl.uniform1f(uniform.kindB, KINDS[next || current]);
+    gl.uniform1f(uniform.kindA, KINDS[current] || 0); gl.uniform1f(uniform.kindB, KINDS[next || current] || 0);
     gl.uniform1f(uniform.morph, next ? morph : 0); gl.uniform1f(uniform.form, form < 1 ? 1 - (1 - form) ** 2 : 1);
     gl.uniform1f(uniform.time, time); gl.uniform1f(uniform.beat, beat); gl.uniform1f(uniform.bend, body.bend);
     gl.uniform1f(uniform.day, day); gl.uniform1f(uniform.dpr, dpr); gl.uniform1f(uniform.scale, body.scale);
     gl.uniform1f(uniform.burst, burst * burst * (3 - 2 * burst)); gl.uniform1f(uniform.alpha, body.alpha);
     gl.uniform2f(uniform.view, width, height); gl.uniform2f(uniform.center, body.x, body.y);
     gl.uniform2f(uniform.pointer, pointer.x, pointer.y); gl.uniform2f(uniform.look, body.lx, body.ly);
-    gl.uniform1f(uniform.turn, body.turn);
+    gl.uniform1f(uniform.turn, body.turn); gl.uniform1f(uniform.travel, rush);
     gl.drawArrays(gl.POINTS, 0, Math.round(COUNT * quality)); // shuffled, so any prefix keeps the shape
   }
 
@@ -468,7 +479,7 @@
     if (slow > 50 && quality > .45) { quality *= .7; slow = 0; measure(); }
     last = now;
     const visible = step(dt);
-    if (!paused) { time += dt * (1 + rush * .8); beat += dt * (2.1 + rush * 7); }
+    if (!paused) { time += dt * (1 + rush * .8); beat += dt * (1.85 + rush * 7); }
     if (visible) { draw(); blank = false; } else if (!blank) { gl.clear(gl.COLOR_BUFFER_BIT); blank = true; }
     // Paused or off screen: wait for a scroll, resize or theme change instead of spinning.
     if (visible ? !paused || next : false) request();
