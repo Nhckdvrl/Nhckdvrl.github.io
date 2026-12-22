@@ -6,9 +6,10 @@
   <title>Projects — Xiang Ding</title>
   <link rel="preload" href="./assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=20261004c"><script defer src="./script.js?v=20261105g"></script>
-<link rel="stylesheet" href="./starfield.css?v=20261026g">
-<meta name="theme-color" content="#0e1623">
+<script defer src="./script.js?v=20261222b"></script>
+<script defer src="./sky.js?v=20261222b"></script>
+<script defer src="./creatures.js?v=20261222b"></script>
+<meta name="theme-color" content="#070c16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:image" content="https://nhckdvrl.github.io/assets/og-card.jpg">
@@ -19,11 +20,10 @@
 <meta property="og:title" content="Projects — Xiang Ding">
 <meta property="og:description" content="Projects by Xiang Ding: Kirakira Agent, ShopAgent RL, the Shiori galgame launcher, and the Sora character demo, plus open-source work on PenguinHarness.">
 <meta property="og:url" content="https://nhckdvrl.github.io/projects.html">
-<link rel="stylesheet" href="./parallax-stars.css?v=20261026g">
-<link rel="stylesheet" href="./theme.css?v=20261215a">
+<link rel="stylesheet" href="./site.css?v=20261222b">
 </head>
 <body>
-<div class="parallax-sky" aria-hidden="true"><div class="star-tile"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div></div>
+<div class="sky" aria-hidden="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="nav-shell">
@@ -33,8 +33,8 @@
 
 <main id="main" class="inner-page">
   <section class="page-hero wrap">
-    <svg class="page-constellation" viewBox="0 0 290 200" aria-hidden="true" focusable="false"><g class="links"><line x1="48" y1="62" x2="166" y2="48" pathLength="1" style="--i:0"/><line x1="166" y1="48" x2="188" y2="148" pathLength="1" style="--i:1"/><line x1="188" y1="148" x2="66" y2="162" pathLength="1" style="--i:2"/><line x1="66" y1="162" x2="48" y2="62" pathLength="1" style="--i:3"/><line x1="166" y1="48" x2="246" y2="26" pathLength="1" style="--i:4"/></g><g class="stars"><g class="star" style="--i:0"><circle class="halo" cx="48" cy="62" r="7"/><circle cx="48" cy="62" r="1.8"/></g><g class="star" style="--i:1"><circle class="halo" cx="166" cy="48" r="7"/><circle cx="166" cy="48" r="1.8"/></g><g class="star" style="--i:2"><circle class="halo" cx="188" cy="148" r="7"/><circle cx="188" cy="148" r="1.8"/></g><g class="star" style="--i:3"><circle class="halo" cx="66" cy="162" r="7"/><circle cx="66" cy="162" r="1.8"/></g><g class="star star--gold" style="--i:4"><circle class="halo" cx="246" cy="26" r="7"/><circle cx="246" cy="26" r="2.4"/></g></g></svg>
-    <p class="eyebrow">Projects / things I build</p>
+    <div class="stage page-stage" data-stage="nautilus" data-fit=".98"></div>
+    <button class="creature-toggle" type="button" aria-label="Pause the animation" hidden></button>
     <h1>Selected projects</h1>
     <p class="page-lead">Things I build: agent systems and training pipelines for work and research, plus personal projects around games and characters.</p>
   </section>
@@ -44,8 +44,7 @@
         <figure class="showcase-media"><img src="./assets/projects/kirakira-hero.webp" width="1000" height="400" alt="Kirakira Agent banner: an empty concert stage with instruments under soft pastel lights." loading="lazy" decoding="async" style="object-position: 72% center;">
         </figure>
         <div class="showcase-body">
-          <span class="card-index" aria-hidden="true">01</span>
-          <span class="badge">AGENT RUNTIME</span>
+          <span class="badge">Agent runtime</span>
           <h2 id="kirakira-agent-title"><a class="stretched" href="https://github.com/Nhckdvrl/kirakira-agent">Kirakira Agent</a></h2>
           <p>A local-first personal assistant that chats, reaches out on its own, and keeps working in the background across Web, Telegram, and QQ, with long-term memory built from past conversations.</p>
           <ul class="tags" aria-label="Topics"><li>Python</li><li>ReAct</li><li>MCP</li><li>Long-term memory</li></ul>
@@ -56,8 +55,7 @@
         <figure class="showcase-media showcase-media--figure"><img src="./assets/projects/shopsimulator-fig1.webp" width="1200" height="577" alt="ShopSimulator overview: a shopper with a profile talks to an LLM agent, which searches and clicks through a shop environment before recommending a product." loading="lazy" decoding="async" style="object-position: center;">
         </figure>
         <div class="showcase-body">
-          <span class="card-index" aria-hidden="true">02</span>
-          <span class="badge">AGENTIC RL</span>
+          <span class="badge">Agentic RL</span>
           <h2 id="shopagent-rl-title"><a class="stretched" href="https://github.com/Nhckdvrl/ShopAgent-RL">ShopAgent RL</a></h2>
           <p>Teaches Qwen3.5-4B to shop for a simulated customer — ask what they need, search, compare, and buy — with agentic SFT and then online GRPO. Strict success on 1,459 held-out tasks rises from 13.16% to 64.63%.</p>
           <p class="showcase-credit">Environment figure from <a href="https://arxiv.org/abs/2601.18225">ShopSimulator</a> (Alibaba), the simulator this project trains in.</p>
@@ -69,8 +67,7 @@
         <figure class="showcase-media"><img src="./assets/projects/shiori-first-run.webp" width="1000" height="574" alt="Shiori first-run screen: choose game folders on the left, connect a Bangumi token on the right." loading="lazy" decoding="async" style="object-position: left top;">
         </figure>
         <div class="showcase-body">
-          <span class="card-index" aria-hidden="true">03</span>
-          <span class="badge">DESKTOP APP</span>
+          <span class="badge">Desktop app</span>
           <h2 id="shiori-title"><a class="stretched" href="https://github.com/Nhckdvrl/shiori">Shiori <span lang="ja">栞</span></a></h2>
           <p>A Windows galgame launcher. Point it at your folders and it finds the games, launches each one the way it needs — Locale Emulator or a temporary virtual disc — and fills in details from Bangumi and VNDB.</p>
           <ul class="tags" aria-label="Topics"><li>Electron</li><li>Bangumi</li><li>VNDB</li></ul>
@@ -81,8 +78,7 @@
         <figure class="showcase-media"><img src="./assets/projects/sora-demo.webp" width="1000" height="625" alt="Sora demo page: Niimi Sora waving beside a chat panel and expression controls." loading="lazy" decoding="async" style="object-position: 38% center;">
         </figure>
         <div class="showcase-body">
-          <span class="card-index" aria-hidden="true">04</span>
-          <span class="badge">INTERACTIVE DEMO</span>
+          <span class="badge">Interactive demo</span>
           <h2 id="sora-title"><a class="stretched" href="https://nhckdvrl.github.io/sora/">Sora <span lang="zh-CN">天色微风</span></a></h2>
           <p>A character study of Niimi Sora from <i>9-nine-</i> that runs in the browser. Her eyes follow the cursor, she reacts to touch with a dozen expressions, and she can chat and talk back with AI-generated voice.</p>
           <ul class="tags" aria-label="Topics"><li>StandRig</li><li>LLM chat</li><li>TTS</li></ul>
@@ -91,15 +87,15 @@
       </article>
   </section>
 
-  <section class="wrap home-block reveal" aria-labelledby="community-heading">
-    <div class="section-heading"><h2 id="community-heading"><span class="section-index">OPEN SOURCE</span>Open source &amp; community</h2></div>
+  <section class="wrap block reveal" aria-labelledby="community-heading">
+    <h2 class="block-head" id="community-heading">Open source &amp; community</h2>
     <div class="project-grid">
-      <article class="card"><span class="badge">CONTRIBUTOR</span><h3><a class="stretched" href="https://github.com/Prism-Shadow/penguin-harness">PenguinHarness<span class="arrow" aria-hidden="true">↗</span></a></h3><p>An open-source framework where agents improve themselves round by round: the model stays fixed while prompts, Skills, and tools evolve. I contribute fixes to its RSI algorithm toolkits.</p><ul class="tags" aria-label="Topics"><li>RSI</li><li>Agent harness</li><li>Skills</li><li>Benchmarks</li></ul></article>
-      <article class="card"><span class="badge">COMMUNITY</span><h3><a class="stretched" href="https://club.penguin.ooo/">Shared RSI Community<span class="arrow" aria-hidden="true">↗</span></a></h3><p>An open community co-building benchmarks, evaluations, and algorithms for recursive self-improvement.</p><ul class="tags" aria-label="Topics"><li>Benchmark</li><li>Harness</li><li>Algorithm</li><li>Evaluation</li></ul></article>
+      <article class="card"><span class="badge">Contributor</span><h3><a class="stretched" href="https://github.com/Prism-Shadow/penguin-harness">PenguinHarness<span class="arrow" aria-hidden="true">↗</span></a></h3><p>An open-source framework where agents improve themselves round by round: the model stays fixed while prompts, Skills, and tools evolve. I contribute fixes to its RSI algorithm toolkits.</p><ul class="tags" aria-label="Topics"><li>RSI</li><li>Agent harness</li><li>Skills</li><li>Benchmarks</li></ul></article>
+      <article class="card"><span class="badge">Community</span><h3><a class="stretched" href="https://club.penguin.ooo/">Shared RSI Community<span class="arrow" aria-hidden="true">↗</span></a></h3><p>An open community co-building benchmarks, evaluations, and algorithms for recursive self-improvement.</p><ul class="tags" aria-label="Topics"><li>Benchmark</li><li>Harness</li><li>Algorithm</li><li>Evaluation</li></ul></article>
     </div>
   </section>
 
 </main>
 
-<footer class="footer wrap"><p>© 2026 Xiang Ding</p><div class="footer-meta"><span>Nagoya, Japan</span><span data-clock></span></div><div><a href="./research.html">Research</a><span>·</span><a href="./blog/">Blog</a><span>·</span><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
+<footer class="footer wrap"><p>© 2026 Xiang Ding</p><p class="footer-meta">Nagoya <span data-clock></span></p><div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN" target="_blank" rel="noreferrer">Scholar</a><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
 </body></html>
