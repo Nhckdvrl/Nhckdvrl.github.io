@@ -1,8 +1,8 @@
 /* The sky at the top of every page and the sea at the bottom.
-   Stars are painted once: many faint ones, few bright ones, colours from cool to
-   warm, and a soft Milky Way. The text column is kept quiet. The footer shows the
+   At night the stars are the real ones over Nagoya at nine this evening, painted
+   once from a small catalogue (assets/stars). The footer shows the
    sea with a 24-hour scale on the horizon; the light stands at the current hour in
-   Nagoya. No libraries, images or requests. */
+   Nagoya. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -11,65 +11,134 @@
   const isDay = () => root.dataset.theme === 'day';
 
   /* ---------- Stars ---------- */
+  // The sky over Nagoya at nine this evening: catalogue stars in their true places,
+  // a Milky Way along the real galactic plane, and fainter stars to fill the gaps.
+  // Every page looks in its own direction.
   const sky = document.querySelector('.sky');
-  const MARGIN = 180;
-  let far, near, depth, painted = 0;
+  const base = new URL('.', document.currentScript?.src || location.href);
+  const MARGIN = 180, RAD = Math.PI / 180, LAT = 35.18 * RAD;
+  let far, near, glow, depth, painted = 0, catalogue = null;
+  const sidereal = () => {
+    const now = new Date(), day = Math.floor((now.getTime() / 36e5 + 9) / 24); // calendar day in Nagoya
+    const days = (day * 24 + 12) / 24 + 2440587.5 - 2451545;                  // 21:00 JST is 12:00 UT
+    return ((18.697374558 + 24.06570982441908 * days + 136.9 / 15) % 24) * 15 * RAD;
+  };
+  const tone = (bv) => {
+    const stops = [[-.3, 158, 184, 255], [0, 204, 219, 255], [.4, 247, 248, 255], [.8, 255, 241, 218], [1.2, 255, 220, 176], [1.7, 255, 196, 138]];
+    let k = 0; while (k < stops.length - 2 && bv > stops[k + 1][0]) k++;
+    const a = stops[k], b = stops[k + 1], t = Math.min(1, Math.max(0, (bv - a[0]) / (b[0] - a[0])));
+    return `rgb(${[1, 2, 3].map((c) => Math.round(a[c] + (b[c] - a[c]) * t)).join()})`;
+  };
   function paint() {
-    if (!sky || isDay()) return;
+    if (!sky || isDay() || !catalogue) return;
     const w = window.innerWidth, h = window.innerHeight + MARGIN;
     if (painted === w) return;
     painted = w;
     if (!far) {
-      far = document.createElement('canvas'); near = document.createElement('canvas');
-      far.className = 'sky-layer'; near.className = 'sky-layer sky-layer--near';
-      sky.prepend(far, near);
+      glow = document.createElement('canvas'); far = document.createElement('canvas'); near = document.createElement('div');
+      glow.className = 'sky-layer sky-glow'; far.className = 'sky-layer'; near.className = 'sky-layer sky-near';
+      sky.prepend(glow, far, near);
     }
     const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(6e6 / (w * h)));
-    const brush = [far, near].map((canvas) => {
-      canvas.width = w * ratio; canvas.height = h * ratio; canvas.style.height = `${h}px`;
-      const g = canvas.getContext('2d'); g.scale(ratio, ratio); g.globalCompositeOperation = 'lighter'; return g;
-    });
-    const rng = random(4128), gauss = () => rng() + rng() + rng() + rng() - 2;
-    const area = w * h / 1e6, column = Math.min(620, w * .46);
-    // Text sits in the middle, so stars there are fewer and softer.
-    const quiet = (x) => { const d = Math.abs(x - w / 2) / column; return d > 1 ? 1 : .3 + .7 * d * d * d; };
-    const tones = ['#a9c8ff', '#c9dcff', '#eef4ff', '#ffffff', '#fff1da', '#ffdcb0', '#ffc791'];
-    const tone = () => tones[Math.min(6, Math.max(0, Math.round(2.4 + gauss() * 2.4)))];
-    // Milky Way: a diagonal band from the upper right.
-    const band = (t, spread) => {
-      const x = w * (1.08 - 1.05 * t), y = h * (-.08 + 1.08 * t);
-      return [x + spread * .72, y + spread * .7];
+    const canvas = document.createElement('canvas');
+    near.replaceChildren(canvas); near.style.height = `${h}px`;
+    const [g, n] = [far, canvas].map((c) => { c.width = w * ratio; c.height = h * ratio; c.style.height = `${h}px`; const x = c.getContext('2d'); x.scale(ratio, ratio); return x; });
+    glow.style.height = `${h}px`;
+
+    // Camera: azimuth and altitude at the middle of the screen, stereographic lens.
+    const [az, alt] = (sky.dataset.look || '118,40').split(',').map((v) => v * RAD), f = Math.min(860, Math.max(480, w * .5));
+    const F = [Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(alt), Math.sin(alt)];
+    const R = [Math.cos(az), -Math.sin(az), 0], U = [-Math.sin(az) * Math.sin(alt), -Math.cos(az) * Math.sin(alt), Math.cos(alt)];
+    const lst = sidereal(), sl = Math.sin(LAT), cl = Math.cos(LAT), cx = w / 2, cy = (h - MARGIN) * .5;
+    const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const project = (ra, dec) => {
+      const H = lst - ra, cd = Math.cos(dec), sd = Math.sin(dec);
+      const v = [-cd * Math.sin(H), sd * cl - cd * Math.cos(H) * sl, sd * sl + cd * Math.cos(H) * cl], z = dot3(v, F);
+      if (z < -.2) return null;
+      const k = 2 * f / (1 + z); return [cx + k * dot3(v, R), cy - k * dot3(v, U)];
     };
-    const g = brush[0];
-    const dot = (b, x, y, r, color, alpha) => { b.globalAlpha = alpha; b.fillStyle = color; b.beginPath(); b.arc(x, y, r, 0, 6.2832); b.fill(); };
-    for (let i = 0; i < area * 1900; i++) {
-      const [x, y] = band(rng(), gauss() * w * .06), q = quiet(x);
-      dot(g, x, y, .28 + rng() * .3, tone(), (.08 + rng() * .3) * q);
+    // Brightness of the Milky Way at a screen point, from galactic coordinates.
+    const milky = (x, y) => {
+      const X = (x - cx) / f, Y = (cy - y) / f, q = X * X + Y * Y, a = (4 - q) / (4 + q), b = 4 / (4 + q);
+      const v = [0, 1, 2].map((i) => F[i] * a + (R[i] * X + U[i] * Y) * b);
+      const dec = Math.asin(Math.max(-1, Math.min(1, v[2] * sl + v[1] * cl))), ra = lst - Math.atan2(-v[0], v[2] * cl - v[1] * sl) - 192.86 * RAD;
+      const sg = Math.sin(27.13 * RAD), cg = Math.cos(27.13 * RAD);
+      const lat = Math.asin(Math.sin(dec) * sg + Math.cos(dec) * cg * Math.cos(ra)) / RAD;
+      const lon = 122.93 * RAD - Math.atan2(Math.cos(dec) * Math.sin(ra), Math.sin(dec) * cg - Math.cos(dec) * sg * Math.cos(ra));
+      const wave = .5 * Math.sin(lon * 7 + lat * .21) + .3 * Math.sin(lon * 17 - lat * .34 + 1.3) + .2 * Math.sin(lon * 31 + lat * .52);
+      const body = Math.exp(-((lat - 1.5 * wave) ** 2) / 150) * (.72 + .28 * Math.cos(lon)) * (.8 + .32 * wave);
+      const rift = .3 * Math.exp(-((lat - 1.2 - 2.2 * Math.sin(lon * 5)) ** 2) / 16) * (.6 + .4 * Math.sin(lon * 4 + .8)); // dark lane
+      return Math.max(0, body - rift);
+    };
+    const rng = random(4128), column = Math.min(600, w * .46);
+    // Behind the text column stars stay, but softer.
+    const low = w < 700 ? .36 : .56;
+    const quiet = (x) => { const d = Math.abs(x - w / 2) / column; return d > 1 ? 1 : low + (1 - low) * d * d; };
+    const dot = (b, x, y, r, color, alpha) => { b.globalAlpha = Math.min(1, alpha); b.fillStyle = color; b.beginPath(); b.arc(x, y, r, 0, 6.2832); b.fill(); };
+
+    // Soft light of the Milky Way, painted small and scaled up.
+    glow.width = 220; glow.height = Math.round(220 * h / w);
+    const lit = glow.getContext('2d'), image = lit.createImageData(glow.width, glow.height);
+    for (let y = 0; y < glow.height; y++) for (let x = 0; x < glow.width; x++) {
+      const px = x / glow.width * w, m = milky(px, y / glow.height * h), i = (y * glow.width + x) * 4, warm = Math.min(1, m * .9);
+      image.data[i] = 150 + 52 * warm; image.data[i + 1] = 176 + 14 * warm; image.data[i + 2] = 222 - 14 * warm;
+      image.data[i + 3] = m * 62 * (.55 + .45 * quiet(px)) + rng();
     }
-    for (let i = 0; i < area * 560; i++) {
-      const x = rng() * w, y = rng() * h, q = quiet(x), flux = Math.min(9, Math.pow(1 - rng(), -.62));
-      dot(g, x, y, .3 + flux * .09, tone(), Math.min(.72, .12 + flux * .1) * q);
+    lit.putImageData(image, 0, 0);
+
+    const area = w * h / 1e6;
+    for (let i = 0; i < area * 9000; i++) {   // star dust in the band
+      const x = rng() * w, y = rng() * h, m = milky(x, y);
+      if (rng() > m * 1.05) continue;
+      dot(g, x, y, .3 + rng() * .34, tone(rng() * 1.3 - .1), (.14 + rng() * .42) * quiet(x));
     }
-    const n = brush[1];
-    for (let i = 0; i < area * 26; i++) {
-      const x = rng() * w, y = rng() * h, q = quiet(x);
-      if (q < .55 && rng() < .8) continue;
-      const flux = Math.min(5, Math.pow(1 - rng(), -.5)), r = .55 + flux * .22, color = tone();
-      const halo = n.createRadialGradient(x, y, 0, x, y, r * 6.5);
-      halo.addColorStop(0, color); halo.addColorStop(.18, color); halo.addColorStop(1, 'rgba(0,0,0,0)');
-      n.globalAlpha = (.05 + flux * .03) * q; n.fillStyle = halo; n.beginPath(); n.arc(x, y, r * 6.5, 0, 6.2832); n.fill();
-      dot(n, x, y, r, '#fff', Math.min(.95, .5 + flux * .12) * q);
+    for (let i = 0; i < area * 900; i++) {    // stars too faint for the catalogue
+      const x = rng() * w, y = rng() * h, u = rng();
+      dot(g, x, y, .34 + u * u * .3, tone(rng() * 1.5 - .2), (.2 + u * u * .4) * quiet(x));
     }
-    // A handful of stars that breathe.
-    sky.querySelectorAll('.glint').forEach((star) => star.remove());
-    const small = w < 900;
-    for (let i = 0; i < (small ? 4 : 9); i++) {
-      const reach = small ? .02 : .15, x = i % 2 ? .012 + rng() * reach : .985 - rng() * reach, star = document.createElement('i');
-      star.className = 'glint';
-      star.style.cssText = `left:${(x * 100).toFixed(1)}%;top:${(4 + rng() * 80).toFixed(1)}%;--d:${(rng() * 9).toFixed(1)}s;--s:${(.7 + rng() * .6).toFixed(2)}`;
-      sky.append(star);
+    let twinkles = 0;
+    for (let i = 0; i < catalogue.byteLength / 6; i++) {
+      const o = i * 6, at = project(catalogue.getUint16(o, true) / 65535 * 2 * Math.PI, catalogue.getInt16(o + 2, true) / 32767 * Math.PI / 2);
+      if (!at || at[0] < -20 || at[0] > w + 20 || at[1] < -20 || at[1] > h + 20) continue;
+      const mag = catalogue.getUint8(o + 4) / 25 - 2, color = tone(catalogue.getUint8(o + 5) / 80 - .5), q = quiet(at[0]);
+      const r = Math.max(.62, 2.35 - mag * .33) * (w < 700 ? .82 : 1), bright = mag < 3.4, b = bright ? n : g;
+      if (bright) {
+        const reach = r * (mag < 1.6 ? 9 : 6), halo = n.createRadialGradient(at[0], at[1], 0, at[0], at[1], reach);
+        halo.addColorStop(0, color); halo.addColorStop(.12, color); halo.addColorStop(.35, color.replace('rgb', 'rgba').replace(')', ',.22)')); halo.addColorStop(1, 'rgba(0,0,0,0)');
+        n.globalAlpha = (mag < 1.6 ? .42 : .26) * q; n.fillStyle = halo; n.fillRect(at[0] - reach, at[1] - reach, reach * 2, reach * 2);
+      }
+      dot(b, at[0], at[1], r, color, (1.08 - mag * .085) * q);
+      if (mag < 2) dot(b, at[0], at[1], r * .62, '#fff', q);
+      if (mag < 3 && twinkles < 26) {
+        twinkles++;
+        const star = document.createElement('i'); star.className = 'glint';
+        star.style.cssText = `left:${at[0].toFixed(1)}px;top:${at[1].toFixed(1)}px;--s:${(r / 1.5).toFixed(2)};--d:${(-rng() * 9).toFixed(1)}s;--t:${(4 + rng() * 5).toFixed(1)}s;--o:${q.toFixed(2)}`;
+        near.append(star);
+      }
     }
     requestAnimationFrame(() => sky.classList.add('is-painted'));
+  }
+  // The catalogue is only needed at night.
+  let asked = false;
+  function stars() {
+    if (!sky || isDay()) return;
+    if (catalogue) { paint(); return; }
+    if (asked) return;
+    asked = true;
+    const done = (buffer) => { catalogue = new DataView(buffer); paint(); descend(); };
+    fetch(new URL('assets/stars/stars.bin', base)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(done).catch(() => done(new ArrayBuffer(0)));
+  }
+  // Now and then a meteor.
+  if (sky && !reduced) {
+    const meteor = document.createElement('i'); meteor.className = 'meteor'; sky.append(meteor);
+    const fall = () => {
+      if (!isDay() && !document.hidden && !root.classList.contains('is-still')) {
+        meteor.style.cssText = `left:${15 + Math.random() * 75}%;top:${4 + Math.random() * 34}%;--a:${(148 + Math.random() * 22).toFixed(0)}deg`;
+        meteor.classList.remove('is-falling'); void meteor.offsetWidth; meteor.classList.add('is-falling');
+      }
+      window.setTimeout(fall, 11000 + Math.random() * 16000);
+    };
+    window.setTimeout(fall, 5200);
   }
 
   /* ---------- Descent: the page moves from open sky to deep water ---------- */
@@ -79,7 +148,7 @@
     ticking = false;
     const total = root.scrollHeight - window.innerHeight, p = total > 60 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
     if (depth) depth.style.opacity = p.toFixed(3);
-    if (far && !reduced) { far.style.transform = `translate3d(0,${(-p * 70).toFixed(1)}px,0)`; near.style.transform = `translate3d(0,${(-p * (MARGIN - 4)).toFixed(1)}px,0)`; }
+    if (far && !reduced) { far.style.transform = glow.style.transform = `translate3d(0,${(-p * 70).toFixed(1)}px,0)`; near.style.transform = `translate3d(0,${(-p * (MARGIN - 4)).toFixed(1)}px,0)`; }
   };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(descend); } }, { passive: true });
 
@@ -140,6 +209,12 @@
         g.beginPath(); g.moveTo(x, lift(x)); g.lineTo(x + 5, lift(x + 5)); g.stroke();
       }
     }
+    // Stars near the horizon leave short glints on the water.
+    if (!day) for (let i = 0; i < 46; i++) {
+      const x = ((i * 0.6180339 + .13) % 1) * sw, k = (i * 0.3819 + .2) % 1, y = LINE + 8 + k * k * 120, a = .5 + .5 * Math.sin(clock * (.7 + k) + i * 2.4);
+      g.strokeStyle = `rgba(206,226,250,${(a * a * .5 * (1 - k * .7)).toFixed(3)})`; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3 + k * 7, y); g.stroke();
+    }
     // The light itself
     g.beginPath(); g.arc(mx, LINE - 9, 4.6, 0, 6.2832);
     if (day) { g.fillStyle = '#f7f9fa'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = 'rgb(43,90,125)'; g.stroke(); }
@@ -165,9 +240,9 @@
     window.setInterval(() => { if (visible && still()) drawSea(); }, 60000);
   }
 
-  paint(); descend();
+  stars(); descend();
   let resizing = 0;
-  window.addEventListener('resize', () => { window.clearTimeout(resizing); resizing = window.setTimeout(() => { paint(); size(); if (sea) drawSea(); descend(); }, 160); }, { passive: true });
+  window.addEventListener('resize', () => { window.clearTimeout(resizing); resizing = window.setTimeout(() => { stars(); size(); if (sea) drawSea(); descend(); }, 160); }, { passive: true });
   document.addEventListener('visibilitychange', wake);
-  new MutationObserver(() => { paint(); if (sea) drawSea(); wake(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  new MutationObserver(() => { stars(); if (sea) drawSea(); wake(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 })();
