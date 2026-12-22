@@ -35,6 +35,17 @@
     }, { passive: true });
   });
 
+  // By day the beam of light leans a little towards the pointer.
+  const sky = document.querySelector('.sky');
+  if (sky && !reduce && window.matchMedia('(hover: hover)').matches) {
+    let pending = 0, x = 0;
+    window.addEventListener('pointermove', (event) => {
+      x = event.clientX;
+      if (pending || document.documentElement.dataset.theme !== 'day') return;
+      pending = requestAnimationFrame(() => { pending = 0; sky.style.setProperty('--lean', (x / window.innerWidth * 2 - 1).toFixed(3)); });
+    }, { passive: true });
+  }
+
   // A small light glides under the navigation links and rests on the current page.
   const nav = document.querySelector('.nav-shell nav');
   if (nav) {
@@ -74,12 +85,17 @@
   const header = document.querySelector('.nav-shell');
   const progress = document.querySelector('.read-progress');
   const article = document.querySelector('.latent-prose');
+  const light = document.createElement('i');
+  light.className = 'scroll-light'; light.setAttribute('aria-hidden', 'true');
+  if (!progress) document.body.append(light);
   let ticking = false;
   const onScroll = () => {
     ticking = false;
     const scrolled = window.scrollY > 12;
     header?.classList.toggle('is-scrolled', scrolled);
     document.documentElement.classList.toggle('is-scrolled', scrolled);
+    const length = document.documentElement.scrollHeight - window.innerHeight;
+    if (!progress && length > 0) light.style.transform = `translateX(${(Math.min(1, window.scrollY / length) * window.innerWidth).toFixed(1)}px)`;
     if (progress && article) {
       const rect = article.getBoundingClientRect();
       const total = rect.height - window.innerHeight;
