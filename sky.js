@@ -1,6 +1,7 @@
 /* The sky at the top of every page and the sea at the bottom.
    At night the stars are the real ones over Nagoya at nine this evening, painted
-   once from a small catalogue (assets/stars). The footer shows the
+   once from a small catalogue (assets/stars); point at the open sky and the
+   constellation there draws itself. The footer shows the
    sea with a 24-hour scale on the horizon; the light stands at the current hour in
    Nagoya. */
 (() => {
@@ -17,7 +18,7 @@
   const sky = document.querySelector('.sky');
   const base = new URL('.', document.currentScript?.src || location.href);
   const MARGIN = 180, RAD = Math.PI / 180, LAT = 35.18 * RAD;
-  let far, near, glow, depth, painted = 0, catalogue = null;
+  let far, near, glow, depth, lens = null, painted = 0, catalogue = null;
   const sidereal = () => {
     const now = new Date(), day = Math.floor((now.getTime() / 36e5 + 9) / 24); // calendar day in Nagoya
     const days = (day * 24 + 12) / 24 + 2440587.5 - 2451545;                  // 21:00 JST is 12:00 UT
@@ -116,7 +117,93 @@
         near.append(star);
       }
     }
+    lens = { project, w, h, quiet }; chart();
     requestAnimationFrame(() => sky.classList.add('is-painted'));
+  }
+
+  /* ---------- Constellations ---------- */
+  // They stay hidden until the pointer rests on open sky near one; now and then one shows by itself.
+  const COVERED = 'a, button, p, h1, h2, h3, li, figure, svg, header, footer, .card, .pet-dock';
+  let charts = null, chartsAsked = false, figures = [], lit = null, hold = 0;
+  const drift = () => { const total = root.scrollHeight - window.innerHeight; return reduced || total <= 60 ? 0 : Math.min(1, Math.max(0, window.scrollY / total)) * (MARGIN - 4); };
+  function chart() {
+    if (!lens || !near) return;
+    if (!charts) {
+      if (!chartsAsked) { chartsAsked = true; fetch(new URL('assets/stars/constellations.json', base)).then((r) => (r.ok ? r.json() : [])).then((data) => { charts = data; chart(); }).catch(() => {}); }
+      return;
+    }
+    const { project, w, h, quiet } = lens, inside = (at) => at && at[0] > 12 && at[0] < w - 12 && at[1] > 12 && at[1] < h - 12;
+    const make = (tag, attributes) => { const node = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const key in attributes) node.setAttribute(key, attributes[key]); return node; };
+    const svg = make('svg', { class: 'figures', width: w, height: h });
+    figures = []; lit = null;
+    for (const [name, ra, dec, lines] of charts) {
+      const segments = []; let seen = 0, all = 0;
+      for (const line of lines) for (let i = 0, last = null; i < line.length; i += 2) {
+        const at = project(line[i] * RAD, line[i + 1] * RAD);
+        all++; if (inside(at)) seen++;
+        if (at && last) segments.push([...last, ...at]);
+        last = at;
+      }
+      if (seen / all < .75) continue;
+      const group = make('g', {});
+      segments.forEach(([a, b, c, d], i) => {
+        const length = Math.hypot(c - a, d - b), gap = Math.min(8, length * .22) / (length || 1), X = (c - a) * gap, Y = (d - b) * gap;
+        const path = make('path', { d: `M${(a + X).toFixed(1)} ${(b + Y).toFixed(1)}L${(c - X).toFixed(1)} ${(d - Y).toFixed(1)}`, pathLength: 1 });
+        path.style.cssText = `--d:${Math.min(i * 45, 900)}ms;--o:${(.68 * quiet((a + c) / 2)).toFixed(2)}`; group.append(path);
+      });
+      // The name stands where star charts put it, or beside the figure when that place is taken.
+      const xs = segments.flatMap((q) => [q[0], q[2]]), ys = segments.flatMap((q) => [q[1], q[3]]);
+      const l = Math.min(...xs), r = Math.max(...xs), t = Math.min(...ys), m = Math.max(...ys), x = (l + r) / 2, y = (t + m) / 2;
+      const text = make('text', {});
+      text.textContent = name.replace(/\s/g, ' ').replace('Maior', 'Major'); group.append(text); svg.append(group);
+      const places = [project(ra * RAD, dec * RAD), [x, m + 28], [x, t - 18], [r + 64, y], [l - 64, y]].filter((at) => at && at[0] > 70 && at[0] < w - 70 && at[1] > 30 && at[1] < h - 20);
+      figures.push({ group, segments, text, places });
+    }
+    near.querySelector('.figures')?.remove(); near.append(svg);
+  }
+  const open = (x, y) => { const under = document.elementFromPoint(x, y); return Boolean(under) && !under.closest(COVERED); };
+  // Where the creature swims, neither names nor figures that show by themselves get in its way.
+  const taken = () => { const rects = [...document.querySelectorAll('.stage')].map((stage) => stage.getBoundingClientRect()); return (x, y) => rects.some((r) => ((x - r.left - r.width / 2) / (r.width * .42)) ** 2 + ((y - r.top - r.height / 2) / (r.height * .46)) ** 2 < 1); };
+  function light(figure) {
+    if (figure === lit) return;
+    lit?.group.classList.remove('is-lit'); lit = figure;
+    if (!lit) return;
+    const y = drift(), swims = taken(), place = lit.places.find((at) => [-34, 0, 34].every((dx) => open(at[0] + dx, at[1] - 5 - y) && !swims(at[0] + dx, at[1] - 5 - y)));
+    lit.text.style.display = place ? '' : 'none';
+    if (place) { lit.text.setAttribute('x', place[0].toFixed(1)); lit.text.setAttribute('y', place[1].toFixed(1)); }
+    lit.group.classList.add('is-lit');
+  }
+  const distance = (x, y, [a, b, c, d]) => { const X = c - a, Y = d - b, t = Math.min(1, Math.max(0, ((x - a) * X + (y - b) * Y) / (X * X + Y * Y || 1))); return Math.hypot(x - a - X * t, y - b - Y * t); };
+  function point(event) {
+    if (isDay() || !figures.length) return;
+    let best = null, reach = 54;
+    if (!(event.target instanceof Element && event.target.closest(COVERED))) {
+      const y = event.clientY + drift();
+      for (const figure of figures) for (const segment of figure.segments) { const away = distance(event.clientX, y, segment) - (figure === lit ? 18 : 0); if (away < reach) { reach = away; best = figure; } }
+    }
+    if (!best && hold) return;                // leave one that is showing by itself alone
+    window.clearTimeout(hold); hold = 0; light(best);
+    if (best && event.pointerType === 'touch') hold = window.setTimeout(() => { hold = 0; light(null); }, 4200);
+  }
+  if (sky) {
+    let queued = null;
+    window.addEventListener('pointermove', (event) => { if (event.pointerType === 'touch') return; if (!queued) requestAnimationFrame(() => { const e = queued; queued = null; point(e); }); queued = event; }, { passive: true });
+    window.addEventListener('pointerdown', (event) => { if (event.pointerType === 'touch') point(event); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { if (!hold) light(null); });
+    // A figure whose lines are mostly free of text shows for a few seconds.
+    const free = (figure) => {
+      const y = drift(), swims = taken();
+      const clear = figure.segments.filter(([a, b, c, d]) => open((a + c) / 2, (b + d) / 2 - y) && !swims((a + c) / 2, (b + d) / 2 - y));
+      return clear.length >= figure.segments.length * .8;
+    };
+    const glance = () => {
+      if (!isDay() && !document.hidden && !lit && !reduced && !root.classList.contains('is-still')) {
+        const choices = figures.filter((figure) => figure.segments.length > 3 && free(figure)), figure = choices[Math.floor(Math.random() * choices.length)];
+        if (figure) { light(figure); hold = window.setTimeout(() => { hold = 0; light(null); }, 6500); }
+      }
+      window.setTimeout(glance, 15000 + Math.random() * 9000);
+    };
+    window.setTimeout(glance, 4200);
   }
   // The catalogue is only needed at night.
   let asked = false;
@@ -183,7 +270,7 @@
       g.strokeStyle = `rgba(${ink},${(major ? .62 : hourly ? .34 : .17) + close * .3})`;
       g.beginPath(); g.moveTo(x, LINE); g.lineTo(x, LINE - (major ? 11 : hourly ? 7 : 4)); g.stroke();
     }
-    g.fillStyle = `rgba(${ink},.72)`; g.font = '500 10px Inter, sans-serif'; g.textAlign = 'center';
+    g.fillStyle = `rgba(${ink},.72)`; g.font = '500 10.5px "Hanken Grotesk", sans-serif'; g.textAlign = 'center';
     for (let i = 0; i <= 4; i++) {
       const x = left + wrap * i / 4;
       if (Math.abs(x - mx) > 26) g.fillText(String(i * 6).padStart(2, '0'), Math.min(sw - 14, Math.max(14, x)), LINE - 20);
