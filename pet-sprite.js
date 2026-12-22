@@ -204,7 +204,8 @@ export function createSpritePet(doc = document, win = window) {
     pendingLook = -1;
     if (kind === 'look') startLook(NEUTRAL_LOOK, true);
   }
-  on(play, 'pointermove', event => {
+  // Pearlfin follows the pointer anywhere on the page, not only when it is on top.
+  on(win, 'pointermove', event => {
     if (event.pointerType !== 'mouse' || !allowed() || kind === 'wave' || kind === 'jump') return;
     const rect = play.getBoundingClientRect();
     const dx = event.clientX - rect.left - rect.width / 2;
@@ -223,7 +224,8 @@ export function createSpritePet(doc = document, win = window) {
       startLook(target);
     }, LOOK_DELAY);
   });
-  on(play, 'pointerleave', stopLooking);
+  on(doc, 'pointerleave', stopLooking);
+  on(win, 'blur', stopLooking);
   if (ctx) play.append(canvas);
   motion.hidden = !ctx;
   hide.hidden = false;

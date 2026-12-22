@@ -6,9 +6,10 @@
   <meta name="description" content="Research by Xiang Ding on language models, post-training, AI agents, and multi-agent collaboration.">
   <link rel="preload" href="./assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=20261004c"><script defer src="./script.js?v=20261105g"></script>
-<link rel="stylesheet" href="./starfield.css?v=20261026g">
-<meta name="theme-color" content="#0e1623">
+<script defer src="./script.js?v=20261222b"></script>
+<script defer src="./sky.js?v=20261222b"></script>
+<script defer src="./creatures.js?v=20261222b"></script>
+<meta name="theme-color" content="#070c16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:image" content="https://nhckdvrl.github.io/assets/og-card.jpg">
@@ -19,11 +20,10 @@
 <meta property="og:title" content="Research — Xiang Ding">
 <meta property="og:description" content="Research by Xiang Ding on language models, post-training, AI agents, and multi-agent collaboration.">
 <meta property="og:url" content="https://nhckdvrl.github.io/research.html">
-<link rel="stylesheet" href="./parallax-stars.css?v=20261026g">
-<link rel="stylesheet" href="./theme.css?v=20261215a">
+<link rel="stylesheet" href="./site.css?v=20261222b">
 </head>
 <body>
-<div class="parallax-sky" aria-hidden="true"><div class="star-tile"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x2 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div><div class="star-tile star-tile--x3 star-tile--y2"><div class="parallax-small"></div><div class="parallax-medium"></div><div class="parallax-large"></div></div></div>
+<div class="sky" aria-hidden="true"></div>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="nav-shell">
@@ -33,27 +33,27 @@
 
 <main id="main" class="inner-page">
   <section class="page-hero wrap">
-    <svg class="page-constellation" viewBox="0 0 290 200" aria-hidden="true" focusable="false"><g class="links"><line x1="30" y1="150" x2="92" y2="72" pathLength="1" style="--i:0"/><line x1="92" y1="72" x2="158" y2="112" pathLength="1" style="--i:1"/><line x1="158" y1="112" x2="214" y2="40" pathLength="1" style="--i:2"/><line x1="214" y1="40" x2="262" y2="120" pathLength="1" style="--i:3"/></g><g class="stars"><g class="star" style="--i:0"><circle class="halo" cx="30" cy="150" r="7"/><circle cx="30" cy="150" r="1.8"/></g><g class="star" style="--i:1"><circle class="halo" cx="92" cy="72" r="7"/><circle cx="92" cy="72" r="1.8"/></g><g class="star" style="--i:2"><circle class="halo" cx="158" cy="112" r="7"/><circle cx="158" cy="112" r="1.8"/></g><g class="star star--gold" style="--i:3"><circle class="halo" cx="214" cy="40" r="7"/><circle cx="214" cy="40" r="2.4"/></g><g class="star" style="--i:4"><circle class="halo" cx="262" cy="120" r="7"/><circle cx="262" cy="120" r="1.8"/></g></g></svg>
-    <p class="eyebrow">Research / directions &amp; papers</p>
+    <div class="stage page-stage" data-stage="school" data-fit="1.02"></div>
+    <button class="creature-toggle" type="button" aria-label="Pause the animation" hidden></button>
     <h1>Research</h1>
     <p class="page-lead">My research covers language models and how post-training improves them, agent systems for practical tasks and character-driven interaction, and how multiple agents communicate and collaborate. Papers and preprints are listed below.</p>
   </section>
-    <section class="wrap home-block reveal" aria-labelledby="directions-heading">
-      <div class="section-heading"><h2 id="directions-heading"><span class="section-index"><b>01</b>DIRECTIONS</span>Research directions</h2></div>
-      <div class="interest-list">
-        <article class="card"><span class="card-index" aria-hidden="true">01</span><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M5 17l.8 2 2 .8-2 .8L5 22.6l-.8-2-2-.8 2-.8zM19 15l.6 1.4 1.4.6-1.4.6L19 19l-.6-1.4L17 17l1.4-.6z"/></svg></span><h3>Language models</h3><p>Understanding language model capabilities and exploring how post-training can improve them.</p></article>
-        <article class="card"><span class="card-index" aria-hidden="true">02</span><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M9 12.5v1M15 12.5v1M2 12v3M22 12v3"/><circle cx="12" cy="3" r="1"/></svg></span><h3>Agent systems</h3><p>Building capable agents for practical tasks and exploring how character-driven agents behave and interact.</p></article>
-        <article class="card"><span class="card-index" aria-hidden="true">03</span><span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></svg></span><h3>Multi-agent collaboration</h3><p>Exploring how multiple agents can communicate and work together effectively.</p></article>
-      </div>
+    <section class="wrap block reveal" aria-labelledby="directions-heading">
+      <h2 class="block-head" id="directions-heading">Research directions</h2>
+    <div class="directions">
+      <article><svg class="diagram" viewBox="0 0 280 126" aria-hidden="true"><circle class="d" cx="58.0" cy="8.0" r="3.0" opacity="0.88"/><circle class="d" cx="58.0" cy="21.4" r="2.1" opacity="0.54"/><circle class="d" cx="71.4" cy="21.4" r="3.2" opacity="0.88"/><circle class="d" cx="58.0" cy="34.8" r="2.6" opacity="0.66"/><circle class="d" cx="71.4" cy="34.8" r="2.8" opacity="0.71"/><circle class="d" cx="84.8" cy="34.8" r="3.3" opacity="0.88"/><circle class="d" cx="58.0" cy="48.2" r="1.0" opacity="0.28"/><circle class="d" cx="71.4" cy="48.2" r="1.6" opacity="0.39"/><circle class="d" cx="84.8" cy="48.2" r="3.4" opacity="0.86"/><circle class="d" cx="98.2" cy="48.2" r="3.5" opacity="0.88"/><circle class="d" cx="58.0" cy="61.6" r="3.7" opacity="0.88"/><circle class="d" cx="71.4" cy="61.6" r="1.1" opacity="0.28"/><circle class="d" cx="84.8" cy="61.6" r="3.4" opacity="0.79"/><circle class="d" cx="98.2" cy="61.6" r="1.2" opacity="0.31"/><circle class="d" cx="111.6" cy="61.6" r="3.7" opacity="0.88"/><circle class="d" cx="58.0" cy="75.0" r="1.9" opacity="0.43"/><circle class="d" cx="71.4" cy="75.0" r="1.0" opacity="0.28"/><circle class="d" cx="84.8" cy="75.0" r="1.1" opacity="0.29"/><circle class="d" cx="98.2" cy="75.0" r="1.2" opacity="0.31"/><circle class="d" cx="111.6" cy="75.0" r="3.3" opacity="0.73"/><circle class="d" cx="125.0" cy="75.0" r="3.9" opacity="0.88"/><circle class="d" cx="58.0" cy="88.4" r="1.1" opacity="0.29"/><circle class="d" cx="71.4" cy="88.4" r="2.6" opacity="0.55"/><circle class="d" cx="84.8" cy="88.4" r="1.1" opacity="0.28"/><circle class="d" cx="98.2" cy="88.4" r="3.1" opacity="0.67"/><circle class="d" cx="111.6" cy="88.4" r="1.0" opacity="0.28"/><circle class="d" cx="125.0" cy="88.4" r="1.0" opacity="0.28"/><circle class="d" cx="138.4" cy="88.4" r="4.1" opacity="0.88"/><circle class="d" cx="58.0" cy="101.8" r="1.2" opacity="0.29"/><circle class="d" cx="71.4" cy="101.8" r="1.2" opacity="0.30"/><circle class="d" cx="84.8" cy="101.8" r="4.2" opacity="0.88"/><circle class="d" cx="98.2" cy="101.8" r="3.6" opacity="0.73"/><circle class="d" cx="111.6" cy="101.8" r="1.3" opacity="0.31"/><circle class="d" cx="125.0" cy="101.8" r="4.1" opacity="0.85"/><circle class="d" cx="138.4" cy="101.8" r="2.0" opacity="0.42"/><circle class="d" cx="151.8" cy="101.8" r="4.2" opacity="0.87"/><circle class="s" cx="58.0" cy="115.2" r="1.1" opacity="0.95"/><circle class="s" cx="71.4" cy="115.2" r="3.5" opacity="0.95"/><circle class="s" cx="84.8" cy="115.2" r="2.4" opacity="0.95"/><circle class="s" cx="98.2" cy="115.2" r="3.7" opacity="0.95"/><circle class="s" cx="111.6" cy="115.2" r="4.4" opacity="0.95"/><circle class="s" cx="125.0" cy="115.2" r="1.3" opacity="0.95"/><circle class="s" cx="138.4" cy="115.2" r="1.4" opacity="0.95"/><circle class="s" cx="151.8" cy="115.2" r="1.1" opacity="0.95"/><circle class="s" cx="165.2" cy="115.2" r="2.8" opacity="0.95"/><path class="sl" d="M174.2 115.2h26" stroke-dasharray="1 4" stroke-linecap="round"/><circle class="sl" cx="211.2" cy="115.2" r="5.5"/></svg><h3>Language models</h3><p>Understanding language model capabilities and exploring how post-training can improve them.</p></article>
+      <article><svg class="diagram" viewBox="0 0 280 126" aria-hidden="true"><path class="l" d="M140 63m-74 0a74 44 0 1 1 148 0a74 44 0 1 1-148 0"/><path class="l" d="M140 63m-50 0a50 28 0 1 1 100 0a50 28 0 1 1-100 0" stroke-dasharray="1 5" stroke-linecap="round"/><circle class="d" cx="75.9" cy="41.0" r="4.6"/><circle class="l" cx="75.9" cy="41.0" r="10.5"/><circle class="d" cx="204.1" cy="41.0" r="4.6"/><circle class="l" cx="204.1" cy="41.0" r="10.5"/><circle class="d" cx="140.0" cy="107.0" r="4.6"/><circle class="l" cx="140.0" cy="107.0" r="10.5"/><path class="l" d="M66 39L22 30"/><circle class="d" cx="22" cy="30" r="2.2" opacity=".6"/><path class="l" d="M64 46L18 60"/><circle class="d" cx="18" cy="60" r="2.2" opacity=".6"/><path class="l" d="M214 40L262 34"/><circle class="d" cx="262" cy="34" r="2.2" opacity=".6"/><path class="l" d="M215 48L258 66"/><circle class="d" cx="258" cy="66" r="2.2" opacity=".6"/><circle class="s run" r="3.6" style="offset-path:path('M140 63m-74 0a74 44 0 1 1 148 0a74 44 0 1 1-148 0');--t:7s"/></svg><h3>Agent systems</h3><p>Building capable agents for practical tasks and exploring how character-driven agents behave and interact.</p></article>
+      <article><svg class="diagram" viewBox="0 0 280 126" aria-hidden="true"><path class="l" d="M48 86Q73 39 98 20" opacity="0.42"/><path class="l" d="M48 86Q108 81 168 104" opacity="0.2"/><path class="l" d="M48 86Q122 46 196 34" opacity="0.42"/><path class="l" d="M48 86Q146 71 244 84" opacity="0.2"/><path class="l" d="M98 20Q133 48 168 104" opacity="0.42"/><path class="l" d="M98 20Q147 13 196 34" opacity="0.2"/><path class="l" d="M98 20Q171 38 244 84" opacity="0.42"/><path class="l" d="M168 104Q182 55 196 34" opacity="0.42"/><path class="l" d="M168 104Q206 80 244 84" opacity="0.2"/><path class="l" d="M196 34Q220 45 244 84" opacity="0.42"/><circle class="d" cx="48" cy="86" r="5"/><circle class="l" cx="48" cy="86" r="11"/><circle class="d" cx="98" cy="20" r="4"/><circle class="l" cx="98" cy="20" r="9"/><circle class="d" cx="168" cy="104" r="6"/><circle class="l" cx="168" cy="104" r="12.5"/><circle class="d" cx="196" cy="34" r="4.6"/><circle class="l" cx="196" cy="34" r="10"/><circle class="d" cx="244" cy="84" r="3.8"/><circle class="l" cx="244" cy="84" r="9"/><circle class="s run" r="2.9" style="offset-path:path('M48 86Q122 46 196 34');--t:5s"/><circle class="s run" r="2.9" style="offset-path:path('M244 84Q206 80 168 104');--t:4.2s"/><circle class="s run" r="2.9" style="offset-path:path('M98 20Q171 38 244 84');--t:6.4s"/></svg><h3>Multi-agent collaboration</h3><p>Exploring how multiple agents can communicate and work together effectively.</p></article>
+    </div>
     </section>
 
-    <section class="wrap home-block reveal" aria-labelledby="papers-heading">
-      <div class="section-heading"><h2 id="papers-heading"><span class="section-index"><b>02</b>PUBLICATIONS</span>Papers &amp; preprints</h2></div>
+    <section class="wrap block reveal" aria-labelledby="papers-heading">
+      <h2 class="block-head" id="papers-heading">Papers &amp; preprints</h2>
       <div class="paper-list">
-      <article class="card paper-card paper-card--figure paper-card--tall" id="whose-rule">
+      <article class="paper-card paper-card--figure paper-card--tall" id="whose-rule">
         <figure class="paper-figure"><a class="figure-zoom" href="./assets/papers/whose-rule-fig1.webp" target="_blank" rel="noopener"><img src="./assets/papers/whose-rule-fig1.webp" width="1181" height="1138" alt="Attention map over a prompt with two annotators, Sam and Alex, who both answer “yes” under opposite rules. Alex’s label position attends to Sam’s answer and absorbs Sam’s rule, the query reads it from there even under A-only reading, and attention to Sam’s name positions keeps the two rules apart." loading="lazy" decoding="async"></a></figure>
-        <div class="badges"><span class="badge badge--accent">UNDER REVIEW · ACL ARR</span><span>FIRST AUTHOR</span><span>ARXIV · 2026</span><span>V1 · DEC 12</span></div>
-        <h3><a class="stretched" href="https://arxiv.org/abs/2612.19762">Whose Rule Is It Anyway? Shared Labels Mix and Names Separate Source-Specific Rules in In-Context Learning</a></h3>
+        <div class="badges"><span class="badge badge--accent">Under review at ACL ARR</span><span>First author</span><span>arXiv v1, 12 December 2026</span></div>
+        <h3><a class="stretched" href="https://arxiv.org/abs/2612.19762">Whose Rule Is It Anyway? Shared Labels Mix and Names Separate <span class="nb">Source-Specific</span> Rules in <span class="nb">In-Context</span> Learning</a></h3>
         <p class="authors"><strong>Xiang Ding</strong>, Tiancheng Xing</p>
         <p class="summary">When a prompt pools demonstrations from sources that use the same label words under different rules, each source’s labels absorb the other’s rule, so letting the query read only one source does not isolate it. Across eight models from four families, the leak runs through one answer-to-label attention path, and attention to source names is what keeps the rules apart.</p>
         <div class="card-actions"><a class="pill" href="https://arxiv.org/abs/2612.19762">arXiv <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="pill" href="https://arxiv.org/pdf/2612.19762"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>PDF</a><button class="pill paper-toggle" type="button" aria-expanded="false" aria-controls="abs-2612.19762">Abstract</button><button class="pill paper-toggle" type="button" aria-expanded="false" aria-controls="bib-2612.19762">BibTeX</button></div>
@@ -65,9 +65,9 @@
   year    = {2026}
 }</code></pre><button class="copy-bib" type="button">Copy</button></div>
       </article>
-      <article class="card paper-card paper-card--figure paper-card--wide" id="c-vis">
+      <article class="paper-card paper-card--figure paper-card--wide" id="c-vis">
         <figure class="paper-figure"><a class="figure-zoom" href="./assets/papers/cvis-fig2.webp" target="_blank" rel="noopener"><img src="./assets/papers/cvis-fig2.webp" width="1800" height="512" alt="C-Vis overview: (a) a curriculum scheduler tests the solver on a validation probe and turns the results into per-topic, per-difficulty generation budgets; (b) a seed-free synthesis pipeline where a proposer plans an image and question, a coder renders the image with plotting code, and majority-vote pseudo labels filter the data." loading="lazy" decoding="async"></a></figure>
-        <div class="badges"><span class="badge badge--accent">UNDER REVIEW · CVPR</span><span>CO-FIRST AUTHOR</span><span>ARXIV · 2026</span><span>V1 · DEC 9</span></div>
+        <div class="badges"><span class="badge badge--accent">Under review at CVPR</span><span>Co-first author</span><span>arXiv v1, 9 December 2026</span></div>
         <h3><a class="stretched" href="https://arxiv.org/abs/2612.15338">C-Vis: Targeted Self-Evolution of Vision-Language Models via Autonomous Curriculum Synthesis</a></h3>
         <p class="authors">Shenglang Zhang<sup>*</sup>, <strong>Xiang Ding</strong><sup>*</sup>, Zhongjian Qiao, Yaoyu Chang, Junxi Huang, Linghua Zhang, Lingfeng Li, Yan Huang, Shuang Qiu <span class="equal-note"><sup>*</sup> Equal contribution</span></p>
         <p class="summary">A vision-language model steers its own self-evolution: a curriculum scheduler finds the topics and difficulty levels where the solver is weak, and a proposer and coder built on the same model write plotting code to synthesize targeted image–question pairs, with no external labels or models. Across seven multimodal reasoning benchmarks it outperforms strong self-evolution baselines and is comparable to supervised RL at lower training cost.</p>
@@ -80,9 +80,9 @@
   year    = {2026}
 }</code></pre><button class="copy-bib" type="button">Copy</button></div>
       </article>
-      <article class="card paper-card paper-card--figure">
+      <article class="paper-card paper-card--figure">
         <figure class="paper-figure"><a class="figure-zoom" href="./assets/papers/garden-path-fig1.webp" target="_blank" rel="noopener"><img src="./assets/papers/garden-path-fig1.webp" width="902" height="558" alt="Diagram: in “While the man hunted the deer ran into the woods”, the states of “the deer” carry a residue of the abandoned object analysis, while the main clause carries an adaptation toward the resolved structure." loading="lazy" decoding="async"></a></figure>
-        <div class="badges"><span class="badge badge--accent">PREPRINT</span><span>ARXIV · 2026</span><span>V1 · OCT 27</span></div>
+        <div class="badges"><span class="badge badge--accent">Preprint</span><span>arXiv v1, 27 October 2026</span></div>
         <h3><a class="stretched" href="https://arxiv.org/abs/2610.36797">Language Models Keep Abandoned Analyses: Residue and Adaptation after Garden-Path Sentences</a></h3>
         <p class="authors"><strong>Xiang Ding</strong></p>
         <p class="summary">After a garden-path sentence, language models keep using the analysis they gave up. Across 24 open models from 124M to 70B, this residue shapes later text, and activation patching traces it to states computed before the disambiguation.</p>
@@ -95,10 +95,10 @@
   year    = {2026}
 }</code></pre><button class="copy-bib" type="button">Copy</button></div>
       </article>
-      <article class="card paper-card paper-card--figure paper-card--wide" id="lmad">
+      <article class="paper-card paper-card--figure paper-card--wide" id="lmad">
         <figure class="paper-figure"><a class="figure-zoom" href="./assets/papers/lmad-fig1.webp" target="_blank" rel="noopener"><img src="./assets/papers/lmad-fig1.webp" width="1800" height="439" alt="LMAD pipeline: parallel reasoning, align and localize the earliest conflict, local debate, guarded commit, then continue or stop." loading="lazy" decoding="async"></a></figure>
-        <div class="badges"><span class="badge badge--accent">UNDER REVIEW · NAACL</span><span>ARXIV · 2026</span><span>V2 · AUG 4</span></div>
-        <h3><a class="stretched" href="https://arxiv.org/abs/2608.01463">Where Reasoning Diverges: Localized Multi-Agent Debate for Multi-Hop Question Answering</a></h3>
+        <div class="badges"><span class="badge badge--accent">Under review at NAACL</span><span>arXiv v2, 4 August 2026</span></div>
+        <h3><a class="stretched" href="https://arxiv.org/abs/2608.01463">Where Reasoning Diverges: Localized <span class="nb">Multi-Agent</span> Debate for <span class="nb">Multi-Hop</span> Question Answering</a></h3>
         <p class="authors">Weijun Gao, <strong>Xiang Ding</strong>, Haoyang Liu, Tiancheng Xing</p>
         <p class="summary">Agents debate only the earliest step where their reasoning chains disagree, and a guarded commit adds the repair to a shared state. Evaluated on four multi-hop QA benchmarks with ten backbone models.</p>
         <div class="card-actions"><a class="pill" href="https://arxiv.org/abs/2608.01463">arXiv <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="pill" href="https://arxiv.org/pdf/2608.01463"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>PDF</a><button class="pill paper-toggle" type="button" aria-expanded="false" aria-controls="abs-2608.01463">Abstract</button><button class="pill paper-toggle" type="button" aria-expanded="false" aria-controls="bib-2608.01463">BibTeX</button></div>
@@ -116,5 +116,5 @@
 
 </main>
 
-<footer class="footer wrap"><p>© 2026 Xiang Ding</p><div class="footer-meta"><span>Nagoya, Japan</span><span data-clock></span></div><div><a href="./projects.html">Projects</a><span>·</span><a href="./blog/">Blog</a><span>·</span><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
+<footer class="footer wrap"><p>© 2026 Xiang Ding</p><p class="footer-meta">Nagoya <span data-clock></span></p><div><a href="https://github.com/Nhckdvrl" target="_blank" rel="noreferrer">GitHub</a><a href="https://scholar.google.com/citations?user=v_AbsB0AAAAJ&amp;hl=zh-CN" target="_blank" rel="noreferrer">Scholar</a><a class="to-top" href="#top">Top <span aria-hidden="true">↑</span></a></div></footer>
 </body></html>
