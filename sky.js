@@ -136,7 +136,7 @@
     const make = (tag, attributes) => { const node = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const key in attributes) node.setAttribute(key, attributes[key]); return node; };
     const svg = make('svg', { class: 'figures', width: w, height: h });
     figures = []; lit = null;
-    for (const [latin, chinese, ra, dec, lines] of charts) {
+    for (const [name, ra, dec, lines] of charts) {
       const segments = []; let seen = 0, all = 0;
       for (const line of lines) for (let i = 0, last = null; i < line.length; i += 2) {
         const at = project(line[i] * RAD, line[i + 1] * RAD);
@@ -155,9 +155,9 @@
       const xs = segments.flatMap((q) => [q[0], q[2]]), ys = segments.flatMap((q) => [q[1], q[3]]);
       const l = Math.min(...xs), r = Math.max(...xs), t = Math.min(...ys), m = Math.max(...ys), x = (l + r) / 2, y = (t + m) / 2;
       const text = make('text', {});
-      group.append(text); svg.append(group);
+      text.textContent = name.replace(/\s/g, ' ').replace('Maior', 'Major'); group.append(text); svg.append(group);
       const places = [project(ra * RAD, dec * RAD), [x, m + 28], [x, t - 18], [r + 64, y], [l - 64, y]].filter((at) => at && at[0] > 70 && at[0] < w - 70 && at[1] > 30 && at[1] < h - 20);
-      figures.push({ group, segments, text, places, names: [latin.replace(/\s/g, ' ').replace('Maior', 'Major'), chinese] });
+      figures.push({ group, segments, text, places });
     }
     near.querySelector('.figures')?.remove(); near.append(svg);
   }
@@ -169,7 +169,6 @@
     lit?.group.classList.remove('is-lit'); lit = figure;
     if (!lit) return;
     const y = drift(), swims = taken(), place = lit.places.find((at) => [-34, 0, 34].every((dx) => open(at[0] + dx, at[1] - 5 - y) && !swims(at[0] + dx, at[1] - 5 - y)));
-    lit.text.textContent = lit.names[root.lang.startsWith('zh') ? 1 : 0];
     lit.text.style.display = place ? '' : 'none';
     if (place) { lit.text.setAttribute('x', place[0].toFixed(1)); lit.text.setAttribute('y', place[1].toFixed(1)); }
     lit.group.classList.add('is-lit');
