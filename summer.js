@@ -12,7 +12,7 @@
   const sky = document.querySelector('.sky');
   const isDay = () => root.dataset.theme === 'day';
   let soft = false;                            // no graphics hardware: one still picture instead of a stuttering film
-  const still = () => soft || reduced.matches || root.classList.contains('is-still');
+  const still = () => soft || reduced.matches || root.classList.contains('is-still') || root.classList.contains('is-covered');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   // Nothing here may hold up the page: scenes start after the first paint, programs compile in the
   // background, each only when it is needed, and what stands still is not drawn again.

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="night">
 <link rel="stylesheet" href="../article.css?v=topics1">
-<link rel="stylesheet" href="../site.css?v=20261224b">
-<head><meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="../"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224b","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="向量里有信息，和另一个模型能用它回答问题，是两回事。沿着一个私有文档问答例子，拆开连续消息的坐标、读取方式、训练目标与计算成本。"><title>隐状态传过去，接收模型就能用吗？ — Xiang Ding</title><link rel="preload" href="../assets/fonts/hanken-grotesk-core.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=20261224c">
+<head><meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="../"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224c","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="向量里有信息，和另一个模型能用它回答问题，是两回事。沿着一个私有文档问答例子，拆开连续消息的坐标、读取方式、训练目标与计算成本。"><title>隐状态传过去，接收模型就能用吗？ — Xiang Ding</title><link rel="preload" href="../assets/fonts/hanken-grotesk-core.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#070c16">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -15,8 +15,8 @@
 <meta property="og:title" content="隐状态传过去，接收模型就能用吗？ — Xiang Ding">
 <meta property="og:description" content="向量里有信息，和另一个模型能用它回答问题，是两回事。沿着一个私有文档问答例子，拆开连续消息的坐标、读取方式、训练目标与计算成本。">
 <meta property="og:url" content="https://nhckdvrl.github.io/blog/how-models-read-latent-messages.html">
-<script defer src="../script.js?v=20261224b"></script>
-<script defer src="../sky.js?v=20261224b"></script>
+<script defer src="../script.js?v=20261224c"></script>
+<script defer src="../sky.js?v=20261224c"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
