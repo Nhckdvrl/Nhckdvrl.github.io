@@ -191,7 +191,7 @@
   if (sky) {
     let queued = null;
     window.addEventListener('pointermove', (event) => { if (event.pointerType === 'touch') return; if (!queued) requestAnimationFrame(() => { const e = queued; queued = null; point(e); }); queued = event; }, { passive: true });
-    window.addEventListener('pointerdown', (event) => { if (event.pointerType === 'touch') point(event); }, { passive: true });
+    window.addEventListener('pointerdown', (event) => { if (event.pointerType === 'touch' && root.dataset.season !== 'summer') point(event); }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { if (!hold) light(null); });
     // A figure whose lines are mostly free of text shows for a few seconds.
     const free = (figure) => {
@@ -200,7 +200,8 @@
       return clear.length >= figure.segments.length * .8;
     };
     const glance = () => {
-      if (!isDay() && !document.hidden && !lit && !reduced && !root.classList.contains('is-still')) {
+      const ashore = root.dataset.season === 'summer' && root.scrollHeight - window.innerHeight - window.scrollY < 420; // fireworks have that stage
+      if (!ashore && !isDay() && !document.hidden && !lit && !reduced && !root.classList.contains('is-still')) {
         const choices = figures.filter((figure) => figure.segments.length > 3 && free(figure)), figure = choices[Math.floor(Math.random() * choices.length)];
         if (figure) { light(figure); hold = window.setTimeout(() => { hold = 0; light(null); }, 6500); }
       }
@@ -258,7 +259,7 @@
     sea.width = sw * ratio; sea.height = SEA * ratio; g2.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
   function drawSea() {
-    const day = isDay(), frozen = root.dataset.season === 'winter', g = g2, wrap = Math.min(sw - 40, span), left = (sw - wrap) / 2;
+    const day = isDay(), frozen = root.dataset.season !== 'plain', g = g2, wrap = Math.min(sw - 40, span), left = (sw - wrap) / 2;
     const ink = day ? '33,70,99' : '176,206,232', light = day ? '43,90,125' : '242,214,164';
     const mx = left + wrap * hour() / 24;
     g.clearRect(0, 0, sw, SEA);
@@ -282,7 +283,7 @@
     const line = g.createLinearGradient(0, 0, sw, 0);
     line.addColorStop(0, `rgba(${ink},0)`); line.addColorStop(.18, `rgba(${ink},.42)`); line.addColorStop(.82, `rgba(${ink},.42)`); line.addColorStop(1, `rgba(${ink},0)`);
     g.strokeStyle = line; g.beginPath(); g.moveTo(0, LINE + .5); g.lineTo(sw, LINE + .5); g.stroke();
-    // Waves, wider apart as they come closer; broken light under the marker. In winter it is a lake, and frozen.
+    // Waves, wider apart as they come closer; broken light under the marker. Winter and summer bring their own water.
     const step = 6;
     for (let i = 1; i < 17 && !frozen; i++) {
       const base = LINE + 3.2 * Math.pow(i, 1.42), amp = .5 + i * .24, k = .021 / (1 + i * .1), fade = 1 - i / 18;

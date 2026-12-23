@@ -144,7 +144,7 @@
   precision highp float;
   attribute vec4 a, b; attribute vec2 ai, bi; attribute vec4 seed;
   uniform float kindA, kindB, morph, form, time, beat, bend, day, dpr, scale, burst, alpha, travel;
-  uniform vec2 view, center, pointer, look; uniform float turn;
+  uniform vec2 view, center, pointer, look; uniform float turn, summer;
   varying vec4 color;
   const float TAU = 6.2831853;
   mat2 rot(float r) { float c = cos(r), s = sin(r); return mat2(c, s, -s, c); }
@@ -317,9 +317,16 @@
     vec3 coral = mix(vec3(.76, .28, .20), vec3(.90, .47, .35), seed.w);
     vec3 nightC = tint < .5 ? cool : (tint < 1.5 ? warmc : vec3(1.));
     vec3 dayC = tint < .5 ? ink : (tint < 1.5 ? coral : vec3(.05, .12, .2));
+    if (summer > .5) {                         // red and white in the sun, a lit paper lantern at night
+      float tip = smoothstep(.98, .62, info.y / 1.);
+      vec3 red = mix(mix(vec3(.78, .06, .05), vec3(.93, .20, .10), seed.w), vec3(.99, .47, .36), tip * .75);
+      dayC = tint < .5 ? red : (tint < 1.5 ? mix(vec3(1., .66, .52), vec3(1., .82, .72), seed.w) : vec3(.07, .08, .13));
+      nightC = tint < .5 ? mix(vec3(1., .20, .09), vec3(1., .46, .20), seed.w) : (tint < 1.5 ? mix(vec3(1., .74, .42), vec3(1., .90, .70), seed.w) : vec3(1., .95, .86));
+    }
     float al = clamp(glow * (tint > .5 && tint < 1.5 ? mix(1.55, 1., day) : 1.), .0, 1.7) * mix(.44, .62, day) * alpha * mix(.5, 1., arrive);
     al *= (1. + near * .8) * mix(.5, 1., smoothstep(110., 330., scale));
     if (tint > 2.5) al *= day;
+    if (summer > .5) al *= mix(.92, 1.42, day);
     color = vec4(mix(nightC, dayC, day), al);
   }`;
 
@@ -355,7 +362,7 @@
   document.body.prepend(canvas);
   gl.useProgram(program);
   const uniform = {};
-  for (const name of ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel']) uniform[name] = gl.getUniformLocation(program, name);
+  for (const name of ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel', 'summer']) uniform[name] = gl.getUniformLocation(program, name);
   const attribute = {};
   for (const name of ['a', 'b', 'ai', 'bi', 'seed']) attribute[name] = gl.getAttribLocation(program, name);
   const seeds = new Float32Array(COUNT * 4), srng = random(7);
@@ -393,6 +400,13 @@
   const pointer = { x: -9999, y: -9999, tx: 0, ty: 0 };
   const body = { x: 0, y: 0, vx: 0, vy: 0, scale: 0, turn: 0, bend: .3, lx: 0, ly: 0, alpha: 1, placed: false };
   let rush = 0, quality = 1, slow = 0;
+  // On a summer night a firework comes first; the creature gathers from what falls out of it.
+  let waits = !paused && root.dataset.season === 'summer' && root.dataset.theme !== 'day' && !store.get('summer-opened');
+  if (root.dataset.season === 'summer') {
+    window.addEventListener('summer:dusk', () => { if (!paused) { waits = true; form = 0; } });
+    window.addEventListener('summer:embers', () => { waits = false; wake(); });
+    if (waits) window.setTimeout(() => { waits = false; wake(); }, 9000);
+  }
 
   function measure() {
     width = window.innerWidth; height = window.innerHeight;
@@ -449,7 +463,7 @@
       morph = Math.min(1, morph + dt / 1.15);
       if (morph >= 1) { current = next; next = null; morph = 0; }
     }
-    form = Math.min(1, form + dt / 2.6);
+    form = waits ? 0 : Math.min(1, form + dt / 2.6);
     burst = Math.max(0, burst - dt * (.35 + burst * 1.5));
     return rect.bottom > -height * .6 && rect.top < height * 1.6;
   }
@@ -462,7 +476,7 @@
     gl.uniform1f(uniform.kindA, KINDS[current] || 0); gl.uniform1f(uniform.kindB, KINDS[next || current] || 0);
     gl.uniform1f(uniform.morph, next ? morph : 0); gl.uniform1f(uniform.form, form < 1 ? 1 - (1 - form) ** 2 : 1);
     gl.uniform1f(uniform.time, time); gl.uniform1f(uniform.beat, beat); gl.uniform1f(uniform.bend, body.bend);
-    gl.uniform1f(uniform.day, day); gl.uniform1f(uniform.dpr, dpr); gl.uniform1f(uniform.scale, body.scale);
+    gl.uniform1f(uniform.day, day); gl.uniform1f(uniform.summer, root.dataset.season === 'summer' && (current === 'goldfish' || next === 'goldfish') ? 1 : 0); gl.uniform1f(uniform.dpr, dpr); gl.uniform1f(uniform.scale, body.scale);
     gl.uniform1f(uniform.burst, burst * burst * (3 - 2 * burst)); gl.uniform1f(uniform.alpha, body.alpha);
     gl.uniform2f(uniform.view, width, height); gl.uniform2f(uniform.center, body.x, body.y);
     gl.uniform2f(uniform.pointer, pointer.x, pointer.y); gl.uniform2f(uniform.look, body.lx, body.ly);
@@ -481,7 +495,7 @@
     last = now;
     const visible = step(dt);
     if (!paused) { time += dt * (1 + rush * .8); beat += dt * (1.85 + rush * 7); }
-    if (visible) { draw(); blank = false; } else if (!blank) { gl.clear(gl.COLOR_BUFFER_BIT); blank = true; }
+    if (visible && !waits) { draw(); blank = false; } else if (!blank) { gl.clear(gl.COLOR_BUFFER_BIT); blank = true; }
     // Paused or off screen: wait for a scroll, resize or theme change instead of spinning.
     if (visible ? !paused || next : false) request();
   }
