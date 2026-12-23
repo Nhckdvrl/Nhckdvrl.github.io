@@ -5,6 +5,7 @@ The homepage uses the owner's original Pearlfin animation artwork. These are pre
 ## Files
 
 - `pet-sprite.js`: small timed-frame Canvas2D controller, with no library or WebGL dependency.
+- `music.js`: the season's song, played by NetEase Cloud Music's own player in Pearlfin's speech bubble, and only after the note beside the pet is pressed. The songs are listed as `SONGS` in `script.js`; a season without one has no note.
 - `pet.css`: restrained profile-column placement, switching to the empty page margin on wide screens.
 - `assets/pearlfin/neutral.webp`: 8 KB, static fallback that also works without JavaScript.
 - `assets/pearlfin/idle.webp`: six-frame breathing/blink strip, loaded after the rest of the page, when motion is allowed and the pet is visible.

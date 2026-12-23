@@ -257,32 +257,6 @@ html[data-theme="day"] .nav-glider { box-shadow: none; }
 html[data-theme="day"] .theme-toggle .icon-moon { opacity: 0; transform: rotate(90deg) scale(.6); }
 html[data-theme="day"] .theme-toggle .icon-sun { opacity: 1; transform: none; }
 
-/* Music, in the seasons that have a song (SONGS in music.js). Once it is on, a small light says so. */
-.music-toggle { position: relative; flex: none; display: none; place-items: center; width: 38px; height: 38px; margin-right: -14px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color .25s, box-shadow .25s; }
-html[data-season="winter"] .music-toggle { display: grid; }
-.music-toggle:hover, .music-toggle.is-on { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.music-toggle:focus-visible { border-radius: 50%; }
-.music-toggle svg { width: 17px; height: 17px; margin: 0 1px 1px 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.music-toggle::after { content: ""; position: absolute; top: 1px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--star); opacity: 0; transform: scale(.4); transition: opacity .3s, transform .4s var(--ease); }
-.music-toggle.is-on::after { opacity: 1; transform: none; }
-.music-card { position: fixed; top: 82px; right: max(40px, calc((100% - var(--max)) / 2)); z-index: 12; width: 330px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: var(--edge), var(--lift), 0 18px 50px -20px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform-origin: calc(100% - 67px) -26px; transform: scale(.3); transition: opacity .3s, transform .4s var(--ease), visibility 0s .4s; }
-.music-card.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .35s var(--ease); }
-/* The player brings a margin of its own; only the player itself shows. */
-.music-frame { height: 66px; overflow: hidden; border-radius: 9px; background: rgba(127, 150, 175, .16); }
-.music-frame iframe { display: block; width: calc(100% + 20px); height: 86px; margin: -10px; border: 0; color-scheme: light; }
-.music-card p { display: flex; align-items: center; gap: 14px; margin: 8px 4px 0; color: var(--muted); white-space: nowrap; }
-.music-card a { color: var(--ink); text-decoration: none; }
-.music-card a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); }
-.music-card button { margin-left: auto; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--wash); color: var(--ink); font: 500 12.5px/1 var(--sans); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
-.music-card button:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
-/* While music is on, the next pages open over the one that has the player. */
-.music-stage { position: fixed; inset: 0; z-index: 11; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
-.music-stage.is-there { opacity: 1; pointer-events: auto; transition: opacity .32s ease; }
-html.is-covered { overflow: hidden; }
-html.is-covered body > :not(.music-stage, .music-card), html.is-covered body::before, html.is-covered body::after { display: none !important; }
-html:not([data-theme="day"]) .music-card { background: #131f31; }
-html:not([data-theme="day"]) .music-frame iframe { filter: brightness(.86); }
-
 /* ---------- Buttons and small links ---------- */
 .pill {
   display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
@@ -555,14 +529,60 @@ html[data-theme="day"] .footer, html[data-theme="day"] .footer a { color: #33424
 /* ---------- Pearlfin ---------- */
 .pet-dock { position: absolute; right: -8px; bottom: 18px; z-index: 3; width: 92px; margin: 0; }
 @media (max-width: 1339px) { .hero-note { right: 100px; } .date-stamp { right: 102px; } }
-.hero .pet-hide, .hero .pet-motion { top: -8px; width: 28px; height: 28px; background: var(--paper); color: var(--muted); border: 0; box-shadow: inset 0 0 0 1px var(--line-strong); opacity: 0; transition: opacity .25s; }
-.hero .pet-hide { font-size: 16px; }
-.hero .pet-motion { font-size: 9px; }
-.pet-dock:hover .pet-hide, .pet-dock:hover .pet-motion, .pet-dock:focus-within .pet-hide, .pet-dock:focus-within .pet-motion { opacity: 1; }
-@media (hover: none) { .hero .pet-hide, .hero .pet-motion { opacity: .8; } }
+.pet-dock .pet-hide, .pet-dock .pet-motion { top: -8px; width: 28px; height: 28px; background: var(--paper); color: var(--muted); border: 0; box-shadow: inset 0 0 0 1px var(--line-strong); opacity: 0; transition: opacity .25s; }
+.pet-dock .pet-hide { font-size: 16px; }
+.pet-dock .pet-motion { font-size: 9px; }
+.pet-dock:hover .pet-hide, .pet-dock:hover .pet-motion, .pet-dock .pet-hide:focus-visible, .pet-dock .pet-motion:focus-visible { opacity: 1; }
+@media (hover: none) { .pet-dock .pet-hide, .pet-dock .pet-motion { opacity: .7; } }
 .pet-show { color: var(--muted); }
 @media (min-width: 1340px) { .pet-dock { position: fixed; right: 4px; bottom: 14px; width: 104px; } }
 @media (min-width: 1430px) { .pet-dock { right: 18px; bottom: 16px; width: 134px; } }
+
+/* Pearlfin's music (music.js). The note beside her starts it; while it is on she sways and hums. */
+:root { --pet: 92px; --pet-side: 14px; }
+@media (max-width: 680px) { :root { --pet: 72px; --pet-side: 14px; } }
+@media (min-width: 1340px) { :root { --pet: 104px; --pet-side: 8px; } }
+@media (min-width: 1430px) { :root { --pet: 134px; --pet-side: 18px; } }
+.pet-dock.is-out { position: fixed; top: auto; right: var(--pet-side); bottom: 16px; z-index: 13; width: var(--pet); }
+.pet-music { position: absolute; top: -10px; right: calc(100% - 28px); z-index: 1; display: flex; align-items: center; height: 32px; padding: 0 8px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 12.5px/1 var(--sans); letter-spacing: .01em; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line-strong), 0 6px 16px -8px rgba(8, 24, 48, .5); transition: background-color .3s, color .3s; }
+.pet-music::before { content: ""; position: absolute; inset: -7px; border-radius: inherit; }
+.pet-music:focus-visible { border-radius: 999px; }
+.pet-music span { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .45s var(--ease), margin .45s var(--ease), opacity .3s; }
+.pet-music svg, .pet-hum svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* Pointed at, it says which song. */
+@media (hover: hover) { .pet-music:hover span { max-width: 200px; margin: 0 8px 0 6px; opacity: 1; } }
+.pet-music:focus-visible span { max-width: 200px; margin: 0 8px 0 6px; opacity: 1; }
+.is-singing .pet-music { background: var(--star); color: var(--paper); }
+.pet-dock.has-song .pet-motion { top: auto; bottom: 2px; }
+@media (hover: none) { .pet-dock.is-out .pet-motion { display: none; } }
+.pet-hum { position: absolute; inset: 0; pointer-events: none; color: var(--star); }
+.pet-hum svg { position: absolute; top: 4%; left: 34%; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pet-dock.is-singing[data-motion="allowed"][data-state="idle"] .pet-play { animation: pearlfin-sway 1.45s ease-in-out infinite alternate; }
+  .pet-dock.is-singing[data-motion="allowed"] .pet-hum svg { animation: hum 3.9s linear infinite; }
+  .pet-hum svg:nth-child(2) { animation-delay: -1.3s !important; } .pet-hum svg:nth-child(3) { animation-delay: -2.6s !important; }
+}
+@keyframes pearlfin-sway { from { transform: rotate(-2.8deg); } 50% { transform: translateY(-2.5px); } to { transform: rotate(2.8deg); } }
+@keyframes hum { 0% { opacity: 0; transform: translate(0, 6px) scale(.6) rotate(-8deg); } 14% { opacity: .95; } 50% { transform: translate(-13px, -26px) scale(.95) rotate(9deg); } 74% { opacity: .55; } 100% { opacity: 0; transform: translate(-2px, -58px) scale(1.05) rotate(-6deg); } }
+/* The player is her speech bubble. It folds back into her. */
+.music-card { --bubble: #fff; position: fixed; right: var(--pet-side); bottom: calc(var(--pet) * 1.084 + 38px); z-index: 13; width: 322px; max-width: calc(100% - 2 * var(--pet-side)); padding: 10px; border-radius: 18px; background: var(--bubble); box-shadow: 0 0 0 1px var(--line), 0 18px 46px -18px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform-origin: calc(100% - var(--pet) * .5) calc(100% + 36px); transform: scale(.24); transition: opacity .28s, transform .42s var(--ease), visibility 0s .42s; }
+.music-card.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .42s var(--ease); }
+.music-card::after { content: ""; position: absolute; right: calc(var(--pet) * .5 - 8px); bottom: -6px; width: 14px; height: 14px; border-radius: 0 0 4px 0; background: var(--bubble); box-shadow: 1px 1px 0 var(--line); transform: rotate(45deg); }
+html:not([data-theme="day"]) .music-card { --bubble: #17253a; }
+/* The player brings a margin of its own; only the player itself shows. */
+.music-frame { height: 66px; overflow: hidden; border-radius: 10px; background: rgba(127, 150, 175, .16); }
+.music-frame iframe { display: block; width: calc(100% + 20px); height: 86px; margin: -10px; border: 0; color-scheme: light; }
+html:not([data-theme="day"]) .music-frame iframe { filter: brightness(.86); }
+.music-card p { position: relative; z-index: 1; display: flex; align-items: center; margin: 8px 4px 0; }
+.music-card a { color: var(--ink); text-decoration: none; }
+.music-card a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); }
+.music-card button { margin-left: auto; min-height: 28px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--wash); color: var(--ink); font: 500 12.5px/1 var(--sans); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.music-card button:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* While music is on, the next pages open over Home, which has the player. */
+.music-stage { position: fixed; inset: 0; z-index: 11; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
+.music-stage.is-there { opacity: 1; pointer-events: auto; transition: opacity .32s ease; }
+html.is-covered { overflow: hidden; }
+html.is-covered body > :not(.music-stage, .music-card, .pet-dock), html.is-covered body::before, html.is-covered body::after { display: none !important; }
 
 /* ---------- Long article ---------- */
 .latent-article { font: 400 16px/1.7 var(--sans); font-variant-numeric: normal; }
@@ -679,14 +699,10 @@ html.is-still .avatar-orbit::after, html.is-still .hero-down i::after, html.is-s
   html[data-theme="day"] .voyage { background: linear-gradient(0deg, rgba(255, 255, 255, .92) 0, rgba(255, 255, 255, .7) 55%, rgba(255, 255, 255, .1) 78%); }
   .voyage-list { padding: 0 8px 12px; }
 }
-/* Just wide enough for one row: the links move closer together. */
-@media (min-width: 681px) and (max-width: 767px) { .nav-shell nav a { padding: 0 9px; } }
 @media (max-width: 680px) {
   html { scroll-padding-top: 24px; }
   .wrap, .nav-shell { width: calc(100% - 40px); }
-  body > header.nav-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; height: auto; padding-top: 14px; gap: 0; }
-  .music-toggle { margin-right: 10px; }
-  .music-card { top: 64px; right: 20px; left: 20px; width: auto; max-width: 350px; margin-left: auto; }
+  body > header.nav-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; padding-top: 14px; gap: 0; }
   body::before, .scroll-light { display: none; }
   .nav-shell nav { grid-column: 1 / -1; grid-row: 2; gap: 0; margin: 4px -20px 0; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
   .nav-shell nav::-webkit-scrollbar { display: none; }
