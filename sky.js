@@ -71,7 +71,10 @@
       const rift = .3 * Math.exp(-((lat - 1.2 - 2.2 * Math.sin(lon * 5)) ** 2) / 16) * (.6 + .4 * Math.sin(lon * 4 + .8)); // dark lane
       return Math.max(0, body - rift);
     };
-    const rng = random(4128), column = Math.min(600, w * .46);
+    const rng = random(4128), column = Math.min(w > 1719 ? 680 : 600, w * .46);
+    // Bright stars that would stand right behind the opening words step back.
+    const words = [...document.querySelectorAll('.hero h1, .hero-lead, .page-hero h1, .page-lead, .about h1, .about-big')].map((node) => node.getBoundingClientRect());
+    const behind = (x, y) => words.some((r) => x > r.left - 4 && x < r.right + 4 && y > r.top + window.scrollY - 4 && y < r.bottom + window.scrollY + 4);
     // Behind the text column stars stay, but softer.
     const low = w < 700 ? .36 : .56;
     const quiet = (x) => { const d = Math.abs(x - w / 2) / column; return d > 1 ? 1 : low + (1 - low) * d * d; };
@@ -101,7 +104,7 @@
     for (let i = 0; i < catalogue.byteLength / 6; i++) {
       const o = i * 6, at = project(catalogue.getUint16(o, true) / 65535 * 2 * Math.PI, catalogue.getInt16(o + 2, true) / 32767 * Math.PI / 2);
       if (!at || at[0] < -20 || at[0] > w + 20 || at[1] < -20 || at[1] > h + 20) continue;
-      const mag = catalogue.getUint8(o + 4) / 25 - 2, color = tone(catalogue.getUint8(o + 5) / 80 - .5), q = quiet(at[0]);
+      const mag = catalogue.getUint8(o + 4) / 25 - 2, color = tone(catalogue.getUint8(o + 5) / 80 - .5), hushed = mag < 3.4 && behind(at[0], at[1]), q = quiet(at[0]) * (hushed ? .34 : 1);
       const r = Math.max(.62, 2.35 - mag * .33) * (w < 700 ? .82 : 1), bright = mag < 3.4, b = bright ? n : g;
       if (bright) {
         const reach = r * (mag < 1.6 ? 9 : 6), halo = n.createRadialGradient(at[0], at[1], 0, at[0], at[1], reach);
@@ -110,7 +113,7 @@
       }
       dot(b, at[0], at[1], r, color, (1.08 - mag * .085) * q);
       if (mag < 2) dot(b, at[0], at[1], r * .62, '#fff', q);
-      if (mag < 3 && twinkles < 26) {
+      if (mag < 3 && twinkles < 26 && !hushed) {
         twinkles++;
         const star = document.createElement('i'); star.className = 'glint';
         star.style.cssText = `left:${at[0].toFixed(1)}px;top:${at[1].toFixed(1)}px;--s:${(r / 1.5).toFixed(2)};--d:${(-rng() * 9).toFixed(1)}s;--t:${(4 + rng() * 5).toFixed(1)}s;--o:${q.toFixed(2)}`;
@@ -241,7 +244,7 @@
 
   /* ---------- The sea ---------- */
   const footer = document.querySelector('.footer');
-  let sea, g2, sw = 0, visible = false, raf = 0, last = 0, clock = 8;
+  let sea, g2, sw = 0, span = 1120, visible = false, raf = 0, last = 0, clock = 8;
   const SEA = 250, LINE = 78;
   const hour = () => {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()).map((part) => [part.type, part.value]));
@@ -251,10 +254,11 @@
     if (!sea) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     sw = sea.clientWidth || window.innerWidth;
+    span = footer.clientWidth || 1120;        // the scale is as wide as the text above it
     sea.width = sw * ratio; sea.height = SEA * ratio; g2.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
   function drawSea() {
-    const day = isDay(), g = g2, wrap = Math.min(sw - 40, 1120), left = (sw - wrap) / 2;
+    const day = isDay(), g = g2, wrap = Math.min(sw - 40, span), left = (sw - wrap) / 2;
     const ink = day ? '33,70,99' : '176,206,232', light = day ? '43,90,125' : '242,214,164';
     const mx = left + wrap * hour() / 24;
     g.clearRect(0, 0, sw, SEA);
