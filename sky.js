@@ -258,7 +258,7 @@
     sea.width = sw * ratio; sea.height = SEA * ratio; g2.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
   function drawSea() {
-    const day = isDay(), g = g2, wrap = Math.min(sw - 40, span), left = (sw - wrap) / 2;
+    const day = isDay(), frozen = root.dataset.season === 'winter', g = g2, wrap = Math.min(sw - 40, span), left = (sw - wrap) / 2;
     const ink = day ? '33,70,99' : '176,206,232', light = day ? '43,90,125' : '242,214,164';
     const mx = left + wrap * hour() / 24;
     g.clearRect(0, 0, sw, SEA);
@@ -282,9 +282,9 @@
     const line = g.createLinearGradient(0, 0, sw, 0);
     line.addColorStop(0, `rgba(${ink},0)`); line.addColorStop(.18, `rgba(${ink},.42)`); line.addColorStop(.82, `rgba(${ink},.42)`); line.addColorStop(1, `rgba(${ink},0)`);
     g.strokeStyle = line; g.beginPath(); g.moveTo(0, LINE + .5); g.lineTo(sw, LINE + .5); g.stroke();
-    // Waves, wider apart as they come closer; broken light under the marker
+    // Waves, wider apart as they come closer; broken light under the marker. In winter it is a lake, and frozen.
     const step = 6;
-    for (let i = 1; i < 17; i++) {
+    for (let i = 1; i < 17 && !frozen; i++) {
       const base = LINE + 3.2 * Math.pow(i, 1.42), amp = .5 + i * .24, k = .021 / (1 + i * .1), fade = 1 - i / 18;
       const lift = (x) => base + amp * (Math.sin(x * k + clock * .5 + i * 1.7) + .6 * Math.sin(x * k * 2.3 - clock * .36 + i * 3.1) + .35 * Math.sin(x * k * 5.1 + clock * .8 + i));
       const tone = g.createLinearGradient(0, 0, sw, 0), a = (day ? .3 : .24) * fade;
@@ -301,7 +301,7 @@
       }
     }
     // Stars near the horizon leave short glints on the water.
-    if (!day) for (let i = 0; i < 46; i++) {
+    if (!day && !frozen) for (let i = 0; i < 46; i++) {
       const x = ((i * 0.6180339 + .13) % 1) * sw, k = (i * 0.3819 + .2) % 1, y = LINE + 8 + k * k * 120, a = .5 + .5 * Math.sin(clock * (.7 + k) + i * 2.4);
       g.strokeStyle = `rgba(206,226,250,${(a * a * .5 * (1 - k * .7)).toFixed(3)})`; g.lineWidth = 1;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3 + k * 7, y); g.stroke();
@@ -323,6 +323,9 @@
     const holder = document.createElement('div');
     holder.className = 'sea'; holder.setAttribute('aria-hidden', 'true');
     sea = document.createElement('canvas'); holder.append(sea);
+    if (root.dataset.season === 'winter') {      // the goldfish spends the winter under the ice
+      const den = document.createElement('div'); den.className = 'stage ice-stage'; den.dataset.stage = 'goldfish'; den.dataset.fit = '1.02'; den.dataset.turn = '.5'; den.dataset.pull = '90'; holder.append(den);
+    }
     g2 = sea.getContext('2d');
     footer.before(holder);
     size(); drawSea();

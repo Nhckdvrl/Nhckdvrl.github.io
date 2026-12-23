@@ -138,6 +138,32 @@ html[data-theme="day"].no-creatures .stage[data-stage="goldfish"] { background-i
 .creature-toggle::before { content: ""; width: 8px; height: 10px; border-inline: 2.5px solid currentColor; }
 .creature-toggle[data-state="paused"]::before { width: 0; height: 0; margin-left: 3px; border: solid transparent; border-width: 5.5px 0 5.5px 9px; border-left-color: currentColor; }
 
+/* ---------- Winter ---------- */
+/* By day a snow sky, deep enough for white to read as white. Heavy snow (--snow) greys it;
+   in the lulls (--sun) the beam of light comes back. */
+html[data-season="winter"][data-theme="day"] { --paper: #dde7ee; --muted: #3f4f5f; --faint: #475767; --caption: #475767; --line: rgba(23, 42, 64, .16); --line-strong: rgba(23, 42, 64, .32); }
+html[data-season="winter"][data-theme="day"] body { background: #c6d5e1; }
+html[data-season="winter"][data-theme="day"] .sky { background: linear-gradient(180deg, #a9c0d3 0%, #b9ccdb 36%, #c8d7e3 72%, #d3dfe9 100%); }
+html[data-season="winter"][data-theme="day"] .sky::before { background: radial-gradient(48% 46% at 82% 2%, rgba(255, 255, 255, .82), rgba(255, 255, 255, .25) 46%, transparent 76%); opacity: calc(.45 + .55 * var(--sun, .3)); transition: opacity 1.2s linear; }
+html[data-season="winter"][data-theme="day"] .sky::after { opacity: calc(.06 + .66 * var(--sun, .3)); animation: none; transition: opacity 1.2s linear; }
+html[data-season="winter"][data-theme="day"] .sky-depth { background: linear-gradient(180deg, rgba(226, 236, 243, 0), rgba(214, 228, 237, .5)); }
+html[data-season="winter"][data-theme="day"] body::before { background: rgba(190, 207, 220, .72); }
+html[data-season="winter"] .sea { height: 410px; }
+html[data-season="winter"] .sea::before { display: none; }
+html[data-season="winter"] .sea > canvas:not(.ice, .range) { position: absolute; top: 0; left: 0; }
+.sea :is(.ice, .range) { position: absolute; left: 0; width: 100%; }
+.sea .range { opacity: calc(.34 + .66 * var(--sun, .4)); transition: opacity 1.4s linear; }
+.ice-stage { position: absolute; top: 122px; left: 50%; width: 400px; height: 236px; margin-left: -260px; }
+.sea .fracture { position: absolute; left: 0; }
+.settled { position: absolute; left: 0; z-index: 2; max-width: none; pointer-events: none; }
+html[data-season="winter"] :is(main h1, .hero-actions .pill, .paper-figure) { position: relative; }
+/* By night the stars wait until the last flakes are down. */
+html[data-season="winter"].is-clearing .sky .sky-layer { opacity: 0; }
+html[data-season="winter"].is-clearing :is(.figures, .meteor) { visibility: hidden; }
+html[data-season="winter"]:not([data-theme="day"]) .sky-layer { transition: opacity 3.2s ease; }
+html[data-season="winter"]:not([data-theme="day"]) .footer, html[data-season="winter"]:not([data-theme="day"]) .footer a { color: #d9e3ee; }
+.snowfall { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; transition: opacity .8s; }
+
 /* ---------- Header ---------- */
 .nav-shell {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px;
