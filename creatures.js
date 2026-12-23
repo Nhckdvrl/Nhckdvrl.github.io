@@ -62,7 +62,8 @@
         for (let i = 0; i < n * .008; i++) put(1, rng() < .5 ? .006 : .994, rng() ** .7, side, 0, .85);
         rays(16, 2, side, .034, 0);                 // pectoral fins
         rays(10, 3, side, .014, 0);                 // pelvic fins
-        for (let i = 0; i < 30; i++) put(6, i / 30 * TAU, side, 1, 0, .5);           // small, quiet eyes
+        for (let i = 0; i < 30; i++) put(6, i / 30 * TAU, side, 1, 2, .56);          // small, quiet eyes
+        put(6, 2.1, side, .3, 2, 1.8);              // with a glint that shows by night
         for (let i = 1; i < 46; i++) put(6, i * 2.399963, side, Math.sqrt(i / 46) * .82, 3, .8);
       }
       rays(24, 4, 0, .018, 1);                       // dorsal fin
@@ -192,7 +193,7 @@
       glow = 1.05 - p.z * .4;
       return vec3(c + n * p.z * h * (.5 + .45 * sin(time * .9 + p.y * 2.6)), bodyW(s) * .78 + p.z * h);
     }
-    vec2 c = spine(.185); float w = bodyW(.185); glow = p.w > .95 ? .75 : 1.3;
+    vec2 c = spine(.185); float w = bodyW(.185); glow = p.w > .95 ? 1.2 : (p.w < .31 ? 1.7 : 1.3);
     return vec3(c + vec2(cos(p.y) * .0105 * p.w, p.z * w * cos(.62) + sin(p.y) * .0092 * p.w), w * .8 * sin(.62));
   }
 
