@@ -173,21 +173,19 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   }
 
-  // Music for the season: the songs and the player are in music.js, fetched when the button is first
-  // touched. While music is on, pages open inside the one that started it; this may be such a page.
-  const note = document.querySelector('.music-toggle');
-  if (note && here && getComputedStyle(note).display !== 'none') {
-    let host = null, asked = null, on = false;
-    try { host = window.parent !== window ? window.parent.music : null; on = sessionStorage.getItem('music') === '1'; } catch (error) { /* framed by another site, or no storage */ }
-    const music = () => (asked ??= (host ? Promise.resolve(host) : new Promise((done, fail) => {
-      const code = document.createElement('script'); code.src = here.replace('script.js', 'music.js'); code.onload = () => done(window.music); code.onerror = fail; document.head.append(code);
-    })).then((it) => { it.join(window, note); return it; }));
-    const ready = () => { music().catch(() => { asked = null; }); };
-    if (host) ready();
-    else for (const type of ['pointerenter', 'focus']) note.addEventListener(type, ready, { once: true });
-    note.addEventListener('click', () => { music().then((it) => it.press()).catch(() => { asked = null; }); });
-    // Still on after a reload: the song starts again.
-    if (on && !host) { const again = () => window.setTimeout(() => music().then((it) => it.play(false)).catch(() => {}), 400); if (document.readyState === 'complete') again(); else window.addEventListener('load', again, { once: true }); }
+  // Music for the season, sung by Pearlfin (music.js) once Home has loaded; nothing plays before
+  // someone presses her note. `id` is the number in the song's address on music.163.com, and a
+  // season without a song has no note. While music is on, pages open over Home, so this may be one.
+  const SONGS = { winter: { id: 32272861, name: 'WHITE ALBUM' } };
+  let host = null; try { host = window.parent !== window ? window.parent.music : null; } catch (error) { /* framed by another site */ }
+  // Such pages share Home's place in the browser's history. Reloaded, a page is on its own, and
+  // going back from there changes the address only; the page that belongs to it has to be loaded.
+  const own = location.pathname; window.addEventListener('popstate', () => { if (!window.music && !host && location.pathname !== own) location.reload(); });
+  if (host) host.join(window);
+  else if (SONGS[season] && here && document.querySelector('.pet-dock')) {
+    const bring = () => { const code = document.createElement('script'); code.src = here.replace('script.js', 'music.js'); Object.assign(code.dataset, SONGS[season]); document.head.append(code); };
+    const soon = () => { if (window.requestIdleCallback) window.requestIdleCallback(bring, { timeout: 3000 }); else window.setTimeout(bring, 300); };
+    if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon, { once: true });
   }
 
   // Papers: Abstract and BibTeX open one at a time; BibTeX copies with one click.
