@@ -3,6 +3,13 @@
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Winter brings its own scene; the other months never download it.
+  if (document.documentElement.dataset.season === 'winter' && document.currentScript) {
+    const winter = document.createElement('script');
+    winter.src = document.currentScript.src.replace('script.js', 'winter.js');
+    document.head.append(winter);
+  }
+
   // Sections below the first screen fade in as they enter the viewport.
   // Anything already on screen stays visible, so the first paint is never held back.
   const items = document.querySelectorAll('.reveal');

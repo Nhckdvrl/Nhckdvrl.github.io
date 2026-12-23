@@ -407,7 +407,7 @@
     for (const stage of stages) {
       const rect = stage.getBoundingClientRect();
       if (!rect.width) continue;
-      const d = Math.max(0, rect.top - height * .55, height * .45 - rect.bottom);
+      const d = Math.max(0, rect.top - height * .55, height * .45 - rect.bottom) - (Number(stage.dataset.pull) || 0);
       if (d < distance) { distance = d; best = { stage, rect }; }
     }
     return best;
