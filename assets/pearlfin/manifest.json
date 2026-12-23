@@ -5,7 +5,7 @@
     192,
     208
   ],
-  "pixel_preservation": "exact decoded RGBA, verified after WebP lossless encoding",
+  "pixel_preservation": "WebP quality 90 with identical transparency since 2026-12-23; the lossless strips, exact decoded RGBA, are in the history",
   "files": {
     "neutral": {
       "file": "neutral.webp",
@@ -14,8 +14,12 @@
       "frames": 1,
       "width": 192,
       "height": 208,
-      "bytes": 32056,
-      "sha256": "cac59033d2b15c35493453f5fcfef0ff589999dafa78749bdfaea50e4ca58a32"
+      "bytes": 8314,
+      "sha256": "7bd7322bc2df324a3d12c4458ddee0a4267de2faae363a5e1cdab0085abb2b94",
+      "lossless": {
+        "bytes": 32056,
+        "sha256": "cac59033d2b15c35493453f5fcfef0ff589999dafa78749bdfaea50e4ca58a32"
+      }
     },
     "idle": {
       "file": "idle.webp",
@@ -24,8 +28,12 @@
       "frames": 6,
       "width": 1152,
       "height": 208,
-      "bytes": 188470,
-      "sha256": "9183eca0e176c8ee66607db9d375f8783465cb5876e94cb676aff9ecbb760a20"
+      "bytes": 48752,
+      "sha256": "54f42f35fbcf4175d9bdf43453853b33cd1d3092e9b5960e915c4c595748f5dd",
+      "lossless": {
+        "bytes": 188470,
+        "sha256": "9183eca0e176c8ee66607db9d375f8783465cb5876e94cb676aff9ecbb760a20"
+      }
     },
     "wave": {
       "file": "wave.webp",
@@ -34,8 +42,12 @@
       "frames": 4,
       "width": 768,
       "height": 208,
-      "bytes": 121910,
-      "sha256": "5f37b24126a35a958f075239c6b41a67d40a6521f12f1fc2b270d1f8d045ecfa"
+      "bytes": 32936,
+      "sha256": "7a4ee263ffc6cc627a4eb48ef870e7e1f16bbf773572572b1b8bf359b882ccd4",
+      "lossless": {
+        "bytes": 121910,
+        "sha256": "5f37b24126a35a958f075239c6b41a67d40a6521f12f1fc2b270d1f8d045ecfa"
+      }
     },
     "jump": {
       "file": "jump.webp",
@@ -44,8 +56,12 @@
       "frames": 5,
       "width": 960,
       "height": 208,
-      "bytes": 152844,
-      "sha256": "e3bfbde381059302c9b5a1fc3444e44ff23b376e74d80e1c4b84e7b06a1fcba8"
+      "bytes": 39758,
+      "sha256": "bad71ff1472d1741b8e1f94ba721cb80d134240ea55310849e56e61d43502e8b",
+      "lossless": {
+        "bytes": 152844,
+        "sha256": "e3bfbde381059302c9b5a1fc3444e44ff23b376e74d80e1c4b84e7b06a1fcba8"
+      }
     },
     "look-up": {
       "file": "look-up.webp",
@@ -54,8 +70,12 @@
       "frames": 8,
       "width": 1536,
       "height": 208,
-      "bytes": 216094,
-      "sha256": "d5ab46b68ce3456ebf573f7592e36aea95bf406134f8bb428132668f18412bd6"
+      "bytes": 55988,
+      "sha256": "7f47bbd9669e77dfd06b9f263597ea411c3bcc8e9238e48853537f26de4cb4f9",
+      "lossless": {
+        "bytes": 216094,
+        "sha256": "d5ab46b68ce3456ebf573f7592e36aea95bf406134f8bb428132668f18412bd6"
+      }
     },
     "look-down": {
       "file": "look-down.webp",
@@ -64,8 +84,13 @@
       "frames": 8,
       "width": 1536,
       "height": 208,
-      "bytes": 212156,
-      "sha256": "1ecce72f0092f4d920aea5da8fe5dbde7fbf8336c6ba9c1b375217d1841934b4"
+      "bytes": 56246,
+      "sha256": "ea6ad21afaed7a867f068630015c128740dfbe48df4b648e7672ce5bd2e5ee74",
+      "lossless": {
+        "bytes": 212156,
+        "sha256": "1ecce72f0092f4d920aea5da8fe5dbde7fbf8336c6ba9c1b375217d1841934b4"
+      }
     }
-  }
+  },
+  "lossless_commit": "f9b158b573a6b418feded63f2d3ca89e169a2ae7"
 }
