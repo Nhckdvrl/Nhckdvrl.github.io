@@ -164,6 +164,54 @@ html[data-season="winter"]:not([data-theme="day"]) .sky-layer { transition: opac
 html[data-season="winter"]:not([data-theme="day"]) .footer, html[data-season="winter"]:not([data-theme="day"]) .footer a { color: #d9e3ee; }
 .snowfall { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; transition: opacity .8s; }
 
+/* ---------- Summer ---------- */
+/* By day a photograph taken into the sun: deep blue overhead, burnt white towards the sea.
+   --glare follows the light, from about .4 behind a cloud to 1.1 in full sun. */
+html[data-season="summer"][data-theme="day"] {
+  --paper: #eef8fb; --ink: #0e2135; --muted: #1b3a55; --faint: #24435e; --caption: #1f3f5a; --accent: #0b4f93; --star: #cf3a22;
+  --line: rgba(10, 52, 96, .17); --line-strong: rgba(10, 52, 96, .36); --row: rgba(255, 255, 255, .34);
+  --surface: linear-gradient(180deg, rgba(255, 255, 255, .93), rgba(255, 255, 255, .80));
+  --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .7);
+  --lift: -7px 10px 0 -3px rgba(9, 74, 138, .13), -20px 34px 54px -26px rgba(6, 58, 116, .5);
+}
+html[data-season="summer"][data-theme="day"] body { background: #bfe6f7; }
+html[data-season="summer"][data-theme="day"] .sky { background: linear-gradient(180deg, #3596e2 0%, #5cb8ee 34%, #a4ddf6 66%, #e6f6f7 100%); }
+html[data-season="summer"][data-theme="day"] .sky::before { background: radial-gradient(60vmax 46vmax at 86% 3%, rgba(255, 255, 252, .95), rgba(255, 255, 255, .4) 34%, transparent 72%); }
+html[data-season="summer"][data-theme="day"] .sky::after, html[data-season="summer"][data-theme="day"] .sky-depth { display: none; }
+html[data-season="summer"][data-theme="day"] body::before { background: rgba(178, 224, 246, .74); }
+html[data-season="summer"][data-theme="day"] .nav-shell nav a { color: var(--ink); }
+html[data-season="summer"][data-theme="day"] .news > li:first-child time, html[data-season="summer"][data-theme="day"] .news > li:hover time { color: #a32710; }
+html[data-season="summer"][data-theme="day"] .pill { background: rgba(255, 255, 255, .72); }
+html[data-season="summer"][data-theme="day"] .pill--primary { background: linear-gradient(180deg, #1660ad, #0a417e); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), -4px 9px 0 -4px rgba(9, 74, 138, .20), -9px 18px 28px -14px rgba(6, 58, 116, .75); }
+html[data-season="summer"][data-theme="day"] .pill--primary:hover { background: linear-gradient(180deg, #1d6fc4, #0d4c92); }
+.summer-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; }
+.summer-sky.is-ready { opacity: 1; }
+.hanabi { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* By night fireworks and stars take turns: the stars wait for the last shell of the evening, and dim for any other. */
+html[data-season="summer"]:not([data-theme="day"]) { --caption: #a6b7ca; --muted: #abbacc; }
+html[data-season="summer"]:not([data-theme="day"]) .sky { background: linear-gradient(180deg, #050a16 0%, #071328 40%, #0a2039 74%, #0f2d47 100%); }
+html[data-season="summer"]:not([data-theme="day"]) .sky.is-painted .sky-layer { opacity: var(--stars, 1); transition: opacity .5s linear; }
+html[data-season="summer"].is-clearing .sky.is-painted .sky-layer { opacity: 0; }
+html[data-season="summer"]:not(.is-clearing) .sky.is-dawning .sky-layer { transition: opacity 3.2s ease; }
+html[data-season="summer"].is-clearing :is(.figures, .meteor) { visibility: hidden; }
+html[data-season="summer"] .sea { height: 440px; }
+html[data-season="summer"] .sea::before { display: none; }
+html[data-season="summer"] .sea > canvas:not(.shore) { position: absolute; top: 0; left: 0; }
+.sea .shore { position: absolute; top: 78px; left: 0; width: 100%; }
+html[data-season="summer"][data-theme="day"] .footer, html[data-season="summer"][data-theme="day"] .footer a { color: #2b3b49; }
+html[data-season="summer"]:not([data-theme="day"]) .footer, html[data-season="summer"]:not([data-theme="day"]) .footer a { color: #d3deea; }
+/* The goldfish is lit like a paper lantern. */
+html[data-season="summer"]:not([data-theme="day"]) :is(.hero-stage, .news-stage)[data-stage="goldfish"]::before { content: ""; position: absolute; inset: 4% 2%; background: radial-gradient(closest-side, rgba(255, 116, 58, .17), rgba(255, 92, 44, .06) 52%, transparent); transition: opacity 2.4s ease; }
+html[data-season="summer"].is-clearing .stage::before { opacity: 0; }
+.date-stamp { position: absolute; right: 2px; bottom: 98px; z-index: 2; color: #f0441c; opacity: .84; pointer-events: none; filter: drop-shadow(0 0 1px rgba(255, 120, 60, .9)) drop-shadow(0 0 5px rgba(255, 96, 40, .38)); }
+.date-stamp svg { display: block; fill: currentColor; }
+html[data-season="summer"]:not([data-theme="day"]) .date-stamp { color: #ff9a4e; opacity: .62; }
+/* What the lens adds in front of everything: a veil of light, and the ghosts of the sun,
+   strung out from it through the middle of the picture. --ax and --ay are that line. */
+.lens { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: calc(.25 + .75 * var(--glare, 1)); }
+.lens::before { content: ""; position: absolute; left: var(--sx); top: var(--sy); width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; background: radial-gradient(closest-side, rgba(255, 255, 250, .34), rgba(255, 252, 240, .13) 22%, rgba(255, 246, 232, .05) 48%, transparent 78%); }
+.lens i { opacity: calc(1 - var(--calm, 0)); position: absolute; left: var(--sx); top: var(--sy); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; transform: translate(calc(var(--ax) * var(--t)), calc(var(--ay) * var(--t))); }
+
 /* ---------- Header ---------- */
 .nav-shell {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px;
@@ -468,7 +516,7 @@ html[data-theme="day"] .footer, html[data-theme="day"] .footer a { color: #33424
 
 /* ---------- Pearlfin ---------- */
 .pet-dock { position: absolute; right: -8px; bottom: 18px; z-index: 3; width: 92px; margin: 0; }
-@media (max-width: 1339px) { .hero-note { right: 100px; } }
+@media (max-width: 1339px) { .hero-note { right: 100px; } .date-stamp { right: 102px; } }
 .hero .pet-hide, .hero .pet-motion { top: -8px; width: 28px; height: 28px; background: var(--paper); color: var(--muted); border: 0; box-shadow: inset 0 0 0 1px var(--line-strong); opacity: 0; transition: opacity .25s; }
 .hero .pet-hide { font-size: 16px; }
 .hero .pet-motion { font-size: 9px; }
@@ -608,6 +656,7 @@ html.is-still .glint, html.is-still .avatar-orbit::after, html.is-still .hero-do
   .hero-lead { font-size: calc(20px * var(--text)); }
   .hero-stage { top: 54px; right: -20px; bottom: auto; left: -20px; width: auto; height: 340px; }
   .hero-note { top: 340px; right: 0; bottom: auto; }
+  .date-stamp { top: 348px; right: auto; bottom: auto; left: 2px; }
   .hero-down { display: none; }
   .hero-note p { display: none; }
   .pet-dock { top: 18px; right: 0; bottom: auto; width: 88px; }

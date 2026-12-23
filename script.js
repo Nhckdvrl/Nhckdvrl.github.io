@@ -3,11 +3,12 @@
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Winter brings its own scene; the other months never download it.
-  if (document.documentElement.dataset.season === 'winter' && document.currentScript) {
-    const winter = document.createElement('script');
-    winter.src = document.currentScript.src.replace('script.js', 'winter.js');
-    document.head.append(winter);
+  // Winter and summer bring their own scenes; the other months never download them.
+  const { season } = document.documentElement.dataset;
+  if ((season === 'winter' || season === 'summer') && document.currentScript) {
+    const scene = document.createElement('script');
+    scene.src = document.currentScript.src.replace('script.js', `${season}.js`);
+    document.head.append(scene);
   }
 
   // Sections below the first screen fade in as they enter the viewport.
@@ -133,7 +134,7 @@
       toggle.setAttribute('aria-label', `Switch to ${next} mode`);
       toggle.title = `Switch to ${next} mode`;
     }
-    themeColor?.setAttribute('content', theme === 'day' ? '#e6eef4' : '#070c16');
+    themeColor?.setAttribute('content', theme === 'day' ? { winter: '#b0c5d6', summer: '#4aa5e8' }[season] || '#e6eef4' : '#070c16');
   };
   if (toggle) {
     applyTheme(root.dataset.theme === 'day' ? 'day' : 'night');
