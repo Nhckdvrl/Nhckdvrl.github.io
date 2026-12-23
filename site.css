@@ -257,7 +257,7 @@ html[data-theme="day"] .nav-glider { box-shadow: none; }
 html[data-theme="day"] .theme-toggle .icon-moon { opacity: 0; transform: rotate(90deg) scale(.6); }
 html[data-theme="day"] .theme-toggle .icon-sun { opacity: 1; transform: none; }
 
-/* Music, in the seasons that have a song (SONGS in script.js). Once it is on, a small light says so. */
+/* Music, in the seasons that have a song (SONGS in music.js). Once it is on, a small light says so. */
 .music-toggle { position: relative; flex: none; display: none; place-items: center; width: 38px; height: 38px; margin-right: -14px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color .25s, box-shadow .25s; }
 html[data-season="winter"] .music-toggle { display: grid; }
 .music-toggle:hover, .music-toggle.is-on { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
@@ -265,7 +265,7 @@ html[data-season="winter"] .music-toggle { display: grid; }
 .music-toggle svg { width: 17px; height: 17px; margin: 0 1px 1px 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .music-toggle::after { content: ""; position: absolute; top: 1px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--star); opacity: 0; transform: scale(.4); transition: opacity .3s, transform .4s var(--ease); }
 .music-toggle.is-on::after { opacity: 1; transform: none; }
-.music-card { position: fixed; top: 82px; right: max(40px, calc((100% - var(--max)) / 2)); z-index: 12; width: 330px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: var(--edge), var(--lift), 0 18px 50px -20px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .35s var(--ease), visibility 0s .35s; }
+.music-card { position: fixed; top: 82px; right: max(40px, calc((100% - var(--max)) / 2)); z-index: 12; width: 330px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: var(--edge), var(--lift), 0 18px 50px -20px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform-origin: calc(100% - 67px) -26px; transform: scale(.3); transition: opacity .3s, transform .4s var(--ease), visibility 0s .4s; }
 .music-card.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .35s var(--ease); }
 /* The player brings a margin of its own; only the player itself shows. */
 .music-frame { height: 66px; overflow: hidden; border-radius: 9px; background: rgba(127, 150, 175, .16); }
@@ -275,6 +275,11 @@ html[data-season="winter"] .music-toggle { display: grid; }
 .music-card a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); }
 .music-card button { margin-left: auto; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--wash); color: var(--ink); font: 500 12.5px/1 var(--sans); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
 .music-card button:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* While music is on, the next pages open over the one that has the player. */
+.music-stage { position: fixed; inset: 0; z-index: 11; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; }
+.music-stage.is-there { opacity: 1; pointer-events: auto; transition: opacity .32s ease; }
+html.is-covered { overflow: hidden; }
+html.is-covered body > :not(.music-stage, .music-card), html.is-covered body::before, html.is-covered body::after { display: none !important; }
 html:not([data-theme="day"]) .music-card { background: #131f31; }
 html:not([data-theme="day"]) .music-frame iframe { filter: brightness(.86); }
 

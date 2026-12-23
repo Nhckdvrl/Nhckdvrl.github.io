@@ -4,7 +4,7 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Winter and summer bring their own scenes; the other months never download them.
-  const { season } = document.documentElement.dataset;
+  const { season } = document.documentElement.dataset, here = document.currentScript?.src;
   if ((season === 'winter' || season === 'summer') && document.currentScript) {
     const scene = document.createElement('script');
     scene.src = document.currentScript.src.replace('script.js', `${season}.js`);
@@ -169,36 +169,25 @@
     };
     window.setInterval(sync, 30000);
     window.addEventListener('pageshow', sync);
+    window.addEventListener('storage', (event) => { if (event.key === PICK || event.key === null) sync(); });   // chosen in another tab, or in a page over this one
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   }
 
-  // Music for a season, for whoever asks for it. `id` is the number in the song's address on
-  // music.163.com; a season without a song has no button (see .music-toggle in site.css).
-  // NetEase's own player does the playing, and nothing of it is loaded before the button is pressed.
-  const SONGS = { winter: { id: 32272861, title: 'WHITE ALBUM' } };
-  const song = SONGS[season], note = document.querySelector('.music-toggle');
-  if (song && note) {
-    const wish = (on) => { try { if (on === undefined) return sessionStorage.getItem('music') === '1'; if (on) sessionStorage.setItem('music', '1'); else sessionStorage.removeItem('music'); } catch (error) { /* this page only */ } return on; };
-    let card = null, timer = 0, from = 0;
-    const label = () => { const text = card ? 'Music controls' : `Play music: ${song.title}`; note.setAttribute('aria-label', text); note.title = text; note.classList.toggle('is-on', Boolean(card)); };
-    // The card steps aside by itself; the music goes on until it is stopped.
-    const show = (open) => { window.clearTimeout(timer); if (!card) return; card.classList.toggle('is-open', open); card.inert = !open; note.setAttribute('aria-expanded', String(open)); from = window.scrollY; if (open) timer = window.setTimeout(show, 7000, false); };
-    const stop = () => { card?.remove(); card = null; wish(false); note.setAttribute('aria-expanded', 'false'); label(); };
-    const play = (open) => {
-      card = document.createElement('div'); card.className = 'music-card'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Music');
-      card.innerHTML = `<div class="music-frame"><iframe title="${song.title} on NetEase Cloud Music" allow="autoplay" src="https://music.163.com/outchain/player?type=2&amp;id=${song.id}&amp;auto=1&amp;height=66"></iframe></div><p><a href="https://music.163.com/#/song?id=${song.id}">NetEase<span class="arrow" aria-hidden="true">↗</span></a><span>Silent in some regions</span><button type="button">Stop</button></p>`;
-      document.body.append(card); card.querySelector('button').addEventListener('click', () => { stop(); note.focus({ preventScroll: true }); });
-      card.addEventListener('pointerenter', () => window.clearTimeout(timer)); card.addEventListener('pointerleave', () => { window.clearTimeout(timer); timer = window.setTimeout(show, 2500, false); });
-      card.addEventListener('focusin', () => window.clearTimeout(timer));
-      wish(true); label(); card.inert = !open; if (open) requestAnimationFrame(() => requestAnimationFrame(() => show(true)));
-    };
-    label();
-    note.addEventListener('click', () => { if (!card) play(true); else show(!card.classList.contains('is-open')); });
-    document.addEventListener('pointerdown', (event) => { if (card && !event.target.closest('.music-card, .music-toggle')) show(false); }, { passive: true });
-    window.addEventListener('scroll', () => { if (card?.classList.contains('is-open') && Math.abs(window.scrollY - from) > 60) show(false); }, { passive: true });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && card?.classList.contains('is-open')) { show(false); note.focus({ preventScroll: true }); } });
-    // Turned on, it stays on from page to page; the song starts again there.
-    if (wish()) { const again = () => window.setTimeout(() => { if (!card) play(false); }, 400); if (document.readyState === 'complete') again(); else window.addEventListener('load', again, { once: true }); }
+  // Music for the season: the songs and the player are in music.js, fetched when the button is first
+  // touched. While music is on, pages open inside the one that started it; this may be such a page.
+  const note = document.querySelector('.music-toggle');
+  if (note && here && getComputedStyle(note).display !== 'none') {
+    let host = null, asked = null, on = false;
+    try { host = window.parent !== window ? window.parent.music : null; on = sessionStorage.getItem('music') === '1'; } catch (error) { /* framed by another site, or no storage */ }
+    const music = () => (asked ??= (host ? Promise.resolve(host) : new Promise((done, fail) => {
+      const code = document.createElement('script'); code.src = here.replace('script.js', 'music.js'); code.onload = () => done(window.music); code.onerror = fail; document.head.append(code);
+    })).then((it) => { it.join(window, note); return it; }));
+    const ready = () => { music().catch(() => { asked = null; }); };
+    if (host) ready();
+    else for (const type of ['pointerenter', 'focus']) note.addEventListener(type, ready, { once: true });
+    note.addEventListener('click', () => { music().then((it) => it.press()).catch(() => { asked = null; }); });
+    // Still on after a reload: the song starts again.
+    if (on && !host) { const again = () => window.setTimeout(() => music().then((it) => it.play(false)).catch(() => {}), 400); if (document.readyState === 'complete') again(); else window.addEventListener('load', again, { once: true }); }
   }
 
   // Papers: Abstract and BibTeX open one at a time; BibTeX copies with one click.

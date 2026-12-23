@@ -281,7 +281,8 @@
       }
     }
     step(dt, amount) {
-      const box = this.host.getBoundingClientRect(); this.seen = box.bottom > -40 && box.top < window.innerHeight + 40; if (!this.seen) return;
+      const box = this.host.getBoundingClientRect(); this.seen = box.width > 0 && box.bottom > -40 && box.top < window.innerHeight + 40; if (!this.seen) return;
+      if (!this.top) { this.measure(); if (!this.top) return; }      // made while the page was out of sight
       const depth = this.least + (this.most - this.least) * amount;
       if (Math.abs(depth - this.depth) > .25) { this.depth = depth; this.dirty = true; }
       this.wait = (this.wait || 0) - dt;
@@ -496,7 +497,7 @@
   let raf = 0, last = 0, told = 0, kept = 0, lain = .12, ice = null, hush = 0, puff = 14;
   const session = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* optional */ } } };
   lain = Math.max(lain, Number(session.get('snow-lain')) || 0);
-  const still = () => soft || reduced.matches || root.classList.contains('is-still');
+  const still = () => soft || reduced.matches || root.classList.contains('is-still') || root.classList.contains('is-covered');
   let snow = null, shown = ['', ''], lakeTop = 1e6, measuredAt = -1, stale = true;
   // Night: hush runs from 1 (the last flakes, no stars) to 0 (clear sky).
   const clearing = () => { root.classList.toggle('is-clearing', !isDay() && (hush > .3 || s.amount > .012)); };
