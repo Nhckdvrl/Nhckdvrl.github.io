@@ -13,6 +13,13 @@
   if (!stages.length) return;
 
   const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* optional */ } } };
+  let paused = store.get('creature-paused') === '1' || (reduced.matches && store.get('creature-paused') !== '0');
+  root.classList.toggle('is-still', paused);
+
+  // The words come first: everything below waits until the page has been painted once.
+  requestAnimationFrame(() => window.setTimeout(() => {
   const TAU = Math.PI * 2;
   const COUNT = window.matchMedia('(max-width: 680px)').matches ? 15000 : 26000;
   const KINDS = { goldfish: 0, school: 1, nautilus: 2, manta: 3, jelly: 4, stray: 1 };
@@ -345,26 +352,27 @@
   canvas.className = 'creature-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
-  const compile = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  let program;
-  try {
-    if (!gl) throw new Error('WebGL unavailable');
-    program = gl.createProgram();
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-  } catch (error) {
-    root.classList.add('no-creatures');
-    if (gl) console.warn('Creatures are off:', error.message);
-    return;
-  }
+  const software = (gl) => { const info = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); };
+  // Without graphics hardware the creature is there but rests; the button still wakes it.
+  if (gl && software(gl) && store.get('creature-paused') !== '0') { paused = true; root.classList.add('is-still'); }
+  if (!gl) { root.classList.add('no-creatures'); root.classList.remove('is-still'); return; }
   document.body.prepend(canvas);
-  gl.useProgram(program);
-  const uniform = {};
-  for (const name of ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel', 'summer']) uniform[name] = gl.getUniformLocation(program, name);
-  const attribute = {};
-  for (const name of ['a', 'b', 'ai', 'bi', 'seed']) attribute[name] = gl.getAttribLocation(program, name);
+  const program = gl.createProgram(), attribute = { a: 0, b: 1, ai: 2, bi: 3, seed: 4 }, uniform = {};
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader); }
+  for (const name in attribute) gl.bindAttribLocation(program, attribute[name], name);
+  gl.linkProgram(program);
+  // The driver compiles in the background; asking too early would make the page wait for it.
+  let ready = false; const later = gl.getExtension('KHR_parallel_shader_compile');
+  const look = () => {
+    if (gl.isContextLost()) return;
+    if (later && !gl.getProgramParameter(program, later.COMPLETION_STATUS_KHR)) { window.setTimeout(look, 16); return; }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.warn('Creatures are off:', gl.getProgramInfoLog(program)); canvas.remove(); root.classList.add('no-creatures'); return; }
+    gl.useProgram(program);
+    for (const name of names) uniform[name] = gl.getUniformLocation(program, name);
+    // The points are worked out in a task of their own.
+    window.setTimeout(() => { bufferFor(wanted); ready = true; wake(); }, 0);
+  };
+  const names = ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel', 'summer'];
   const seeds = new Float32Array(COUNT * 4), srng = random(7);
   for (let i = 0; i < seeds.length; i++) seeds[i] = srng();
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -391,9 +399,6 @@
   gl.clearColor(0, 0, 0, 0);
 
   /* ---------- Motion ---------- */
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* optional */ } } };
-  let paused = store.get('creature-paused') === '1' || (reduced.matches && store.get('creature-paused') !== '0');
   let width = 0, height = 0, dpr = 1;
   let current = stages[0].dataset.stage, next = null, morph = 0, wanted = current;
   let form = paused ? 1 : 0, time = 12, beat = 9, burst = 0, last = 0, raf = 0;
@@ -409,21 +414,40 @@
   }
 
   function measure() {
-    width = window.innerWidth; height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (width * height))) * (quality < 1 ? .75 : 1);
-    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    width = window.innerWidth; height = window.innerHeight; stale = true;
+    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (width * height))) * (quality < 1 ? .75 : 1);
+    zone.cw = 0;
+  }
+  // The canvas covers the creature, not the screen. Only while its points fly together, or scatter, is it larger.
+  const zone = { x: 0, y: 0, w: 0, h: 0, cw: 0, ch: 0 };
+  function cover() {
+    const whole = form < 1 || burst > 0, half = body.scale * 1.46 + 44;
+    const l = whole ? 0 : Math.max(0, Math.floor(body.x - half)), t = whole ? 0 : Math.max(0, Math.floor(body.y - half));
+    const w = (whole ? width : Math.min(width, Math.ceil(body.x + half))) - l, h = (whole ? height : Math.min(height, Math.ceil(body.y + half))) - t;
+    if (w < 8 || h < 8) return false;
+    // Rounded up, and kept while it still fits, so that it is not allocated anew all the time.
+    if (w > zone.cw || h > zone.ch || w * h * 1.7 < zone.cw * zone.ch) {
+      zone.cw = Math.min(width, Math.ceil(w / 96) * 96); zone.ch = Math.min(height, Math.ceil(h / 96) * 96);
+      canvas.width = Math.round(zone.cw * dpr); canvas.height = Math.round(zone.ch * dpr); canvas.style.width = `${zone.cw}px`; canvas.style.height = `${zone.ch}px`;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    const x = Math.min(l, width - zone.cw), y = Math.min(t, height - zone.ch);
+    if (x !== zone.x || y !== zone.y) { zone.x = x; zone.y = y; canvas.style.transform = `translate(${x}px, ${y}px)`; }
+    return true;
   }
 
+  // Where the stages are, measured when the page has moved and not on every frame.
+  let stale = true, seenAt = -1, rects = [];
   // The stage closest to the middle of the screen is where the creature wants to be.
   function goal() {
+    if (stale || window.scrollY !== seenAt) { stale = false; seenAt = window.scrollY; rects = stages.map((stage) => { const { left, top, width: w, height: h } = stage.getBoundingClientRect(); return { left, top, width: w, height: h, bottom: top + h }; }); }
     let best = null, distance = Infinity;
-    for (const stage of stages) {
-      const rect = stage.getBoundingClientRect();
-      if (!rect.width) continue;
+    stages.forEach((stage, i) => {
+      const rect = rects[i];
+      if (!rect.width) return;
       const d = Math.max(0, rect.top - height * .55, height * .45 - rect.bottom) - (Number(stage.dataset.pull) || 0);
       if (d < distance) { distance = d; best = { stage, rect }; }
-    }
+    });
     return best;
   }
 
@@ -463,13 +487,14 @@
       morph = Math.min(1, morph + dt / 1.15);
       if (morph >= 1) { current = next; next = null; morph = 0; }
     }
-    form = waits ? 0 : Math.min(1, form + dt / 2.6);
+    form = paused ? 1 : waits || !ready ? 0 : Math.min(1, form + dt / 2.6);
     burst = Math.max(0, burst - dt * (.35 + burst * 1.5));
     return rect.bottom > -height * .6 && rect.top < height * 1.6;
   }
 
   function draw() {
     const day = root.dataset.theme === 'day' ? 1 : 0;
+    if (!cover()) return false;                // wholly off the screen
     gl.clear(gl.COLOR_BUFFER_BIT);
     point(current, attribute.a, attribute.ai);
     point(next || current, attribute.b, attribute.bi);
@@ -477,14 +502,16 @@
     gl.uniform1f(uniform.morph, next ? morph : 0); gl.uniform1f(uniform.form, form < 1 ? 1 - (1 - form) ** 2 : 1);
     gl.uniform1f(uniform.time, time); gl.uniform1f(uniform.beat, beat); gl.uniform1f(uniform.bend, body.bend);
     gl.uniform1f(uniform.day, day); gl.uniform1f(uniform.summer, root.dataset.season === 'summer' && (current === 'goldfish' || next === 'goldfish') ? 1 : 0); gl.uniform1f(uniform.dpr, dpr); gl.uniform1f(uniform.scale, body.scale);
-    gl.uniform1f(uniform.burst, burst * burst * (3 - 2 * burst)); gl.uniform1f(uniform.alpha, body.alpha);
-    gl.uniform2f(uniform.view, width, height); gl.uniform2f(uniform.center, body.x, body.y);
-    gl.uniform2f(uniform.pointer, pointer.x, pointer.y); gl.uniform2f(uniform.look, body.lx, body.ly);
+    gl.uniform1f(uniform.burst, burst * burst * (3 - 2 * burst)); const share = Math.min(1, .5 + Math.max(0, body.scale - 120) / 300); gl.uniform1f(uniform.alpha, body.alpha * (1 + (1 - share) * .55));
+    gl.uniform2f(uniform.view, zone.cw, zone.ch); gl.uniform2f(uniform.center, body.x - zone.x, body.y - zone.y);
+    gl.uniform2f(uniform.pointer, pointer.x - zone.x, pointer.y - zone.y); gl.uniform2f(uniform.look, body.lx, body.ly);
     gl.uniform1f(uniform.turn, body.turn); gl.uniform1f(uniform.travel, rush);
-    gl.drawArrays(gl.POINTS, 0, Math.round(COUNT * quality)); // shuffled, so any prefix keeps the shape
+    // Shuffled, so any prefix keeps the shape. A small creature needs fewer points, each a little stronger.
+    gl.drawArrays(gl.POINTS, 0, Math.round(COUNT * quality * share));
+    return true;
   }
 
-  let blank = false;
+  let odd = false, drawnAt = -1, blank = false;                            // off the screen: the canvas costs nothing then
   function frame(now) {
     raf = 0;
     if (document.hidden) return;
@@ -495,7 +522,10 @@
     last = now;
     const visible = step(dt);
     if (!paused) { time += dt * (1 + rush * .8); beat += dt * (1.85 + rush * 7); }
-    if (visible && !waits) { draw(); blank = false; } else if (!blank) { gl.clear(gl.COLOR_BUFFER_BIT); blank = true; }
+    const shows = visible && !waits && ready;
+    // Beside the text it is small and slow: half the pictures do.
+    odd = !odd; const rests = odd && !paused && body.scale < 190 && form >= 1 && !next && burst === 0 && Math.hypot(body.vx, body.vy) < 30;
+    if (shows && rests && !blank && window.scrollY === drawnAt) { /* keeps the last picture */ } else if (shows && draw()) { drawnAt = window.scrollY; if (blank) canvas.hidden = blank = false; } else if (!blank) canvas.hidden = blank = true;
     // Paused or off screen: wait for a scroll, resize or theme change instead of spinning.
     if (visible ? !paused || next : false) request();
   }
@@ -548,21 +578,23 @@
     paused = !paused; store.set('creature-paused', paused ? '1' : '0');
     root.classList.toggle('is-still', paused); label(); wake();
   }));
-  root.classList.toggle('is-still', paused);
   label();
 
   window.addEventListener('scroll', wake, { passive: true });
   window.addEventListener('resize', () => { measure(); wake(); }, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(() => { stale = true; wake(); }).observe(document.body);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   window.addEventListener('pageshow', wake);
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); canvas.remove(); root.classList.add('no-creatures'); });
 
   measure();
+  window.setTimeout(look, later ? 16 : 0);
   request();
   // Prepare the other forms while the browser is idle, so a hover never waits.
   const others = [...new Set([...document.querySelectorAll('[data-form]')].map((item) => item.dataset.form))];
   const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 400));
   const prepare = () => { const name = others.shift(); if (!name) return; bufferFor(name); idle(prepare); };
   idle(prepare);
+  }, 0));
 })();
