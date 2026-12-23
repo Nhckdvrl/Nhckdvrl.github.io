@@ -1,4 +1,4 @@
-// Original Pearlfin artwork, animated from lossless sprite strips. No WebGL.
+// Original Pearlfin artwork, animated from sprite strips. No WebGL.
 const CELL = { width: 192, height: 208 };
 const TIMING = {
   idle: { frames: [0, 1, 2, 3, 4, 5], delays: [1100, 390, 100, 110, 450, 850] },
@@ -245,4 +245,8 @@ export function createSpritePet(doc = document, win = window) {
   };
 }
 
-if (typeof document !== 'undefined' && typeof window !== 'undefined') createSpritePet();
+// The still picture is in the page from the start; the strips wait until everything else has arrived.
+if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  const begin = () => (window.requestIdleCallback ? window.requestIdleCallback(() => createSpritePet(), { timeout: 2500 }) : window.setTimeout(() => createSpritePet(), 200));
+  if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
+}

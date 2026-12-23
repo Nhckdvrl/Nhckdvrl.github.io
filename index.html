@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="night">
 <head>
-  <meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:m>10||m<2?"winter":m>4&&m<9?"summer":"plain"})()</script>
+  <meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="./"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224a","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Xiang Ding — Master’s student at Nagoya University exploring NLP, language model post-training, AI agents, and interpretability.">
   <title>Xiang Ding | NLP, Language Models &amp; Agents</title>
@@ -16,14 +16,15 @@
   <meta property="og:title" content="Xiang Ding | NLP, Language Models &amp; Agents">
   <meta property="og:description" content="Xiang Ding — Master’s student at Nagoya University exploring NLP, language model post-training, AI agents, and interpretability.">
   <meta property="og:url" content="https://nhckdvrl.github.io/">
-  <link rel="preload" href="./assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <script defer src="./script.js?v=20261223f"></script>
-<script defer src="./sky.js?v=20261223f"></script>
-<script defer src="./creatures.js?v=20261223f"></script>
-  <link rel="stylesheet" href="./pet.css?v=pearlfin2">
-  <script type="module" src="./pet-sprite.js?v=20261223f"></script>
-<link rel="stylesheet" href="./site.css?v=20261223f">
+<link rel="stylesheet" href="./pet.css?v=pearlfin2">
+<link rel="stylesheet" href="./site.css?v=20261224a">
+  <link rel="preload" href="./assets/fonts/hanken-grotesk-core.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin>
+  <script defer src="./script.js?v=20261224a"></script>
+<script defer src="./sky.js?v=20261224a"></script>
+<script defer src="./creatures.js?v=20261224a"></script>
+  <script type="module" src="./pet-sprite.js?v=20261224a"></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <div class="sky" data-look="116,40" aria-hidden="true"></div>
@@ -45,7 +46,7 @@
     <section class="hero wrap" aria-labelledby="name">
       <div class="stage hero-stage" data-stage="goldfish" data-fit="1" data-turn="2.36"></div>
       <div class="hero-copy">
-        <div class="avatar-orbit"><img class="avatar" src="./assets/avatar.jpg" width="160" height="160" alt="Xiang Ding’s GitHub avatar"></div>
+        <div class="avatar-orbit"><img class="avatar" src="./assets/avatar-192.webp" srcset="./assets/avatar-192.webp 192w, ./assets/avatar-384.webp 384w" sizes="84px" width="192" height="192" alt="Xiang Ding’s GitHub avatar"></div>
         <h1 id="name">Xiang Ding</h1>
         <p class="hero-lead">I’m a first-year master’s student at <strong>Nagoya University</strong>, with research interests in natural language processing, large language models, and AI agents.</p>
         <div class="hero-actions">
@@ -59,7 +60,7 @@
       <aside class="pet-dock" aria-label="Pearlfin, a sea-cat companion">
           <div class="pet-stage">
             <button class="pet-play" type="button" aria-label="Say hello to Pearlfin" title="Pearlfin, a sea-cat companion" disabled>
-              <img class="pet-fallback" src="./assets/pearlfin/neutral.webp" width="192" height="208" alt="Pearlfin, a pearl-white sea-cat with rosy fins, pink eyes, and a flower on a black beret" decoding="async">
+              <img class="pet-fallback" fetchpriority="low" src="./assets/pearlfin/neutral.webp" width="192" height="208" alt="Pearlfin, a pearl-white sea-cat with rosy fins, pink eyes, and a flower on a black beret" decoding="async">
             </button>
             <button class="pet-motion" type="button" aria-label="Pause Pearlfin animation" title="Pause animation" hidden>Ⅱ</button>
             <button class="pet-hide" type="button" aria-label="Hide Pearlfin" title="Hide Pearlfin" hidden>×</button>

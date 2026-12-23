@@ -13,8 +13,31 @@
   const sky = document.querySelector('.sky');
   const TAU = Math.PI * 2;
   const isDay = () => root.dataset.theme === 'day';
+  // Nothing here may hold up the page: snow starts after the first paint, programs compile in the
+  // background, and the lake at the far end is painted in strips when it comes near.
+  const afterPaint = (fn) => requestAnimationFrame(() => window.setTimeout(fn, 0));
+  const idle = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 1500 }) : (fn) => window.setTimeout(fn, 60);
+  // Work that can wait is done while nobody scrolls or clicks.
+  let touched = 0; for (const type of ['scroll', 'wheel', 'touchmove', 'pointerdown', 'keydown']) window.addEventListener(type, () => { touched = performance.now(); }, { passive: true });
+  const busy = () => performance.now() - touched < 450;
+  const quietly = (fn, wait = 0) => { const look = () => { if (busy() || document.hidden) window.setTimeout(look, 300); else idle(fn); }; window.setTimeout(look, wait); };
+  let soft = false;                                 // no graphics hardware: still snow instead of a stuttering fall
   // Without WebGL there is no lake to paint; the page keeps its ordinary look then.
-  if (!document.createElement('canvas').getContext('webgl')) { root.dataset.season = 'plain'; window.dispatchEvent(new Event('resize')); return; }
+  const plain = () => { root.dataset.season = 'plain'; root.classList.remove('is-clearing'); window.dispatchEvent(new Event('resize')); };
+  if (!window.WebGLRenderingContext) { plain(); return; }
+  const software = (gl) => { const info = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); };
+  const compile = (gl, vertex, fragment, done) => {
+    const program = gl.createProgram(), parts = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, text]) => { const part = gl.createShader(type); gl.shaderSource(part, text); gl.compileShader(part); gl.attachShader(program, part); return part; });
+    ['a', 'b'].forEach((name, i) => gl.bindAttribLocation(program, i, name)); gl.linkProgram(program);
+    const later = gl.getExtension('KHR_parallel_shader_compile'), names = {};
+    const look = () => {                            // asking for the result early would make the page wait for the driver
+      if (gl.isContextLost()) return;
+      if (later && !gl.getProgramParameter(program, later.COMPLETION_STATUS_KHR)) { window.setTimeout(look, 24); return; }
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.warn('Winter:', parts.map((part) => gl.getShaderInfoLog(part)).join(' ')); return; }
+      gl.useProgram(program); done((name) => (names[name] ??= gl.getUniformLocation(program, name)));
+    };
+    window.setTimeout(look, later ? 24 : 0);
+  };
   const random = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let n = Math.imul(seed ^ seed >>> 15, 1 | seed); n ^= n + Math.imul(n ^ n >>> 7, 61 | n); return ((n ^ n >>> 14) >>> 0) / 4294967296; };
 
   /* ---------- Weather ---------- */
@@ -91,16 +114,10 @@
   function falling() {
     const canvas = document.createElement('canvas');
     canvas.className = 'snowfall'; canvas.setAttribute('aria-hidden', 'true');
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' }); let u = null;
     if (!gl) return null;
-    const compile = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-    const program = gl.createProgram();
-    try {
-      gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT)); gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-    } catch (error) { console.warn('Snow is off:', error.message); return null; }
-    gl.useProgram(program);
-    const U = {}; for (const name of ['view', 'push', 'pointer', 'beam', 'dpr', 'time', 'drift', 'fall', 'amount', 'blow', 'scroll', 'ground', 'lit', 'day', 'crystals']) U[name] = gl.getUniformLocation(program, name);
+    soft = software(gl);
+    compile(gl, VERTEX, FRAGMENT, (it) => { u = it; wake(); });
 
     const rng = random(1207), MOST = small ? 1700 : Math.round(Math.min(11000, Math.max(4600, 5200 * window.innerWidth * window.innerHeight / 1.3e6))), data = new Float32Array(MOST * 8);
     for (let i = 0; i < MOST; i++) {
@@ -110,7 +127,7 @@
       data.set([rng(), rng(), z, rng(), kind, size, kind > 1 && kind < 4 ? rng() * .8 : rng(), Math.floor(rng() * 8)], i * 8);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    [['a', 0], ['b', 16]].forEach(([name, offset]) => { const at = gl.getAttribLocation(program, name); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 32, offset); });
+    [0, 16].forEach((offset, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, offset); });
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     const image = new Image();
@@ -120,7 +137,7 @@
 
     let W = 0, H = 0, dpr = 1, area = 1, share = 1, late = 0;
     const size = () => {
-      W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.6e6 / (W * H)));
+      W = window.innerWidth; H = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (W * H)));
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
       area = Math.min(1, Math.max(.42, W * H / (small ? 3.3e5 : 1.5e6)));
     };
@@ -130,14 +147,15 @@
     if (creature) creature.after(canvas); else document.body.prepend(canvas);
     return {
       draw(s, dt) {
+        if (!u) return;
         late = dt > .034 ? late + 1 : Math.max(0, late - 2); if (late > 40 && share > .3) { share *= .7; late = 0; }
-        gl.uniform2f(U.view, W, H); gl.uniform2f(U.push, s.px, s.py); gl.uniform3f(U.pointer, s.x, s.y, s.near);
-        const w = Math.min(980, W * .82); gl.uniform4f(U.beam, W * 1.08 - w / 2, -.3 * H, w, 28 * Math.PI / 180);
-        gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.time, s.time); gl.uniform1f(U.drift, s.drift); gl.uniform1f(U.fall, s.fall); gl.uniform1f(U.amount, s.amount * area * share); gl.uniform1f(U.blow, s.blow);
-        gl.uniform1f(U.scroll, window.scrollY); gl.uniform1f(U.ground, s.ground); gl.uniform1f(U.lit, s.sun); gl.uniform1f(U.day, isDay() ? 1 : 0);
+        gl.uniform2f(u('view'), W, H); gl.uniform2f(u('push'), s.px, s.py); gl.uniform3f(u('pointer'), s.x, s.y, s.near);
+        const w = Math.min(980, W * .82); gl.uniform4f(u('beam'), W * 1.08 - w / 2, -.3 * H, w, 28 * Math.PI / 180);
+        gl.uniform1f(u('dpr'), dpr); gl.uniform1f(u('time'), s.time); gl.uniform1f(u('drift'), s.drift); gl.uniform1f(u('fall'), s.fall); gl.uniform1f(u('amount'), s.amount * area * share); gl.uniform1f(u('blow'), s.blow);
+        gl.uniform1f(u('scroll'), window.scrollY); gl.uniform1f(u('ground'), s.ground); gl.uniform1f(u('lit'), s.sun); gl.uniform1f(u('day'), isDay() ? 1 : 0);
         gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, MOST);
       },
-      show(on) { canvas.style.opacity = on ? '1' : '0'; },
+      show(on) { if (canvas.hidden !== on) return; canvas.hidden = !on; if (on) size(); else canvas.width = canvas.height = 1; },      // a clear sky needs no memory for snow
     };
   }
 
@@ -265,26 +283,26 @@
     step(dt, amount) {
       const box = this.host.getBoundingClientRect(); this.seen = box.bottom > -40 && box.top < window.innerHeight + 40; if (!this.seen) return;
       const depth = this.least + (this.most - this.least) * amount;
-      if (Math.abs(depth - this.depth) > .12) { this.depth = depth; this.dirty = true; }
+      if (Math.abs(depth - this.depth) > .25) { this.depth = depth; this.dirty = true; }
       this.wait = (this.wait || 0) - dt;
       if (this.wait <= 0) { this.wait = .8; let healed = false; for (let i = 0; i < this.rub.length; i++) if (this.rub[i] < 1) { this.rub[i] = Math.min(1, this.rub[i] + .018); healed = true; } this.dirty = this.dirty || healed; }
       const moving = this.bits.length;
       if (moving) { for (const b of this.bits) { b.vy += (b.light ? 26 : 420) * dt; b.vx *= 1 - 1.5 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt * 1.7; } this.bits = this.bits.filter((b) => b.life > 0); }
-      if (this.dirty) this.pile();
-      if (this.dirty || moving) this.draw();
-      this.dirty = false;
+      if (this.dirty && spare > 0) { spare -= 1; this.pile(); this.draw(); this.dirty = false; } else if (moving) this.draw();      // one a frame, so that no frame is long
     }
   }
   // Pages without a creature of their own still have the goldfish under the ice.
   if (!document.querySelector('script[src*="creatures.js"]')) { const script = document.createElement('script'); script.src = (document.currentScript?.src || new URL('winter.js', base).href).replace('winter.js', 'creatures.js'); document.head.append(script); }
-  const settled = [];
+  const settled = []; let spare = 1;
   function settle() {
-    const add = (selector, surface, least, most) => document.querySelectorAll(selector).forEach((host, i) => { if (!host.closest('[hidden]')) settled.push(new Settled(host, surface(host), least(host), most(host), 31 * settled.length + 7)); });
+    const hosts = [], add = (selector, surface, least, most) => document.querySelectorAll(selector).forEach((host) => { if (!host.closest('[hidden]')) hosts.push([host, surface, least, most, 31 * hosts.length + 7]); });
+    const lay = () => { const one = hosts.shift(); if (!one) return; const [host, surface, least, most, seed] = one; settled.push(new Settled(host, surface(host), least(host), most(host), seed)); wake(); idle(lay); };
     const em = (k) => (host) => parseFloat(getComputedStyle(host).fontSize) * k, px = (v) => () => v, corner = (host) => rounded(parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0);
     add('main h1', letters, em(.045), em(.082));
     add('.avatar-orbit', (host) => rounded(host.offsetWidth / 2), (host) => host.offsetWidth * .05, (host) => host.offsetWidth * .095);
     add('.hero-actions .pill', () => rounded(999), px(3), px(6.5));
     add('.card, .paper-figure', corner, px(5), px(12));
+    lay();
   }
 
   /* ---------- The frozen lake ---------- */
@@ -389,28 +407,45 @@
   function freeze(holder) {
     const layers = ['range', 'ice'].map((name) => { const canvas = document.createElement('canvas'); canvas.className = name; canvas.setAttribute('aria-hidden', 'true'); return canvas; });
     holder.prepend(...layers);
-    const LINE = 78, SKY = 110; let key = '';         // SKY: room above the holder for the mountains
-    const hourX = (w, span) => { const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()).map((part) => [part.type, part.value])); return (w - span) / 2 + span * ((Number(parts.hour) % 24) + Number(parts.minute) / 60) / 24; };
-    return () => {
-      const w = holder.clientWidth, footer = document.querySelector('.footer'), from = holder.getBoundingClientRect().top, h = Math.ceil(root.getBoundingClientRect().bottom - from) + SKY, bank = footer.getBoundingClientRect().top - from - 34 + SKY, day = isDay();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), light = hourX(w, Math.min(w - 40, footer.clientWidth || 1120)), now = [w, h, day, Math.round(light / 4)].join();
-      if (now === key || !w) return; key = now;
-      const den = holder.querySelector('.stage')?.getBoundingClientRect(), fish = den ? [den.left + den.width / 2, den.top - from + SKY + den.height / 2] : [-999, -999];
-      const paint = document.createElement('canvas'); paint.width = w * dpr; paint.height = h * dpr;
-      const gl = paint.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false }); if (!gl) return;
-      const program = gl.createProgram();
-      for (const [type, source] of [[gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, ICE]]) { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { console.warn('Ice is off:', gl.getShaderInfoLog(shader)); return; } gl.attachShader(program, shader); }
-      gl.linkProgram(program); gl.useProgram(program); gl.viewport(0, 0, paint.width, paint.height);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const at = gl.getAttribLocation(program, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-      const set = (name, ...v) => gl[`uniform${v.length}f`](gl.getUniformLocation(program, name), ...v);
-      set('size', w, h); set('dpr', dpr); set('line', LINE + SKY); set('bank', bank); set('night', day ? 0 : 1); set('light', light); set('fish', ...fish);
-      layers.forEach((canvas, i) => {
-        set('part', 1 - i); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        const tall = i ? h : LINE + SKY; canvas.width = paint.width; canvas.height = tall * dpr; canvas.style.cssText = `top:${-SKY}px;height:${tall}px`; canvas.getContext('2d').drawImage(paint, 0, 0);
+    const LINE = 78, SKY = 110, paint = document.createElement('canvas'); let key = '', job = 0, gl = null, u = null, asked = false, waiting = false; // SKY: room above the holder for the mountains
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: 'numeric', hour12: false });
+    const hourX = (w, span) => { const parts = Object.fromEntries(clock.formatToParts(new Date()).map((part) => [part.type, part.value])); return (w - span) / 2 + span * ((Number(parts.hour) % 24) + Number(parts.minute) / 60) / 24; };
+    // The painter's tools: got ready in a quiet moment, long before the lake is in sight, and kept for the next time.
+    const prepare = () => {
+      if (asked) return; asked = true; paint.width = paint.height = 1;
+      gl = paint.getContext('webgl', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) return;
+      compile(gl, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }', ICE, (it) => {
+        u = it; gl.enable(gl.SCISSOR_TEST); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.scissor(0, 0, 1, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);                          // the first stroke is the slow one
+        if (waiting) paintLake();
       });
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
+    const inSight = () => holder.getBoundingClientRect().top < window.innerHeight * 1.15;
+    function paintLake() {
+      const w = holder.clientWidth, footer = document.querySelector('.footer'), from = holder.getBoundingClientRect().top, h = Math.ceil(root.getBoundingClientRect().bottom - from) + SKY, bank = footer.getBoundingClientRect().top - from - 34 + SKY, day = isDay();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (w * h))), light = hourX(w, Math.min(w - 40, footer.clientWidth || 1120)), now = [w, h, day, Math.round(light / 10)].join();
+      if (!w || now === key) return;
+      if (!u) { waiting = true; prepare(); return; }
+      waiting = false; const mine = ++job; if (key && key.split(',')[2] !== String(day)) holder.classList.remove('is-painted'); key = now;
+      const den = holder.querySelector('.stage')?.getBoundingClientRect(), fish = den ? [den.left + den.width / 2, den.top - from + SKY + den.height / 2] : [-999, -999];
+      paint.width = Math.round(w * dpr); paint.height = Math.round(h * dpr); gl.viewport(0, 0, paint.width, paint.height);
+      const set = (name, ...v) => gl[`uniform${v.length}f`](u(name), ...v);
+      set('size', w, h); set('dpr', dpr); set('line', LINE + SKY); set('bank', bank); set('night', day ? 0 : 1); set('light', light); set('fish', ...fish);
+      // Mountains first, then the ice, a strip to a frame, and none while someone scrolls elsewhere. The old picture stays until the new one is whole.
+      const top = Math.round((LINE + SKY) * dpr), strips = []; for (let y = 0; y < top; y += 64) strips.push([1, y, Math.min(64, top - y)]);
+      const deep = Math.max(12, Math.round(26000 / w)); for (let y = top; y < paint.height; y += deep) strips.push([0, y, Math.min(deep, paint.height - y)]);
+      const kept = layers.map((canvas, i) => { const it = document.createElement('canvas'); it.width = paint.width; it.height = i ? paint.height : top; return it.getContext('2d'); });
+      const go = () => {
+        if (mine !== job) return;
+        if (busy() && !inSight()) { window.setTimeout(go, 200); return; }
+        const one = strips.shift();
+        if (one) { const [part, y, tall] = one; set('part', part); gl.scissor(0, paint.height - y - tall, paint.width, tall); gl.drawArrays(gl.TRIANGLES, 0, 3); kept[1 - part].drawImage(paint, 0, y, paint.width, tall, 0, y, paint.width, tall); requestAnimationFrame(go); return; }
+        layers.forEach((canvas, i) => { const whole = kept[i].canvas; canvas.width = whole.width; canvas.height = whole.height; canvas.style.cssText = `top:${-SKY}px;height:${i ? h : LINE + SKY}px`; canvas.getContext('2d').drawImage(whole, 0, 0); whole.width = whole.height = 1; });
+        paint.width = paint.height = 1; holder.classList.add('is-painted');
+      };
+      requestAnimationFrame(go);
+    }
+    return { prepare, paint: paintLake };
   }
 
   // Strike the ice and it cracks: rays that wander and fork, joined by broken rings. After a while it heals.
@@ -461,7 +496,8 @@
   let raf = 0, last = 0, told = 0, kept = 0, lain = .12, ice = null, hush = 0, puff = 14;
   const session = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* optional */ } } };
   lain = Math.max(lain, Number(session.get('snow-lain')) || 0);
-  const still = () => reduced.matches || root.classList.contains('is-still');
+  const still = () => soft || reduced.matches || root.classList.contains('is-still');
+  let snow = null, shown = ['', ''], lakeTop = 1e6, measuredAt = -1, stale = true;
   // Night: hush runs from 1 (the last flakes, no stars) to 0 (clear sky).
   const clearing = () => { root.classList.toggle('is-clearing', !isDay() && (hush > .3 || s.amount > .012)); };
   function nightfall(first) {
@@ -472,34 +508,37 @@
     clearing();
   }
   function frame(now) {
-    raf = 0;
+    raf = 0; spare = 1;
     const dt = Math.min(.05, (now - last) / 1000 || .016), day = isDay(); last = now;
     const t = (now - began) / 1000 + 6;
     let h = still() ? .78 : heavy(t), g = still() ? .12 : gust(t) * (.25 + .75 * h);
     if (!day) { hush = Math.max(0, hush - dt / 9); h = .3 * Math.min(1, Math.max(0, (hush - .42) / .4)); g = 0; clearing(); }
     // Calmer while someone reads further down, full at the top and by the lake.
     const read = Math.min(1, Math.max(0, (window.scrollY - window.innerHeight * .5) / (window.innerHeight * .5)));
-    const lake = document.querySelector('.sea')?.getBoundingClientRect(), nearLake = lake ? Math.min(1, Math.max(0, (window.innerHeight - lake.top) / 220)) : 0;
+    if (stale || measuredAt !== window.scrollY) { stale = false; measuredAt = window.scrollY; lakeTop = document.querySelector('.sea')?.getBoundingClientRect().top ?? 1e6; }
+    const nearLake = Math.min(1, Math.max(0, (window.innerHeight - lakeTop) / 220));
     s.amount += (h * (1 - .62 * read * (1 - nearLake)) - s.amount) * Math.min(1, dt * (day ? 1.4 : 3));
     s.blow += (g - s.blow) * Math.min(1, dt * 1.8);
     s.sun = day ? Math.min(1, Math.max(0, (.62 - h) / .36)) : 0;
-    s.ground = lake ? lake.top + 78 : 1e5;
+    s.ground = lakeTop < 1e6 ? lakeTop + 78 : 1e5;
     if (!still()) { s.time += dt; s.drift -= dt * (20 + 240 * s.blow); s.fall += dt * (58 + 46 * h + 60 * s.blow); }
     s.px *= Math.exp(-dt * 2.6); s.py *= Math.exp(-dt * 2.6); s.near *= Math.exp(-dt * 1.6);
     const falls = day || hush > 0 || s.amount > .004;
-    if (snow) { if (falls) snow.draw(s, dt); snow.show(falls); }
+    if (snow) { snow.show(falls); if (falls) snow.draw(s, dt); }
     // It keeps piling up while someone is here, also from page to page.
     if (!still() && day) lain = Math.min(1, lain + dt * h / 150);
     for (const layer of settled) layer.step(dt, lain);
     ice?.step(dt);
     if (now - kept > 4000) { kept = now; session.set('snow-lain', lain.toFixed(3)); }
-    if (now - told > 240) { told = now; for (const node of [sky, document.querySelector('.sea')]) { node?.style.setProperty('--snow', h.toFixed(2)); node?.style.setProperty('--sun', (day ? s.sun : .7).toFixed(2)); } }
+    if (now - told > 400) { told = now; const sun = (Math.round((day ? s.sun : .7) * 25) / 25).toFixed(2); if (sun !== shown[0]) { shown[0] = sun; for (const node of [sky, document.querySelector('.sea')]) node?.style.setProperty('--sun', sun); } }
     const busy = ice?.busy() || settled.some((layer) => layer.seen && (layer.bits.length || layer.dirty));
     if (!document.hidden && (busy || !still() && (day || falls))) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  const snow = falling();
-  {
+  // At night the stars wait from the start, not from the moment the snow is ready.
+  if (!isDay() && !still() && !session.get('snow-cleared')) root.classList.add('is-clearing');
+  afterPaint(() => {
+    snow = falling(); if (!snow) { plain(); return; }
     let theme = root.dataset.theme;
     const turn = () => { if (theme !== root.dataset.theme) { theme = root.dataset.theme; for (const layer of settled) layer.dirty = true; nightfall(false); } wake(); };
     window.addEventListener('pointermove', (event) => {
@@ -511,6 +550,7 @@
       for (const layer of settled) { const r = layer.host.getBoundingClientRect(); if (event.clientY > r.top - 30 && event.clientY < r.bottom + 10) { layer.brush(event.clientX - r.left, event.clientY - r.top, force); if (layer.dirty) wake(); } }
     }, { passive: true });
     window.addEventListener('scroll', () => { if (!raf) wake(); }, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(() => { stale = true; if (!raf) wake(); }).observe(document.body);
     document.addEventListener('visibilitychange', wake);
     new MutationObserver(turn).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
     // At night a breath of wind now and then lifts a little snow off the letters.
@@ -524,10 +564,14 @@
         const r = holder.getBoundingClientRect(), foot = document.querySelector('.footer').getBoundingClientRect().top - 40;
         if (event.clientY > r.top && ice.hit(event.clientX - r.left, event.clientY - r.top, foot - r.top)) wake();
       });
-      const paint = freeze(holder); paint(); (document.fonts?.ready || Promise.resolve()).then(paint); window.addEventListener('load', paint); window.addEventListener('resize', () => window.setTimeout(paint, 200), { passive: true }); window.setInterval(paint, 60000); new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); }
+      // The lake is painted when it comes near, or once the page has long been quiet.
+      const lake = freeze(holder); let near = false, soon = 0; const again = () => { window.clearTimeout(soon); soon = window.setTimeout(() => { if (near) lake.paint(); }, 120); };
+      new IntersectionObserver((seen) => { if (seen.some((one) => one.isIntersecting)) { near = true; again(); } }, { rootMargin: '60% 0px' }).observe(holder);
+      quietly(lake.prepare, 2200); quietly(() => { near = true; lake.paint(); }, 6500); window.setInterval(again, 60000);
+      window.addEventListener('resize', again, { passive: true }); new MutationObserver(again).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); }
     // Letters can only be measured once their typeface is there.
-    (document.fonts?.ready || Promise.resolve()).then(() => { settle(); wake(); });
+    (document.fonts?.ready || Promise.resolve()).then(() => quietly(settle));
     let resizing = 0;
     window.addEventListener('resize', () => { window.clearTimeout(resizing); resizing = window.setTimeout(() => { settled.forEach((layer) => layer.measure()); wake(); }, 180); }, { passive: true });
-  }
+  });
 })();

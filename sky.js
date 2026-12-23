@@ -30,20 +30,25 @@
     const a = stops[k], b = stops[k + 1], t = Math.min(1, Math.max(0, (bv - a[0]) / (b[0] - a[0])));
     return `rgb(${[1, 2, 3].map((c) => Math.round(a[c] + (b[c] - a[c]) * t)).join()})`;
   };
+  // Painted in portions of a few milliseconds, so that the page answers in between.
+  let turn = 0;
   function paint() {
-    if (!sky || isDay() || !catalogue) return;
-    const w = window.innerWidth, h = window.innerHeight + MARGIN;
-    if (painted === w) return;
-    painted = w;
+    if (!sky || isDay() || !catalogue || painted === window.innerWidth) return;
+    painted = window.innerWidth;
+    const mine = ++turn, work = firmament(painted, window.innerHeight + MARGIN);
+    const go = () => { if (mine !== turn) return; const until = performance.now() + 6; do { if (work.next().done) return; } while (performance.now() < until); window.setTimeout(go, 0); };
+    go();
+  }
+  function* firmament(w, h) {
     if (!far) {
       glow = document.createElement('canvas'); far = document.createElement('canvas'); near = document.createElement('div');
       glow.className = 'sky-layer sky-glow'; far.className = 'sky-layer'; near.className = 'sky-layer sky-near';
       sky.prepend(glow, far, near);
     }
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(6e6 / (w * h)));
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (w * h)));
     const canvas = document.createElement('canvas');
     near.replaceChildren(canvas); near.style.height = `${h}px`;
-    const [g, n] = [far, canvas].map((c) => { c.width = w * ratio; c.height = h * ratio; c.style.height = `${h}px`; const x = c.getContext('2d'); x.scale(ratio, ratio); return x; });
+    const [g, n] = [[far, ratio], [canvas, Math.min(ratio, 1.5, Math.sqrt(2.4e6 / (w * h)))]].map(([c, k]) => { c.width = w * k; c.height = h * k; c.style.height = `${h}px`; const x = c.getContext('2d'); x.scale(c.width / w, c.height / h); return x; });
     glow.style.height = `${h}px`;
 
     // Camera: azimuth and altitude at the middle of the screen, stereographic lens.
@@ -83,15 +88,16 @@
     // Soft light of the Milky Way, painted small and scaled up.
     glow.width = 220; glow.height = Math.round(220 * h / w);
     const lit = glow.getContext('2d'), image = lit.createImageData(glow.width, glow.height);
-    for (let y = 0; y < glow.height; y++) for (let x = 0; x < glow.width; x++) {
+    for (let y = 0; y < glow.height; y++) { if (y % 4 === 0) yield; for (let x = 0; x < glow.width; x++) {
       const px = x / glow.width * w, m = milky(px, y / glow.height * h), i = (y * glow.width + x) * 4, warm = Math.min(1, m * .9);
       image.data[i] = 150 + 52 * warm; image.data[i + 1] = 176 + 14 * warm; image.data[i + 2] = 222 - 14 * warm;
       image.data[i + 3] = m * 62 * (.55 + .45 * quiet(px)) + rng();
-    }
+    } }
     lit.putImageData(image, 0, 0);
 
     const area = w * h / 1e6;
     for (let i = 0; i < area * 9000; i++) {   // star dust in the band
+      if (i % 256 === 0) yield;
       const x = rng() * w, y = rng() * h, m = milky(x, y);
       if (rng() > m * 1.05) continue;
       dot(g, x, y, .3 + rng() * .34, tone(rng() * 1.3 - .1), (.14 + rng() * .42) * quiet(x));
@@ -102,6 +108,7 @@
     }
     let twinkles = 0;
     for (let i = 0; i < catalogue.byteLength / 6; i++) {
+      if (i % 256 === 0) yield;
       const o = i * 6, at = project(catalogue.getUint16(o, true) / 65535 * 2 * Math.PI, catalogue.getInt16(o + 2, true) / 32767 * Math.PI / 2);
       if (!at || at[0] < -20 || at[0] > w + 20 || at[1] < -20 || at[1] > h + 20) continue;
       const mag = catalogue.getUint8(o + 4) / 25 - 2, color = tone(catalogue.getUint8(o + 5) / 80 - .5), hushed = mag < 3.4 && behind(at[0], at[1]), q = quiet(at[0]) * (hushed ? .34 : 1);
@@ -116,12 +123,12 @@
       if (mag < 3 && twinkles < 26 && !hushed) {
         twinkles++;
         const star = document.createElement('i'); star.className = 'glint';
-        star.style.cssText = `left:${at[0].toFixed(1)}px;top:${at[1].toFixed(1)}px;--s:${(r / 1.5).toFixed(2)};--d:${(-rng() * 9).toFixed(1)}s;--t:${(4 + rng() * 5).toFixed(1)}s;--o:${q.toFixed(2)}`;
+        star.style.cssText = `left:${at[0].toFixed(1)}px;top:${at[1].toFixed(1)}px;--s:${(r / 1.5).toFixed(2)}`; star.dataset.light = q.toFixed(2);
         near.append(star);
       }
     }
-    lens = { project, w, h, quiet }; chart();
     requestAnimationFrame(() => sky.classList.add('is-painted'));
+    yield; lens = { project, w, h, quiet }; chart();
   }
 
   /* ---------- Constellations ---------- */
@@ -148,19 +155,20 @@
         last = at;
       }
       if (seen / all < .75) continue;
-      const group = make('g', {});
-      segments.forEach(([a, b, c, d], i) => {
-        const length = Math.hypot(c - a, d - b), gap = Math.min(8, length * .22) / (length || 1), X = (c - a) * gap, Y = (d - b) * gap;
-        const path = make('path', { d: `M${(a + X).toFixed(1)} ${(b + Y).toFixed(1)}L${(c - X).toFixed(1)} ${(d - Y).toFixed(1)}`, pathLength: 1 });
-        path.style.cssText = `--d:${Math.min(i * 45, 900)}ms;--o:${(.68 * quiet((a + c) / 2)).toFixed(2)}`; group.append(path);
-      });
+      const figure = { segments, places: null, group: null, text: null, dress() {
+        const group = this.group = make('g', {}), text = this.text = make('text', {});
+        segments.forEach(([a, b, c, d], i) => {
+          const length = Math.hypot(c - a, d - b), gap = Math.min(8, length * .22) / (length || 1), X = (c - a) * gap, Y = (d - b) * gap;
+          const path = make('path', { d: `M${(a + X).toFixed(1)} ${(b + Y).toFixed(1)}L${(c - X).toFixed(1)} ${(d - Y).toFixed(1)}`, pathLength: 1 });
+          path.style.cssText = `--d:${Math.min(i * 45, 900)}ms;--o:${(.68 * quiet((a + c) / 2)).toFixed(2)}`; group.append(path);
+        });
+        text.textContent = name.replace(/\s/g, ' ').replace('Maior', 'Major'); group.append(text); svg.append(group); void group.getBoundingClientRect();
+      } };
       // The name stands where star charts put it, or beside the figure when that place is taken.
       const xs = segments.flatMap((q) => [q[0], q[2]]), ys = segments.flatMap((q) => [q[1], q[3]]);
       const l = Math.min(...xs), r = Math.max(...xs), t = Math.min(...ys), m = Math.max(...ys), x = (l + r) / 2, y = (t + m) / 2;
-      const text = make('text', {});
-      text.textContent = name.replace(/\s/g, ' ').replace('Maior', 'Major'); group.append(text); svg.append(group);
-      const places = [project(ra * RAD, dec * RAD), [x, m + 28], [x, t - 18], [r + 64, y], [l - 64, y]].filter((at) => at && at[0] > 70 && at[0] < w - 70 && at[1] > 30 && at[1] < h - 20);
-      figures.push({ group, segments, text, places });
+      figure.places = [project(ra * RAD, dec * RAD), [x, m + 28], [x, t - 18], [r + 64, y], [l - 64, y]].filter((at) => at && at[0] > 70 && at[0] < w - 70 && at[1] > 30 && at[1] < h - 20);
+      figures.push(figure);
     }
     near.querySelector('.figures')?.remove(); near.append(svg);
   }
@@ -169,8 +177,9 @@
   const taken = () => { const rects = [...document.querySelectorAll('.stage')].map((stage) => stage.getBoundingClientRect()); return (x, y) => rects.some((r) => ((x - r.left - r.width / 2) / (r.width * .42)) ** 2 + ((y - r.top - r.height / 2) / (r.height * .46)) ** 2 < 1); };
   function light(figure) {
     if (figure === lit) return;
-    lit?.group.classList.remove('is-lit'); lit = figure;
+    lit?.group?.classList.remove('is-lit'); lit = figure;
     if (!lit) return;
+    if (!lit.group) lit.dress();
     const y = drift(), swims = taken(), place = lit.places.find((at) => [-34, 0, 34].every((dx) => open(at[0] + dx, at[1] - 5 - y) && !swims(at[0] + dx, at[1] - 5 - y)));
     lit.text.style.display = place ? '' : 'none';
     if (place) { lit.text.setAttribute('x', place[0].toFixed(1)); lit.text.setAttribute('y', place[1].toFixed(1)); }
@@ -219,6 +228,12 @@
     const done = (buffer) => { catalogue = new DataView(buffer); paint(); descend(); };
     fetch(new URL('assets/stars/stars.bin', base)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(done).catch(() => done(new ArrayBuffer(0)));
   }
+  // The brightest stars twinkle, a few at a time: one after another glows up for some seconds.
+  if (sky && !reduced) window.setInterval(() => {
+    if (isDay() || !near || document.hidden || root.classList.contains('is-still')) return;
+    const stars = near.querySelectorAll('.glint'), star = stars[Math.floor(Math.random() * stars.length)];
+    if (star && star.animate && !star.getAnimations().length) star.animate([{ opacity: 0 }, { opacity: Number(star.dataset.light) }, { opacity: 0 }], { duration: 3600 + Math.random() * 2600, easing: 'ease-in-out' });
+  }, 560);
   // Now and then a meteor.
   if (sky && !reduced) {
     const meteor = document.createElement('i'); meteor.className = 'meteor'; sky.append(meteor);
@@ -247,8 +262,9 @@
   const footer = document.querySelector('.footer');
   let sea, g2, sw = 0, span = 1120, visible = false, raf = 0, last = 0, clock = 8;
   const SEA = 250, LINE = 78;
+  const nagoya = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: 'numeric', hour12: false });
   const hour = () => {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()).map((part) => [part.type, part.value]));
+    const parts = Object.fromEntries(nagoya.formatToParts(new Date()).map((part) => [part.type, part.value]));
     return (Number(parts.hour) % 24) + Number(parts.minute) / 60;
   };
   function size() {
@@ -317,7 +333,7 @@
     raf = 0;
     if (!visible || document.hidden) return;
     if (now - last > 40) { clock += Math.min(.1, (now - last) / 1000); last = now; drawSea(); }
-    if (!still()) raf = requestAnimationFrame(roll);
+    if (!still() && root.dataset.season === 'plain') raf = requestAnimationFrame(roll);      // with a scene in front, only the hours are drawn here
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(roll); };
   if (footer) {
@@ -332,7 +348,7 @@
     size(); drawSea();
     document.fonts?.ready.then(drawSea);
     if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(holder);
-    window.setInterval(() => { if (visible && still()) drawSea(); }, 60000);
+    window.setInterval(() => { if (visible && (still() || root.dataset.season !== 'plain')) drawSea(); }, 60000);
   }
 
   stars(); descend();
