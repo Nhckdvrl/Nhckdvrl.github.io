@@ -257,6 +257,27 @@ html[data-theme="day"] .nav-glider { box-shadow: none; }
 html[data-theme="day"] .theme-toggle .icon-moon { opacity: 0; transform: rotate(90deg) scale(.6); }
 html[data-theme="day"] .theme-toggle .icon-sun { opacity: 1; transform: none; }
 
+/* Music, in the seasons that have a song (SONGS in script.js). Once it is on, a small light says so. */
+.music-toggle { position: relative; flex: none; display: none; place-items: center; width: 38px; height: 38px; margin-right: -14px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color .25s, box-shadow .25s; }
+html[data-season="winter"] .music-toggle { display: grid; }
+.music-toggle:hover, .music-toggle.is-on { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.music-toggle:focus-visible { border-radius: 50%; }
+.music-toggle svg { width: 17px; height: 17px; margin: 0 1px 1px 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.music-toggle::after { content: ""; position: absolute; top: 1px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--star); opacity: 0; transform: scale(.4); transition: opacity .3s, transform .4s var(--ease); }
+.music-toggle.is-on::after { opacity: 1; transform: none; }
+.music-card { position: fixed; top: 82px; right: max(40px, calc((100% - var(--max)) / 2)); z-index: 12; width: 330px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: var(--edge), var(--lift), 0 18px 50px -20px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .35s var(--ease), visibility 0s .35s; }
+.music-card.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .35s var(--ease); }
+/* The player brings a margin of its own; only the player itself shows. */
+.music-frame { height: 66px; overflow: hidden; border-radius: 9px; background: rgba(127, 150, 175, .16); }
+.music-frame iframe { display: block; width: calc(100% + 20px); height: 86px; margin: -10px; border: 0; color-scheme: light; }
+.music-card p { display: flex; align-items: center; gap: 14px; margin: 8px 4px 0; color: var(--muted); white-space: nowrap; }
+.music-card a { color: var(--ink); text-decoration: none; }
+.music-card a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); }
+.music-card button { margin-left: auto; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--wash); color: var(--ink); font: 500 12.5px/1 var(--sans); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.music-card button:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+html:not([data-theme="day"]) .music-card { background: #131f31; }
+html:not([data-theme="day"]) .music-frame iframe { filter: brightness(.86); }
+
 /* ---------- Buttons and small links ---------- */
 .pill {
   display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
@@ -653,10 +674,14 @@ html.is-still .avatar-orbit::after, html.is-still .hero-down i::after, html.is-s
   html[data-theme="day"] .voyage { background: linear-gradient(0deg, rgba(255, 255, 255, .92) 0, rgba(255, 255, 255, .7) 55%, rgba(255, 255, 255, .1) 78%); }
   .voyage-list { padding: 0 8px 12px; }
 }
+/* Just wide enough for one row: the links move closer together. */
+@media (min-width: 681px) and (max-width: 767px) { .nav-shell nav a { padding: 0 9px; } }
 @media (max-width: 680px) {
   html { scroll-padding-top: 24px; }
   .wrap, .nav-shell { width: calc(100% - 40px); }
-  body > header.nav-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; padding-top: 14px; gap: 0; }
+  body > header.nav-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; height: auto; padding-top: 14px; gap: 0; }
+  .music-toggle { margin-right: 10px; }
+  .music-card { top: 64px; right: 20px; left: 20px; width: auto; max-width: 350px; margin-left: auto; }
   body::before, .scroll-light { display: none; }
   .nav-shell nav { grid-column: 1 / -1; grid-row: 2; gap: 0; margin: 4px -20px 0; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
   .nav-shell nav::-webkit-scrollbar { display: none; }
@@ -700,7 +725,7 @@ html.is-still .avatar-orbit::after, html.is-still .hero-down i::after, html.is-s
 @media print {
   :root { --ink: #1c2430; --muted: #505c69; --line: #d5dadf; }
   body { background: #fff; }
-  .nav-shell, .scroll-light, .sky, .creature-canvas, .sea, .pet-dock, .pet-show, .creature-toggle, .read-progress, .stage, body::after { display: none !important; }
+  .nav-shell, .music-card, .scroll-light, .sky, .creature-canvas, .sea, .pet-dock, .pet-show, .creature-toggle, .read-progress, .stage, body::after { display: none !important; }
   .js-reveal .reveal { opacity: 1; transform: none; }
   .card, .paper-figure { background: none; box-shadow: inset 0 0 0 1px #d5dadf; }
   .paper-figure img, .showcase-media img { filter: none !important; mix-blend-mode: normal !important; }
