@@ -5,7 +5,7 @@
     192,
     208
   ],
-  "pixel_preservation": "WebP quality 90 with identical transparency since 2026-12-23; the lossless strips, exact decoded RGBA, are in the history",
+  "pixel_preservation": "WebP quality 90 with identical transparency since 2026-12-23; the green left on some edges by the cutting out was neutralised in look-up, look-down and act on 2026-12-24; the lossless strips, exact decoded RGBA, are in the history",
   "files": {
     "neutral": {
       "file": "neutral.webp",
@@ -70,8 +70,8 @@
       "frames": 8,
       "width": 1536,
       "height": 208,
-      "bytes": 55988,
-      "sha256": "7f47bbd9669e77dfd06b9f263597ea411c3bcc8e9238e48853537f26de4cb4f9",
+      "bytes": 55660,
+      "sha256": "e154ee24e420323640603ebd142d420cace72e403cf64a3c1cfd533fa7329d92",
       "lossless": {
         "bytes": 216094,
         "sha256": "d5ab46b68ce3456ebf573f7592e36aea95bf406134f8bb428132668f18412bd6"
@@ -84,12 +84,21 @@
       "frames": 8,
       "width": 1536,
       "height": 208,
-      "bytes": 56246,
-      "sha256": "ea6ad21afaed7a867f068630015c128740dfbe48df4b648e7672ce5bd2e5ee74",
+      "bytes": 56010,
+      "sha256": "3c010af048c15708eac87e9777c21340b50a028cf570c9f4d510311b84126078",
       "lossless": {
         "bytes": 212156,
         "sha256": "1ecce72f0092f4d920aea5da8fe5dbde7fbf8336c6ba9c1b375217d1841934b4"
       }
+    },
+    "act": {
+      "file": "act.webp",
+      "source": "wave frame 1, jump frame 1, idle frame 2 (closed eyes)",
+      "frames": 3,
+      "width": 576,
+      "height": 208,
+      "bytes": 24082,
+      "sha256": "b6b9c73b5b06e6b1a8ff43e31436b3509b69687b7fcc955a37ba35b7e52dd210"
     }
   },
   "lossless_commit": "f9b158b573a6b418feded63f2d3ca89e169a2ae7"

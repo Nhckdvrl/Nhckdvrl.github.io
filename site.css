@@ -555,11 +555,9 @@ html[data-theme="day"] .footer, html[data-theme="day"] .footer a { color: #33424
 .pet-hum { position: absolute; inset: 0; pointer-events: none; color: var(--star); }
 .pet-hum svg { position: absolute; top: 4%; left: 34%; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .pet-dock.is-singing[data-motion="allowed"][data-state="idle"] .pet-play { animation: pearlfin-sway 1.45s ease-in-out infinite alternate; }
   .pet-dock.is-singing[data-motion="allowed"] .pet-hum svg { animation: hum 3.9s linear infinite; }
   .pet-hum svg:nth-child(2) { animation-delay: -1.3s !important; } .pet-hum svg:nth-child(3) { animation-delay: -2.6s !important; }
 }
-@keyframes pearlfin-sway { from { transform: rotate(-2.8deg); } 50% { transform: translateY(-2.5px); } to { transform: rotate(2.8deg); } }
 @keyframes hum { 0% { opacity: 0; transform: translate(0, 6px) scale(.6) rotate(-8deg); } 14% { opacity: .95; } 50% { transform: translate(-13px, -26px) scale(.95) rotate(9deg); } 74% { opacity: .55; } 100% { opacity: 0; transform: translate(-2px, -58px) scale(1.05) rotate(-6deg); } }
 /* The player is her speech bubble. It folds back into her. */
 .music-card { --bubble: #fff; position: fixed; right: var(--pet-side); bottom: calc(var(--pet) * 1.084 + 38px); z-index: 13; width: 322px; max-width: calc(100% - 2 * var(--pet-side)); padding: 10px; border-radius: 18px; background: var(--bubble); box-shadow: 0 0 0 1px var(--line), 0 18px 46px -18px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform-origin: calc(100% - var(--pet) * .5) calc(100% + 36px); transform: scale(.24); transition: opacity .28s, transform .42s var(--ease), visibility 0s .42s; }

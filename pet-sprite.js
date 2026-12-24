@@ -1,252 +1,305 @@
-// Original Pearlfin artwork, animated from sprite strips. No WebGL.
+// Pearlfin as a soft puppet. The pictures are the original frames; nothing is redrawn. Each frame
+// hangs on 23 points (ear, beret, ribbon, tail, paws ...), and moving the points bends the frame
+// smoothly between them. Turning takes one frame towards the next until the two agree, and only
+// then changes over. At rest the picture is the original one.
 const CELL = { width: 192, height: 208 };
-const TIMING = {
-  idle: { frames: [0, 1, 2, 3, 4, 5], delays: [1100, 390, 100, 110, 450, 850] },
-  wave: { frames: [0, 1, 2, 1, 2, 1, 3], delays: [180, 130, 130, 130, 130, 150, 350] },
-  jump: { frames: [0, 1, 2, 3, 4], delays: [130, 140, 190, 160, 220] },
-};
-const NEUTRAL_LOOK = 2;
-const LOOK_DELAY = 150;
-const LOOK_STEP = 80;
 const ASSETS = new URL('./assets/pearlfin/', import.meta.url);
+const POINTS = 'ear earBase hatLeft hatTop hatRight flower cross eyeLeft eyeRight mouth ribbonEnd bow tailUp tailDown tailRoot footLeft footRight belly lockLeft lockRight paw sideLeft sideRight'.split(' ');
+const P = Object.fromEntries(POINTS.map((name, i) => [name, i]));
+const SIZE = POINTS.length;
+// Per frame: scale and shift that make the frames one size, then x y of every
+// point in the frame's own pixels ("- -": the tail is out of sight).
+const FRAMES = [
+  '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 56 151.5 38.5 145.2 152.5 145.2',   // N
+  '1.084 2.4 41 46 35 73 64 48 98.5 31 136 50 138.5 62 121 67 71.5 92 115 91.5 93 99.5 160.5 124 164.5 96 26 113 27 170 33 136 47 176 135 175 94 182 45 127 142 130 46 152 42 158 143.3 152.2',   // P0
+  '1.045 -0.1 60.5 42 48.5 80 77 47 109 34 146 56 153.5 70 144.5 79 110 102 144.5 103.5 131.5 112 170 129 173 101.5 16.5 106.5 19.5 166.5 36 136 56 174 138 174 97 182 74 135 160.5 142 63.5 153 42 151.1 149.5 151.1',   // P1
+  '1.098 1.6 53.5 44 45 80 72 50 109 34 143 54.5 146 66.5 134 79.5 99 107 133.5 105 118.5 116 170 125 169.5 96 24 103 26 163.5 35 130 52 176 135 175 94 182 68 133 157.5 139 56 153 41.6 152.6 143.9 152.6',   // P2
+  '1.066 2.4 60.5 35 50.5 77 83 41 110.5 31 151.5 57 150.5 71 139 80 97.5 98 132.5 104 116 109.5 164 134 170 104.5 26 96 19 154 32.5 120 45 164 125 176 94 177 65 129 150 142 50 144 38.9 146.8 144.1 146.8',   // P3
+  '1.004 -4 60 36.5 51 83 77.5 39.5 112 24 144 45.5 151.5 57.5 157 73 133 104.5 157 98.5 153.5 111 166.5 127 168 112 12 103.5 15 163.5 38 133 73 176 149 163.5 106 176 101.5 138 166.5 139 85 153 46.4 143.9 158.1 143.9',   // P4
+  '1.084 3 53 42 44.5 77 78 50 106 36 150 63.5 148 77 132 93 85 123 124 123.5 106 134 163 139.5 168.5 108 18 95.5 19.5 154.5 32 118 48.5 174 130 177 94 181 57.5 139.5 147 148.5 48.5 157 38.7 151.2 142.3 151.2',   // P5
+  '1.100 4.2 48.5 44 42.5 79 73.5 53 100 40 153 86 137 85 118 106 69.5 136 109 137 87 146 155 142.5 161.5 112 35 92 33 140 37 116 45.5 173 124 177 88 178 48.5 148 135 151.5 42.5 160 40.2 150.2 132 164',   // P6
+  '1.100 6.3 38 52 35 86 68 62 95.5 47 147 94 129.5 97 110.5 118 62.5 146.5 100 147.5 79.5 158.5 150 153 155.5 123 - - - - - - 42 176 122 178 86.5 179 42.5 155 129 160.5 37 165 37.1 151.5 132.8 151.5',   // P7
+  '1.066 1.8 42.5 45.5 36.5 79 64 54.5 98.5 34 151 73 138 72 120 88 71.5 119 113 117 92.5 130 160 130 163.5 99.5 - - - - - - 44 174 133 174 91 182 42.5 140 144 145.5 41 157 39.9 151.8 145.1 151.8',   // P8
+  '1.016 7.2 51.5 36 41 62 66 45.5 89 32 141 89.5 113 74 91 89.5 42 114.5 79.5 116.5 55.5 125 133 136.5 138.5 106 173 114.5 165 166 147 133 29 165 113.5 179 73 177 23 140 109 145.5 25 153 28.3 145.2 138.7 145.2',   // P9
+  '1.024 8.7 52.5 35 42 56 66 45.5 83 32 138 90 105.5 74 82.5 89 36.5 112 72.5 116 49 123 126 136.5 131 106 169.5 113.5 162 166 144 133 29 162 109 179 73 177 21 138 100 145.5 24 151 26.2 145.5 135.8 145.5',   // P10
+  '1.028 9.4 64 39 53 53 71 46 85 34 130 91 85 75 60 86.5 27 112 52.5 116 31 123.5 101.5 138 109.5 104.5 170 113.5 163.5 166.5 142.5 133 33 162 99 180 70 177 20 138 77 148.5 25 151 25.2 145.6 134.3 145.6',   // P11
+  '1.053 10.3 59 48 45.5 53 66 47 80 34 128 88 74.5 74 49.5 86 22 110.5 43.5 115 24 123 88 138 98.5 104 166.5 113 159 166.5 139.5 133 29 163 90 180 66.5 177 18 138 66.5 147 24 152 25 146.4 131.5 146.4',   // P12
+  '1.053 10 60.5 35 48.5 60.5 73.5 45.5 92.5 34 139 94 109 77 84 88 37.5 110.5 71 116 47.5 122 122 139 131 107.5 164 116.5 156 169.5 140 133 30 159 109 180 79 178 20 138 98.5 148.5 28 147 27 155 132 147.4',   // P13
+  '1.049 8.4 50 39.5 40 65 67.5 50 88 36 139 94 113 76 90 88 42.5 112 79 116 56 123.5 129.5 137 136 106 168 114.5 160.5 166.5 143 133 32 165 112 180 79 179 24 140 106 148.5 27 154 28 148.2 135 148.2',   // P14
+  '1.100 3.3 44 48.5 39.5 79 67 54.5 95.5 40 142.5 65 136.5 72 122.5 86.5 76.5 113.5 116 113 96.5 123 156 132 160.5 100 - - - - - - 48 175 130 176 89.5 182 48.5 139.5 139.5 138 47 160 39.5 153 140.5 153',   // P15
+  '1 0 51.1 31.4 42 82.1 76.3 38.5 113.5 23.9 159.6 47.8 163.6 61.7 152.3 75.5 107.3 108.2 149.6 106.9 132.6 116.7 181.8 130 185.4 95.6 9.4 100.2 12.7 160.7 31.9 131.8 57.9 175.6 138.4 171.1 97.1 178.9 75.6 135.3 166.5 135.8 56.5 122 41.3 148 154.3 144.7',   // W1
+  '1 0 53.9 28.8 43.6 78.6 78.3 36.8 114.8 22.8 160.3 45.9 164.3 59.9 152.7 73.9 108 106.3 150 105.3 132.9 115 182 128.3 186.9 95 8 115 16 167 33 140 64 170 147 168 98.3 182.3 75.2 131.8 167 134.1 60 149 44.7 145.9 155.6 143.3',   // J1
+  '1 0 49.4 31.8 40.4 82.2 74.4 38.9 112 23.8 159.2 48.2 163.3 62.4 151.7 76.6 105.6 109.8 149.1 108.3 131.6 118.3 181.8 130.9 185.5 96.4 9.1 98.8 11.4 158.3 30.4 130 52.3 172.2 137.2 170.9 95.2 178.9 72.7 136 166.1 137 57.2 152.6 39.2 146.2 153.7 146.2',   // C
+].map((line) => {
+  const [scale, shift, ...points] = line.split(' ').map((v) => (v === '-' ? NaN : Number(v)));
+  return { scale, shift, points };
+});
+const NEUTRAL = 0, WAVE = 17, HOP = 18, BLINK = 19, look = (direction) => 1 + ((direction + 16) % 16);
+const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, BLINK] };
+// Which way a hidden tail comes out: on the right for the frames that look left.
+const HIDDEN = { left: [36, 122, 36, 150, 33, 135], right: [147, 122, 147, 150, 150, 136] };
+const tailRight = (index) => index >= 10 && index <= 15;
+// The canvas is larger than she is, for a hop, a wag or a lean.
+const VIEW = { left: -36, top: -44, width: 256, height: 264 };
+const COLS = 24, ROWS = 26, VERTICES = (COLS + 1) * (ROWS + 1);
 
-export function lookDirection(dx, dy) {
-  return Math.round((Math.atan2(dx, -dy) + Math.PI * 2) / (Math.PI / 8)) % 16;
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+const ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+// A frame's points, with a hidden tail tucked in on the side where the neighbour shows it.
+function pointsOf(frame, side) {
+  if (!Number.isNaN(frame.points[P.tailUp * 2])) return frame.points;
+  const points = frame.points.slice(); HIDDEN[side].forEach((v, i) => { points[P.tailUp * 2 + i] = v; }); return points;
+}
+// Thin-plate spline: how much each grid corner follows each point. Solved once per frame. A tail
+// that is out of sight pulls at nothing.
+function follow(frame) {
+  const free = frame.points, shown = POINTS.map((_, i) => i).filter((i) => !Number.isNaN(free[2 * i])), points = shown.flatMap((i) => [free[2 * i], free[2 * i + 1]]), count = shown.length;
+  const n = count + 3, m = Array.from({ length: n }, () => new Float64Array(2 * n)), U = (x, y) => { const d = x * x + y * y; return d < 1e-9 ? 0 : d * Math.log(d); };
+  for (let i = 0; i < count; i++) {
+    for (let j = 0; j < count; j++) m[i][j] = U(points[2 * i] - points[2 * j], points[2 * i + 1] - points[2 * j + 1]);
+    m[i][count] = m[count][i] = 1; m[i][count + 1] = m[count + 1][i] = points[2 * i]; m[i][count + 2] = m[count + 2][i] = points[2 * i + 1];
+  }
+  for (let i = 0; i < n; i++) m[i][n + i] = 1;
+  for (let c = 0; c < n; c++) {
+    let best = c; for (let r = c + 1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[best][c])) best = r;
+    [m[c], m[best]] = [m[best], m[c]]; const pivot = m[c][c]; for (let k = c; k < 2 * n; k++) m[c][k] /= pivot;
+    for (let r = 0; r < n; r++) { const f = m[r][c]; if (r !== c && f) for (let k = c; k < 2 * n; k++) m[r][k] -= f * m[c][k]; }
+  }
+  const weights = new Float32Array(VERTICES * SIZE), base = new Float64Array(n);
+  for (let v = 0; v < VERTICES; v++) {
+    const x = (v % (COLS + 1)) / COLS * CELL.width, y = Math.floor(v / (COLS + 1)) / ROWS * CELL.height;
+    for (let j = 0; j < count; j++) base[j] = U(x - points[2 * j], y - points[2 * j + 1]);
+    base[count] = 1; base[count + 1] = x; base[count + 2] = y;
+    for (let i = 0; i < count; i++) { let s = 0; for (let j = 0; j < n; j++) s += base[j] * m[j][n + i]; weights[v * SIZE + shown[i]] = s; }
+  }
+  return weights;
 }
 
-export function createSpritePet(doc = document, win = window) {
-  const dock = doc.querySelector('.pet-dock');
-  const show = doc.querySelector('.pet-show');
-  if (!dock || !show) return null;
-  const play = dock.querySelector('.pet-play');
-  const hide = dock.querySelector('.pet-hide');
-  const motion = dock.querySelector('.pet-motion');
-  const status = dock.querySelector('.pet-status');
-  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
-  const canvas = doc.createElement('canvas');
-  canvas.width = CELL.width;
-  canvas.height = CELL.height;
-  canvas.setAttribute('aria-hidden', 'true');
-  const ctx = canvas.getContext('2d');
-  const cache = new Map();
-  const failed = new Set();
-  const removers = [];
-  let hidden = false;
-  let paused = reduced.matches;
-  let visible = !win.IntersectionObserver;
-  let destroyed = false;
-  let timer = null;
-  let epoch = 0;
-  let kind = 'neutral';
-  let lastGesture = -Infinity;
-  let lookDebounce = null;
-  let pendingLook = -1;
-  let lookPosition = NEUTRAL_LOOK;
-  let observer;
-  try { hidden = win.sessionStorage.getItem('fishcat-hidden') === '1'; } catch { /* Private browsing. */ }
+const VERTEX = `attribute vec2 at; attribute vec2 cell; uniform vec4 view; varying vec2 p;
+void main() { p = cell; vec2 q = (at - view.xy) / view.zw; gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.); }`;
+const FRAGMENT = `precision highp float; varying vec2 p; uniform sampler2D sheet; uniform vec2 size; uniform float column, amount;
+void main() {
+  vec4 c = texture2D(sheet, vec2(column * 192. + clamp(p.x, .5, 191.5), clamp(p.y, .5, 207.5)) / size); if (c.a < .012) discard;
+  gl_FragColor = c * amount;
+}`;
 
-  const on = (target, event, handler, options) => {
-    target.addEventListener(event, handler, options);
-    removers.push(() => target.removeEventListener(event, handler, options));
-  };
-  const announce = text => { status.textContent = text; };
-  const allowed = () => !destroyed && !!ctx && !hidden && !paused && visible && !doc.hidden;
-  function cancel() {
-    epoch += 1;
-    if (timer !== null) win.clearTimeout(timer);
-    timer = null;
-    if (lookDebounce !== null) win.clearTimeout(lookDebounce);
-    lookDebounce = null;
-    pendingLook = -1;
+// Draws her: which frames, and where their points are now.
+export function createPuppet(canvas) {
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: true, powerPreference: 'low-power' });
+  if (!gl) return null;
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(program, s); }
+  gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program); const at = (name) => gl.getUniformLocation(program, name), u = Object.fromEntries(['view', 'size', 'column', 'amount'].map((n) => [n, at(n)]));
+  const cells = new Float32Array(VERTICES * 2), corners = [];
+  for (let v = 0; v < VERTICES; v++) { const c = v % (COLS + 1), r = Math.floor(v / (COLS + 1)); cells[2 * v] = c / COLS * CELL.width; cells[2 * v + 1] = r / ROWS * CELL.height; if (c < COLS && r < ROWS) corners.push(v, v + 1, v + COLS + 1, v + 1, v + COLS + 2, v + COLS + 1); }
+  const attribute = (name, data, usage) => { const buffer = gl.createBuffer(), location = gl.getAttribLocation(program, name); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, usage); gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0); return buffer; };
+  attribute('cell', cells, gl.STATIC_DRAW); const mesh = new Float32Array(VERTICES * 2); attribute('at', mesh, gl.DYNAMIC_DRAW);      // stays bound
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners), gl.STATIC_DRAW);
+  gl.uniform4f(u.view, VIEW.left, VIEW.top, VIEW.width, VIEW.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+  const sheets = {}, place = {}, solved = {};
+  for (const [name, frames] of Object.entries(SHEETS)) frames.forEach((frame, column) => { place[frame] = [name, column]; });
+  function layer(index, targets, amount) {
+    const frame = FRAMES[index], [name, column] = place[index], sheet = sheets[name];
+    const weights = solved[index] ??= follow(frame);
+    for (let v = 0, w = 0; v < VERTICES; v++) { let x = 0, y = 0; for (let i = 0; i < SIZE; i++, w++) { x += weights[w] * targets[2 * i]; y += weights[w] * targets[2 * i + 1]; } mesh[2 * v] = x; mesh[2 * v + 1] = y; }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, sheet.texture);
+    gl.uniform2f(u.size, sheet.width, sheet.height); gl.uniform1f(u.column, column); gl.uniform1f(u.amount, amount);
+    gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_SHORT, 0);
   }
-  function neutral() {
-    kind = 'neutral';
-    dock.dataset.ready = 'false';
-    dock.dataset.state = 'neutral';
-  }
-  function draw(image, frame, name) {
-    ctx.clearRect(0, 0, CELL.width, CELL.height);
-    ctx.drawImage(image, frame * CELL.width, 0, CELL.width, CELL.height, 0, 0, CELL.width, CELL.height);
-    dock.dataset.ready = 'true';
-    dock.dataset.state = name;
-    dock.dataset.frame = String(frame);
-  }
-  function load(name) {
-    if (failed.has(name)) return Promise.reject(new Error('Sprite unavailable'));
-    if (!cache.has(name)) {
-      const image = new win.Image();
-      const promise = new Promise((resolve, reject) => {
-        image.onload = () => resolve(image);
-        image.onerror = () => { failed.add(name); reject(new Error('Sprite unavailable')); };
-        image.src = new URL(`${name}.webp`, ASSETS).href;
-      });
-      cache.set(name, promise);
-    }
-    return cache.get(name);
-  }
-  function sequence(name) {
-    cancel();
-    lookPosition = NEUTRAL_LOOK;
-    if (!allowed()) { neutral(); return; }
-    const ticket = epoch;
-    kind = name;
-    load(name).then(image => {
-      if (ticket !== epoch || !allowed()) return;
-      let frame = 0;
-      const timeline = TIMING[name];
-      const step = () => {
-        if (ticket !== epoch || !allowed()) return;
-        draw(image, timeline.frames[frame], name);
-        const delay = timeline.delays[frame];
-        frame += 1;
-        timer = win.setTimeout(() => {
-          timer = null;
-          if (frame < timeline.frames.length) step();
-          else if (name === 'idle') { frame = 0; step(); }
-          else sequence('idle');
-        }, delay);
-      };
-      step();
-    }).catch(() => {
-      if (ticket !== epoch) return;
-      neutral();
-      if (name !== 'idle' && allowed()) sequence('idle');
-    });
-  }
-  function reconcile() {
-    cancel();
-    neutral();
-    dock.hidden = hidden;
-    show.hidden = !hidden;
-    dock.dataset.motion = allowed() ? 'allowed' : 'stopped';
-    motion.textContent = paused ? '▷' : 'Ⅱ';
-    motion.setAttribute('aria-label', paused ? 'Resume Pearlfin animation' : 'Pause Pearlfin animation');
-    motion.title = paused ? 'Resume animation' : 'Pause animation';
-    play.title = paused ? 'Say hello to Pearlfin · animation paused' : 'Click to say hello · click again to jump';
-    if (allowed()) sequence('idle');
-  }
-  function setHidden(value) {
-    hidden = value;
-    dock.hidden = value;
-    if (!value && !win.IntersectionObserver) visible = inViewport();
-    try { win.sessionStorage.setItem('fishcat-hidden', value ? '1' : '0'); } catch { /* Optional preference. */ }
-    reconcile();
-  }
-  function hello() {
-    const now = win.performance.now();
-    const jump = now - lastGesture < 650 || kind === 'wave';
-    lastGesture = now;
-    announce(!allowed() ? 'Pearlfin says hello! Animation is paused.' : jump ? 'Pearlfin does a happy little jump!' : 'Pearlfin says hello!');
-    // Let an in-flight hop finish instead of stuttering on repeated clicks.
-    if (allowed() && kind !== 'jump') sequence(jump ? 'jump' : 'wave');
-  }
-  on(play, 'click', hello); // Native button supports Enter, Space, and touch.
-  on(play, 'keydown', event => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); });
-  on(hide, 'click', () => { setHidden(true); show.focus({ preventScroll: true }); });
-  on(show, 'click', () => { setHidden(false); play.focus(); });
-  on(motion, 'click', () => {
-    paused = !paused;
-    reconcile();
-    announce(paused ? 'Pearlfin animation paused.' : 'Pearlfin animation resumed.');
-  });
-  on(doc, 'visibilitychange', reconcile);
-  on(win, 'pagehide', () => { visible = false; reconcile(); });
-  on(win, 'pageshow', () => { visible = inViewport(); reconcile(); });
-  const mediaChange = event => { paused = event.matches; reconcile(); };
-  if (reduced.addEventListener) on(reduced, 'change', mediaChange);
-  else { reduced.addListener(mediaChange); removers.push(() => reduced.removeListener(mediaChange)); }
-  function inViewport() {
-    const rect = dock.getBoundingClientRect();
-    return rect.bottom > 0 && rect.top < win.innerHeight && rect.right > 0 && rect.left < win.innerWidth;
-  }
-  if (win.IntersectionObserver) {
-    observer = new win.IntersectionObserver(entries => {
-      const next = entries[0]?.isIntersecting ?? false;
-      if (next !== visible) { visible = next; reconcile(); }
-    }, { threshold: 0 });
-    observer.observe(dock);
-  } else {
-    visible = inViewport();
-    const checkVisible = () => { const next = inViewport(); if (next !== visible) { visible = next; reconcile(); } };
-    on(win, 'scroll', checkVisible, { passive: true });
-    on(win, 'resize', checkVisible, { passive: true });
-  }
-  // Debounce passing pointers, then step only through existing adjacent poses.
-  function startLook(target, returnToIdle = false) {
-    cancel();
-    if (!allowed()) return;
-    const ticket = epoch;
-    kind = 'look';
-    const step = () => {
-      if (ticket !== epoch || !allowed()) return;
-      const distance = (target - lookPosition + 16) % 16;
-      const next = distance === 0 ? target : (lookPosition + (distance <= 8 ? 1 : 15)) % 16;
-      const name = next < 8 ? 'look-up' : 'look-down';
-      load(name).then(image => {
-        if (ticket !== epoch || !allowed()) return;
-        lookPosition = next;
-        draw(image, next % 8, 'look');
-        if (next !== target || returnToIdle) {
-          timer = win.setTimeout(() => {
-            timer = null;
-            if (ticket !== epoch || !allowed()) return;
-            if (next === target) sequence('idle');
-            else step();
-          }, next === target ? 120 : LOOK_STEP);
-        }
-      }).catch(() => { if (ticket === epoch) sequence('idle'); });
-    };
-    step();
-  }
-  function stopLooking() {
-    if (lookDebounce !== null) win.clearTimeout(lookDebounce);
-    lookDebounce = null;
-    pendingLook = -1;
-    if (kind === 'look') startLook(NEUTRAL_LOOK, true);
-  }
-  // Pearlfin follows the pointer anywhere on the page, not only when it is on top.
-  on(win, 'pointermove', event => {
-    if (event.pointerType !== 'mouse' || !allowed() || kind === 'wave' || kind === 'jump') return;
-    const rect = play.getBoundingClientRect();
-    const dx = event.clientX - rect.left - rect.width / 2;
-    const dy = event.clientY - rect.top - rect.height / 2;
-    if (Math.hypot(dx, dy) < rect.width * .16) { stopLooking(); return; }
-    const target = lookDirection(dx, dy);
-    if (kind === 'look' && target === lookPosition) {
-      cancel(); // Keep this pose; invalidate any stale debounce or return route.
-      return;
-    }
-    if (target === pendingLook) return;
-    if (lookDebounce !== null) win.clearTimeout(lookDebounce);
-    pendingLook = target;
-    lookDebounce = win.setTimeout(() => {
-      lookDebounce = null;
-      startLook(target);
-    }, LOOK_DELAY);
-  });
-  on(doc, 'pointerleave', stopLooking);
-  on(win, 'blur', stopLooking);
-  if (ctx) play.append(canvas);
-  motion.hidden = !ctx;
-  hide.hidden = false;
-  play.disabled = false;
-  dock.dataset.enhanced = 'true';
-  reconcile();
   return {
-    destroy() {
-      destroyed = true;
-      cancel();
-      observer?.disconnect();
-      removers.forEach(remove => remove());
-      neutral();
-      dock.dataset.motion = 'stopped';
-      canvas.remove();
+    gl,
+    prepare: (index) => { solved[index] ??= follow(FRAMES[index]); },
+    has: (index) => Boolean(sheets[place[index][0]]),
+    add(name, image) {
+      const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      sheets[name] = { texture, width: image.naturalWidth, height: image.naturalHeight };
+    },
+    // Where the points are when she is t of the way from one frame to another.
+    between(a, b, t, out) {
+      const A = FRAMES[a], B = FRAMES[b], side = tailRight(a) || tailRight(b) ? 'right' : 'left', p = pointsOf(A, side), q = pointsOf(B, side);
+      for (let i = 0; i < 2 * SIZE; i++) {
+        const [c, da, db] = i % 2 ? [180, 0, 0] : [96, A.shift, B.shift], x = c + (p[i] - c) * A.scale + da, y = c + (q[i] - c) * B.scale + db;
+        out[i] = x + (y - x) * t;
+      }
+      return out;
+    },
+    draw(a, b, t, targets, shut = 0) {      // shut: the original frame with closed eyes, in the pose that has one
+      const s = a === b ? 0 : ease(.36, .64, t);
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (shut > 0 && a === NEUTRAL && b === NEUTRAL && sheets.act) { if (shut < 1) layer(NEUTRAL, targets, 1 - shut); layer(BLINK, targets, shut); return; }
+      if (s < 1) layer(a, targets, 1 - s); if (s > 0) layer(b, targets, s);
     },
   };
 }
 
-// The still picture is in the page from the start; the strips wait until everything else has arrived.
-if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+/* ---------- Her life ---------- */
+const NEAR = { [NEUTRAL]: [3, 16, WAVE, HOP], [WAVE]: [NEUTRAL], [HOP]: [NEUTRAL] };        // frames that turn into one another; the sixteen directions form a ring
+const next = (frame) => (frame > 0 && frame < WAVE ? [look(frame), look(frame - 2), ...(frame === 3 || frame === 16 ? [NEUTRAL] : [])] : NEAR[frame]);
+function route(from, to) {
+  const before = new Map([[from, null]]), queue = [from];
+  while (queue.length && !before.has(to)) { const frame = queue.shift(); for (const n of next(frame)) if (!before.has(n) && (n === to || n < WAVE)) { before.set(n, frame); queue.push(n); } }
+  const path = []; for (let frame = to; frame !== null; frame = before.get(frame)) path.unshift(frame); return path;
+}
+// What trails behind when she moves: point, how stiff, how fast it settles, how much it lags, how far it may go.
+const LOOSE = [['ear', 420, 17, .34, 9], ['tailUp', 130, 9, .75, 20], ['tailDown', 105, 8, .85, 22], ['ribbonEnd', 90, 6.5, .95, 22], ['bow', 170, 9, .6, 13], ['flower', 420, 20, .2, 5], ['lockLeft', 210, 11, .45, 9], ['lockRight', 210, 11, .45, 9], ['hatTop', 380, 19, .22, 6], ['hatRight', 380, 19, .22, 6]];
+// How much each point goes along when only the face turns a little.
+const FACE = { eyeLeft: 1, eyeRight: 1, mouth: 1.05, cross: .8, flower: .55, lockLeft: .45, lockRight: .45, hatTop: .3, hatLeft: .3, hatRight: .4, ear: .25, belly: .1 };
+
+export function createLife(puppet) {
+  let path = [NEUTRAL], at = 0, speed = 0, goal = NEUTRAL, time = 0, greeting = -1, blink = -1, nextBlink = 1.6, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0;
+  const base = new Float32Array(SIZE * 2), out = new Float32Array(SIZE * 2), old = new Float32Array(SIZE * 2);
+  const spring = (stiffness, damping) => ({ x: 0, v: 0, step(goalX, dt) { this.v += ((goalX - this.x) * stiffness - this.v * damping) * dt; this.x += this.v * dt; return this.x; } });
+  const squash = spring(320, 15), lean = spring(70, 11), gazeX = spring(60, 13), gazeY = spring(60, 13), loose = LOOSE.map(([name, k, c, lag, far]) => ({ i: P[name], lag, far, x: spring(k, c), y: spring(k, c) }));
+  let eyeX = 0, eyeY = 0, started = false;
+  // Turning round half way is allowed: she goes on from where she is.
+  function go(to) {
+    if (to === goal) return; goal = to;
+    const i = Math.min(Math.floor(at), path.length - 1), t = at - i, a = path[i], b = path[i + 1];
+    if (b === undefined) { path = route(a, to); at = 0; return; }
+    const on = route(b, to), back = route(a, to);
+    if (back.length + t < on.length + 1 - t) { path = [b, ...back]; at = 1 - t; speed = -speed; } else { path = [a, ...on]; at = t; }
+  }
+  const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; } };
+  return {
+    get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0; }, get settled() { return at >= path.length - 1 && !this.busy; },
+    look(direction, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(direction === null || !puppet.has(1) || !puppet.has(9) ? NEUTRAL : look(direction)); },
+    hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.1; go(WAVE); return 'wave'; },
+    perk() { loose[0].x.v -= 90; loose[0].y.v += 60; joy = Math.max(joy, .6); },
+    step(dt, singing) {
+      time += dt; wake = Math.min(1, wake + dt / 1.2); joy = Math.max(0, joy - dt / 2.6); sway += ((singing ? 1 : 0) - sway) * Math.min(1, dt * 2.5);
+      // turning
+      const end = path.length - 1, left = end - at;
+      speed += (left * 150 - speed * 21) * dt; speed = clamp(speed, -14, 14); at += speed * dt; if (at >= end || (left < .01 && Math.abs(speed) < .2)) { at = end; speed = 0; } if (at < 0) { at = 0; speed = Math.max(0, speed); }
+      const i = Math.min(Math.floor(at), Math.max(0, end - 1)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
+      puppet.between(a, b, t, base);
+      // greeting: the paw goes up, waves, and comes down
+      if (greeting >= 0) { greeting += dt; if (greeting > 1.75) { greeting = -1; go(NEUTRAL); } }
+      const waving = greeting < 0 ? 0 : ease(.3, .5, greeting) * (1 - ease(1.45, 1.7, greeting));
+      base[P.paw * 2] += waving * 6.5 * Math.sin((greeting - .3) * 15.5); base[P.paw * 2 + 1] -= waving * (2.5 + 1.5 * Math.cos((greeting - .3) * 31));
+      // hopping: down, off, and a soft landing
+      if (crouch >= 0) { crouch += dt; if (crouch > .15) { crouch = -1; air = true; lift = 212; if (goal === NEUTRAL && puppet.has(HOP)) go(HOP); } }
+      if (air) { lift -= 830 * dt; hop += lift * dt; if (lift < -60 && goal === HOP) go(NEUTRAL); if (hop <= 0) { hop = 0; squash.v -= bounces ? .8 : 2.5; if (bounces++) air = false; else lift = 70; } }
+      const breath = Math.sin(time * 1.68), beat = Math.sin(time * 2.17);
+      const flat = squash.step((crouch >= 0 ? -.13 : 0) + (air ? clamp(Math.abs(lift) / 212, 0, 1) * .05 : 0) + wake * .0085 * breath + sway * .013 * Math.cos(time * 4.34), dt);
+      const wander = wake * (1 - .6 * sway), tilt = lean.step(wander * (1.1 * Math.sin(time * .47) + .6 * Math.sin(time * .83 + 1)) + sway * 3.4 * beat - waving * 3.2 + gazeX.x * 1.3, dt) * Math.PI / 180;
+      gazeX.step(eyeX + (eyeX || eyeY ? 0 : .3 * Math.sin(time * .39) * wake), dt); gazeY.step(eyeY + (eyeX || eyeY ? 0 : .3 * Math.sin(time * .31 + 2) * wake), dt);
+      for (const name in FACE) { base[P[name] * 2] += gazeX.x * 3 * FACE[name]; base[P[name] * 2 + 1] += gazeY.x * 2.1 * FACE[name]; }
+      // the tail swims from its root, the tips a little later
+      const lively = joy + sway * .45; wag += dt * (2.4 + 6.5 * lively); const swing = wake * (.075 + .13 * lively) * (.75 + .25 * Math.sin(time * .6)), rx = base[P.tailRoot * 2], ry = base[P.tailRoot * 2 + 1];
+      for (const [point, late] of [[P.tailUp, 0], [P.tailDown, .7]]) { const angle = swing * Math.sin(wag - late), x = base[point * 2] - rx, y = base[point * 2 + 1] - ry; base[point * 2] = rx + x * Math.cos(angle) - y * Math.sin(angle); base[point * 2 + 1] = ry + x * Math.sin(angle) + y * Math.cos(angle); }
+      base[P.ribbonEnd * 2] += wake * 1.5 * Math.sin(time * 1.25); base[P.bow * 2] += wake * .6 * Math.sin(time * 1.25 + .6);
+      // the whole body, about the ground it sits on
+      const c = Math.cos(tilt), s = Math.sin(tilt), high = 1 + flat, wide = 1 - flat * .62;
+      for (let k = 0; k < SIZE; k++) { const x = (base[2 * k] - 95) * wide, y = (base[2 * k + 1] - 179) * high; base[2 * k] = 95 + x * c - y * s; base[2 * k + 1] = 179 + x * s + y * c - hop; }
+      if (time > twitch) { twitch = time + 4 + Math.random() * 6; loose[0].x.v += Math.random() < .5 ? -110 : 110; loose[0].y.v += 70; }
+      if (!started) { old.set(base); started = true; }
+      out.set(base); const trail = a !== b && a < WAVE && b < WAVE ? .22 : 1;      // turning moves the points by itself
+      for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - (base[k] - old[k]) * part.lag * trail, -part.far, part.far); out[k] += one.step(0, dt); }
+      old.set(base);
+      // a quick blink, now and then two
+      if (blink < 0 && time > nextBlink) { blink = 0; nextBlink = time + (Math.random() < .16 ? .32 : 2.6 + Math.random() * 3.6); }
+      let shut = 0; if (blink >= 0) { blink += dt; shut = ease(0, .035, blink) * (1 - ease(.115, .165, blink)); if (blink > .17) blink = -1; }
+      this.state = [a, b, t, shut];
+    },
+    draw() { puppet.draw(...this.state.slice(0, 3), out, this.state[3]); },
+  };
+}
+
+/* ---------- On the page ---------- */
+const DIRECTIONS = 16;
+export const lookDirection = (dx, dy) => Math.round((Math.atan2(dx, -dy) + Math.PI * 2) / (Math.PI / 8)) % DIRECTIONS;
+
+export function createSpritePet(doc = document, win = window) {
+  const dock = doc.querySelector('.pet-dock'), show = doc.querySelector('.pet-show');
+  if (!dock || !show) return null;
+  const [play, hide, motion, status] = ['play', 'hide', 'motion', 'status'].map((name) => dock.querySelector(`.pet-${name}`));
+  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)'), canvas = doc.createElement('canvas'), loading = {}, removers = [];
+  canvas.setAttribute('aria-hidden', 'true'); let puppet = createPuppet(canvas), life = null, frame = 0, last = 0, owed = 0;
+  let hidden = false, paused = reduced.matches, visible = !win.IntersectionObserver, destroyed = false, observer, direction = null, quiet = 0, greeted = -Infinity;
+  try { hidden = win.sessionStorage.getItem('fishcat-hidden') === '1'; } catch { /* Private browsing. */ }
+  const on = (target, event, handler, options) => { target.addEventListener(event, handler, options); removers.push(() => target.removeEventListener(event, handler, options)); };
+  const announce = (text) => { status.textContent = text; };
+  const allowed = () => !destroyed && !hidden && !paused && visible && !doc.hidden;
+
+  const load = (name) => loading[name] ??= (async () => {
+    let image = dock.querySelector('.pet-fallback'); if (name !== 'neutral') { image = new win.Image(); image.src = new URL(`${name}.webp?v=2`, ASSETS).href; } await image.decode(); if (!puppet) return;
+    puppet.add(name, image);
+    const rest = SHEETS[name].slice(), one = () => { if (!puppet || !rest.length) return; puppet.prepare(rest.shift()); (win.requestIdleCallback ?? win.setTimeout)(one); }; one();
+  })().catch(() => {});
+  const fit = () => { const scale = clamp(play.clientWidth * Math.min(win.devicePixelRatio || 1, 3) / CELL.width, 1, 2.5), w = Math.round(VIEW.width * scale), h = Math.round(VIEW.height * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
+
+  // Full speed while something happens, half of it while she only breathes.
+  function tick(now) {
+    frame = win.requestAnimationFrame(tick); const passed = Math.min(.1, (now - last) / 1000); last = now; owed += passed;
+    const singing = dock.classList.contains('is-singing'), calm = life.settled && !singing && now - quiet > 1500; if (owed < (calm ? .031 : .0155)) return;
+    if (direction !== null && now - quiet > 7000) { direction = null; life.look(null, 0, 0); }      // nothing to look at any more
+    for (const steps = Math.ceil(owed / .017), dt = owed / steps, i = { n: 0 }; i.n < steps; i.n++) life.step(dt, singing); owed = 0;
+    life.draw(); if (dock.dataset.ready !== 'true') dock.dataset.ready = 'true';
+  }
+  function reconcile() {
+    win.cancelAnimationFrame(frame); frame = 0; dock.hidden = hidden; show.hidden = !hidden;
+    const run = allowed(); dock.dataset.motion = run ? 'allowed' : 'stopped'; dock.dataset.ready = 'false'; direction = null;
+    motion.textContent = paused ? '▷' : 'Ⅱ'; motion.title = paused ? 'Resume animation' : 'Pause animation';
+    motion.setAttribute('aria-label', paused ? 'Resume Pearlfin animation' : 'Pause Pearlfin animation');
+    play.title = paused ? 'Say hello to Pearlfin · animation paused' : 'Click to say hello · click again to jump';
+    if (!run || !puppet) return;
+    Promise.all([load('neutral'), load('act')]).then(() => { if (frame || !allowed() || !puppet?.has(NEUTRAL)) return; fit(); life = createLife(puppet); last = quiet = win.performance.now(); owed = 0; frame = win.requestAnimationFrame(tick); });
+  }
+  function setHidden(value) {
+    hidden = value; dock.hidden = value; if (!value && !win.IntersectionObserver) visible = inViewport();
+    try { win.sessionStorage.setItem('fishcat-hidden', value ? '1' : '0'); } catch { /* Optional preference. */ }
+    reconcile();
+  }
+  function hello() {
+    if (!frame) {
+      // Without WebGL she is a still picture that hops as a whole.
+      const now = win.performance.now(); if (allowed() && now - greeted > 900) { greeted = now; dock.dataset.state = 'jump'; win.setTimeout(() => { dock.dataset.state = 'idle'; }, 860); }
+      announce(allowed() ? 'Pearlfin says hello!' : 'Pearlfin says hello! Animation is paused.'); return;
+    }
+    quiet = win.performance.now(); announce(life.hello() === 'jump' ? 'Pearlfin does a happy little jump!' : 'Pearlfin says hello!');
+  }
+  on(play, 'click', hello); // Native button supports Enter, Space, and touch.
+  on(play, 'keydown', (event) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); });
+  on(play, 'pointerenter', (event) => { if (frame && event.pointerType === 'mouse') life.perk(); });
+  on(hide, 'click', () => { setHidden(true); show.focus({ preventScroll: true }); });
+  on(show, 'click', () => { setHidden(false); play.focus(); });
+  on(motion, 'click', () => { paused = !paused; reconcile(); announce(paused ? 'Pearlfin animation paused.' : 'Pearlfin animation resumed.'); });
+  on(doc, 'visibilitychange', reconcile);
+  on(win, 'pagehide', () => { visible = false; reconcile(); });
+  on(win, 'pageshow', (event) => { if (event.persisted) { visible = inViewport(); reconcile(); } });
+  on(win, 'resize', () => { if (frame) fit(); }, { passive: true });
+  on(reduced, 'change', (event) => { paused = event.matches; reconcile(); });
+  on(canvas, 'webglcontextlost', () => { puppet = null; reconcile(); });
+  function inViewport() { const rect = dock.getBoundingClientRect(); return rect.bottom > 0 && rect.top < win.innerHeight && rect.right > 0 && rect.left < win.innerWidth; }
+  if (win.IntersectionObserver) {
+    observer = new win.IntersectionObserver((entries) => { const now = entries.at(-1).isIntersecting; if (now !== visible) { visible = now; reconcile(); } }, { threshold: 0 }); observer.observe(dock);
+  } else {
+    visible = inViewport(); const check = () => { const now = inViewport(); if (now !== visible) { visible = now; reconcile(); } };
+    on(win, 'scroll', check, { passive: true }); on(win, 'resize', check, { passive: true });
+  }
+  // She follows the pointer anywhere on the page, and looks up from it when it is on her.
+  const lookAway = () => { if (direction !== null || quiet) { direction = null; if (frame) life.look(null, 0, 0); } };
+  on(win, 'pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !frame) return; load('look-up'); load('look-down');
+    const rect = play.getBoundingClientRect(), dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2, far = Math.hypot(dx, dy); quiet = win.performance.now();
+    if (far < rect.width * .42) { direction = null; life.look(null, dx / rect.width, dy / rect.width); return; }
+    // A little more than half a step before she turns on, so that she never dithers.
+    const angle = (Math.atan2(dx, -dy) / (Math.PI / 8) + DIRECTIONS) % DIRECTIONS, off = direction === null ? 9 : Math.abs((angle - direction + 24) % 16 - 8); if (off > .68) direction = lookDirection(dx, dy);
+    const reach = Math.min(1, far / 300) / far; life.look(direction, dx * reach, dy * reach);
+  }, { passive: true });
+  on(doc, 'pointerleave', lookAway); on(win, 'blur', lookAway);
+  if (puppet) play.append(canvas); else dock.dataset.still = 'true';
+  dock.dataset.state = 'idle'; motion.hidden = false; hide.hidden = false; play.disabled = false; dock.dataset.enhanced = 'true';
+  reconcile();
+  return { destroy() { destroyed = true; observer?.disconnect(); removers.forEach((remove) => remove()); reconcile(); canvas.remove(); } };
+}
+
+// The still picture is in the page from the start; the rest waits until everything else has arrived.
+if (typeof document !== 'undefined' && typeof window !== 'undefined' && document.querySelector('.pet-dock')) {
   const begin = () => (window.requestIdleCallback ? window.requestIdleCallback(() => createSpritePet(), { timeout: 2500 }) : window.setTimeout(() => createSpritePet(), 200));
   if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
 }
