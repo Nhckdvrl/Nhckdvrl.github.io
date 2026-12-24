@@ -30,15 +30,18 @@ const FRAMES = [
   '1 0 51.1 31.4 42 82.1 76.3 38.5 113.5 23.9 159.6 47.8 163.6 61.7 152.3 75.5 107.3 108.2 149.6 106.9 132.6 116.7 181.8 130 185.4 95.6 9.4 100.2 12.7 160.7 31.9 131.8 57.9 175.6 138.4 171.1 97.1 178.9 75.6 135.3 166.5 135.8 56.5 122 41.3 148 154.3 144.7',   // W1
   '1 0 53.9 28.8 43.6 78.6 78.3 36.8 114.8 22.8 160.3 45.9 164.3 59.9 152.7 73.9 108 106.3 150 105.3 132.9 115 182 128.3 186.9 95 8 115 16 167 33 140 64 170 147 168 98.3 182.3 75.2 131.8 167 134.1 60 149 44.7 145.9 155.6 143.3',   // J1
   '1 0 49.4 31.8 40.4 82.2 74.4 38.9 112 23.8 159.2 48.2 163.3 62.4 151.7 76.6 105.6 109.8 149.1 108.3 131.6 118.3 181.8 130.9 185.5 96.4 9.1 98.8 11.4 158.3 30.4 130 52.3 172.2 137.2 170.9 95.2 178.9 72.7 136 166.1 137 57.2 152.6 39.2 146.2 153.7 146.2',   // C
+  '1.100 2.1 48 51.5 41.5 84 70 60 95 45 145 96 122.5 80.5 101.5 93 56 118 92 120 70 128 136 136 145 108 162 119 157 165 148 142 52 177 121 180 92 179 39 145 116 150 42.5 161 42 150.2 142 150.2',   // half way from the front to the left
+  '1.075 1.5 50 50 43.5 91 72 56.5 102 41 144 61 145 72.5 135 84.5 97 111 133 111 117.5 120.5 165 129 168 100 31 114 33 157 33 136 51 179 135 179 93 182 67 144 153 144 57 155 40.8 152 145.2 152',   // half way from the front to the right
+  '1.100 2.1 48 51.5 41.5 84 70 60 95 45 145 96 122.5 80.5 101.5 93 56 118 92 120 70 128 136 136 145 108 162 119 157 165 148 142 52 177 121 180 92 179 39 145 116 150 42.5 161 42 150.2 142 150.2',   // the first again, for the upper half of the ring
 ].map((line) => {
   const [scale, shift, ...points] = line.split(' ').map((v) => (v === '-' ? NaN : Number(v)));
   return { scale, shift, points, tailless: Number.isNaN(points[P.tailUp * 2]) };
 });
-const NEUTRAL = 0, WAVE = 17, HOP = 18, BLINK = 19;
-const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, BLINK] };
+const NEUTRAL = 0, WAVE = 17, HOP = 18, BLINK = 19, LEFT = 20, RIGHT = 21, LEFT_UP = 22;
+const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, BLINK], turn: [LEFT, RIGHT] };
 // Which way a hidden tail comes out: on the right for the frames that look left.
 const HIDDEN = { left: [36, 122, 36, 150, 33, 135], right: [147, 122, 147, 150, 150, 136] };
-const tailRight = (index) => index >= 10 && index <= 15;
+const tailRight = (index) => (index >= 10 && index <= 15) || index === LEFT || index === LEFT_UP, pose = (index) => index < WAVE || index > BLINK;
 // The canvas is larger than she is, for a hop, a wag or a lean.
 const VIEW = { left: -36, top: -44, width: 256, height: 264 };
 const COLS = 24, ROWS = 26, VERTICES = (COLS + 1) * (ROWS + 1);
@@ -99,7 +102,7 @@ export function createPuppet(canvas) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners), gl.STATIC_DRAW);
   gl.uniform4f(u.view, VIEW.left, VIEW.top, VIEW.width, VIEW.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
   const sheets = {}, place = {}, solved = {};
-  for (const [name, frames] of Object.entries(SHEETS)) frames.forEach((frame, column) => { place[frame] = [name, column]; });
+  for (const [name, frames] of Object.entries(SHEETS)) frames.forEach((frame, column) => { place[frame] = [name, column]; }); place[LEFT_UP] = place[LEFT];
   function layer(index, targets, amount) {
     const frame = FRAMES[index], [name, column] = place[index], sheet = sheets[name];
     const weights = solved[index] ??= follow(frame);
@@ -138,13 +141,13 @@ export function createPuppet(canvas) {
 /* ---------- Her life ---------- */
 // The directions she looks in, by the angle of the pointer (0 is up, clockwise). What she looks at is on
 // the page, between her and the reader, so she never turns her back: the frames in full profile stay out.
-const RING = [[1, 0], [2, 25], [3, 50], [4, 78], [6, 108], [7, 135], [8, 158], [9, 182], [10, 212], [11, 248], [14, 288], [15, 315], [16, 340]];
-const order = RING.map(([frame]) => frame), SIDE = { [NEUTRAL]: [3, 16, WAVE, HOP], [WAVE]: [NEUTRAL], [HOP]: [NEUTRAL] };
+const RING = [[1, 0], [2, 25], [3, 50], [4, 78], [6, 108], [7, 135], [8, 158], [9, 182], [LEFT, 197], [10, 214], [11, 248], [14, 288], [15, 312], [LEFT_UP, 327], [16, 342]];
+const order = RING.map(([frame]) => frame), SIDE = { [NEUTRAL]: [3, RIGHT, WAVE, HOP], [RIGHT]: [NEUTRAL, 16, 9, 3, 6], [WAVE]: [NEUTRAL], [HOP]: [NEUTRAL] };
 // Ways straight across, so that from left to right she need not look at the floor or the ceiling.
-const SHORT = { 3: [NEUTRAL, 16], 16: [NEUTRAL, 3], 9: [6], 6: [9] };
+const SHORT = { 3: [NEUTRAL, RIGHT], 16: [RIGHT], 9: [RIGHT], 6: [RIGHT] };
 const next = (frame) => { const i = order.indexOf(frame); return i < 0 ? SIDE[frame] : [order[(i + 1) % order.length], order.at(i - 1), ...(SHORT[frame] ?? [])]; };
 // Between two frames, how far the first one bends well before the second takes over (else half way).
-const SWAP = { '1>2': .4, '6>7': .58, '8>9': .38, '9>10': .36, '15>16': .64, '0>16': .62, '0>17': .55 };
+const SWAP = { '1>2': .4, '6>7': .58, '8>9': .38,  '0>17': .55 };
 const swapAt = (a, b) => SWAP[`${a}>${b}`] ?? (SWAP[`${b}>${a}`] === undefined ? .5 : 1 - SWAP[`${b}>${a}`]);
 function place(angle) {
   const d = ((angle % 360) + 360) % 360, i = RING.findLastIndex(([, at]) => at <= d), [a, from] = RING[i], [b, to] = RING[i + 1] ?? [RING[0][0], 360], t = (d - from) / (to - from);
@@ -152,7 +155,7 @@ function place(angle) {
 }
 function route(from, to) {
   const before = new Map([[from, null]]), queue = [from];
-  while (queue.length && !before.has(to)) { const frame = queue.shift(); for (const n of next(frame)) if (!before.has(n) && (n === to || n < WAVE)) { before.set(n, frame); queue.push(n); } }
+  while (queue.length && !before.has(to)) { const frame = queue.shift(); for (const n of next(frame)) if (!before.has(n) && (n === to || pose(n))) { before.set(n, frame); queue.push(n); } }
   const path = []; for (let frame = to; frame !== null; frame = before.get(frame)) path.unshift(frame); return path;
 }
 // What trails behind when she moves: point, how stiff, how fast it settles, how much it lags, how far it may go.
@@ -184,7 +187,7 @@ export function createLife(puppet) {
   const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; } };
   return {
     get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0 || holding; }, get settled() { return at === stop && !this.busy; },
-    look(angle, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(angle === null || !puppet.has(1) || !puppet.has(9) ? NEUTRAL : place(angle)); },
+    look(angle, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(angle === null || ![1, 9, LEFT].every(puppet.has) ? NEUTRAL : place(angle)); },
     hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.1; go(WAVE); return 'wave'; },
     // Picked up she hangs from the hand, feet in the air; put down she drops the last bit.
     hold() { greeting = crouch = -1; air = false; hop = 0; holding = true; joy = 1; go(puppet.has(HOP) ? HOP : NEUTRAL); },
@@ -195,9 +198,9 @@ export function createLife(puppet) {
       time += dt; wake = Math.min(1, wake + dt / 1.2); joy = Math.max(0, joy - dt / 2.6); sway += ((singing ? 1 : 0) - sway) * Math.min(1, dt * 2.5);
       // turning
       const left = stop - at, quick = greeting >= 0 || air || holding ? 150 : 62;
-      speed += (left * quick - speed * 2 * Math.sqrt(quick)) * dt; speed = clamp(speed, -12, 12); at += speed * dt; if (Math.abs(stop - at) < .003 && Math.abs(speed) < .04) { at = stop; speed = 0; } at = clamp(at, 0, path.length - 1);
+      speed += (left * quick - speed * 2 * Math.sqrt(quick)) * dt; speed = clamp(speed, -14, 14); at += speed * dt; if (Math.abs(stop - at) < .003 && Math.abs(speed) < .04) { at = stop; speed = 0; } at = clamp(at, 0, path.length - 1);
       const i = Math.min(Math.floor(at), Math.max(0, path.length - 2)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
-      const middle = a === b ? 0 : swapAt(a, b), best = a === b ? a : (t > middle + (shown === b ? -.06 : .06) ? b : a); if (best !== shown && fade > .55) { before = shown; shown = best; fade = 0; } fade = Math.min(1, fade + dt * (12 + Math.abs(speed) * 1.6));
+      const middle = a === b ? 0 : swapAt(a, b), best = a === b ? a : (t > middle + (shown === b ? -.06 : .06) ? b : a); if (best !== shown && fade > .55) { before = shown; shown = best; fade = 0; } fade = Math.min(1, fade + dt * (15 + Math.abs(speed) * 2.6));
       puppet.between(a, b, t, base, fade < 1 && tailRight(before) && FRAMES[a].tailless && FRAMES[b].tailless);
       // greeting: the paw goes up, waves, and comes down
       if (greeting >= 0) { greeting += dt; if (greeting > 1.75) { greeting = -1; go(NEUTRAL); } }
@@ -228,7 +231,7 @@ export function createLife(puppet) {
       }
       if (time > twitch) { twitch = time + 4 + Math.random() * 6; loose[0].x.v += Math.random() < .5 ? -110 : 110; loose[0].y.v += 70; }
       if (!started) { old.set(base); started = true; }
-      out.set(base); const trail = a !== b && a < WAVE && b < WAVE ? .3 : 1;      // turning moves the points by itself
+      out.set(base); const trail = a !== b && pose(a) && pose(b) ? .3 : 1;      // turning moves the points by itself
       for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - ((base[k] - old[k]) * trail + (axis ? goneY : goneX) * .5) * part.lag, -part.far, part.far); out[k] += one.step(0, dt); }
       old.set(base); goneX = goneY = 0;
       // a quick blink, now and then two
@@ -360,7 +363,7 @@ export function createSpritePet(doc = document, win = window) {
   // She follows the pointer anywhere on the page, and looks up from it when it is on her.
   const lookAway = () => { if (direction !== null || quiet) { direction = null; if (frame) life.look(null, 0, 0); } };
   on(win, 'pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || !frame || grip?.held) return; load('look-up'); load('look-down');
+    if (event.pointerType !== 'mouse' || !frame || grip?.held) return; for (const name of ['look-up', 'look-down', 'turn']) load(name);
     const rect = play.getBoundingClientRect(), dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2, far = Math.hypot(dx, dy); quiet = win.performance.now();
     if (far < rect.width * .42) { direction = null; life.look(null, dx / rect.width, dy / rect.width); return; }
     direction = Math.atan2(dx, -dy) * 180 / Math.PI;

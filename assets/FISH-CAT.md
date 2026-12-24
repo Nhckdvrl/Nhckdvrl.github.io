@@ -11,6 +11,7 @@ The homepage uses the owner's original Pearlfin animation artwork. These are pre
 - `assets/pearlfin/act.webp`: the raised paw, the feet in the air and the closed eyes, taken from the wave, jump and idle strips; loaded after the rest of the page.
 - `assets/pearlfin/idle.webp`, `wave.webp`, `jump.webp`: the original strips those came from; kept as sources, not loaded by the page.
 - `assets/pearlfin/look-up.webp`, `look-down.webp`: sixteen directional poses, loaded only on pointer interaction.
+- `assets/pearlfin/turn.webp`: two later frames, half way from the front to the left and to the right; loaded with the directions.
 
 The strips served here are WebP at quality 90 with the original transparency, a quarter of the size of the lossless ones. The lossless strips, whose decoded RGBA pixels match the final source sheet exactly, are in the Git history: `git show f9b158b:assets/pearlfin/idle.webp > idle.webp`, and likewise for the others. Make any new version from those. The source cells are 192 × 208 pixels. `assets/pearlfin/manifest.json` records dimensions and hashes of both.
 
