@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en" data-theme="night">
 <head>
-  <meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="./"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224e","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="./"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224f","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Experience — Xiang Ding</title>
   <meta name="description" content="Experience of Xiang Ding: agent algorithm internship at Noetix Robotics on Bumi, a companion robot for the home, and master’s study at Nagoya University.">
-<link rel="stylesheet" href="./site.css?v=20261224e">
+<link rel="stylesheet" href="./site.css?v=20261224f">
   <link rel="preload" href="./assets/fonts/hanken-grotesk-core.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="./script.js?v=20261224e"></script>
-<script defer src="./sky.js?v=20261224e"></script>
-<script defer src="./creatures.js?v=20261224e"></script>
+<script defer src="./script.js?v=20261224f"></script>
+<script defer src="./sky.js?v=20261224f"></script>
+<script defer src="./creatures.js?v=20261224f"></script>
 <meta name="theme-color" content="#070c16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -51,11 +51,21 @@
           <p class="exp-role">Agent Algorithm Intern · Bumi, a companion robot for the home</p>
         </div>
       </div>
-      <ul class="exp-points">
-        <li><strong>Agent development.</strong> Helped design and build an agent that runs across the robot and the cloud, with one dialogue core and skill framework shared by the robot and its app. Speech and task execution are decoupled, which allows full-duplex conversation, real-time barge-in, changes of intent, and tasks that continue across turns.</li>
-        <li><strong>Post-training.</strong> Built 17,800 household dialogues and ran SFT on 355,000 mixed examples for Qwen4-35B-A3B, then GRPO in a stateful simulator with 13 service tools. SFT raised single-turn accuracy on non-real-time tool calls from 68.3% to 85.0%; GRPO added 4.3 points on memory tasks (BFCL) and 3.3 points on strict third-turn instruction following in Chinese (Multi-IF).</li>
-        <li><strong>Evaluation.</strong> Built a two-level evaluation, of model abilities and of the whole system, with test sets of 2,289 long-conversation turns and 532 agent-interaction turns. Controlled comparisons and replays of real trajectories, scored by programmatic state checks and a calibrated LLM-as-a-Judge, locate failures and guide improvements.</li>
-      </ul>
+      <div class="exp-list">
+        <details class="exp-item">
+          <summary>Agent development<span class="exp-key" aria-hidden="true"></span></summary>
+          <div class="exp-body"><p>Helped design and build Bumi’s agent. The robot and its app share the same dialogue core and skills. Conversation is full-duplex: people can interrupt or change their mind, and the agent still keeps track of unfinished tasks.</p></div>
+        </details>
+        <details class="exp-item">
+          <summary>Post-training<span class="exp-key" aria-hidden="true"></span></summary>
+          <div class="exp-body"><p>Trained Qwen4-35B-A3B on household tasks, first with SFT, then with GRPO in a simulator with 13 tools.</p>
+            <dl><div><dt>Single-turn tool calls, non-real-time (SFT)</dt><dd>68.3% → 85.0%</dd></div><div><dt>Memory tasks, BFCL (GRPO)</dt><dd>+4.3 points</dd></div><div><dt>Third-turn instructions in Chinese, Multi-IF strict (GRPO)</dt><dd>+3.3 points</dd></div></dl></div>
+        </details>
+        <details class="exp-item">
+          <summary>Evaluation<span class="exp-key" aria-hidden="true"></span></summary>
+          <div class="exp-body"><p>Built tests for the model alone and for the whole agent: 2,289 turns of long conversation and 532 turns of agent interaction. Code checks and a calibrated LLM judge score each run, to find where a task failed and what to improve.</p></div>
+        </details>
+      </div>
       <ul class="tags" aria-label="Areas"><li>Agent systems</li><li>SFT</li><li>GRPO</li><li>Tool calling</li><li>Memory</li><li>Evaluation</li></ul>
     </article>
   </section>
