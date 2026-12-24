@@ -472,36 +472,7 @@ html[data-theme="day"] .logo-day { display: block; }
 .org h3 a { color: var(--ink); text-decoration: none; }
 .org h3 a:hover .arrow { transform: translate(2px, -2px); color: var(--ink); }
 .exp-role { margin-top: 5px; color: var(--ink); font-size: calc(18.5px * var(--text)); line-height: calc(1.5 + var(--lead)); }
-/* What the work was: titles, each opening on its own. */
-.exp-list { margin-top: 24px; border-top: 1px solid var(--line); interpolate-size: allow-keywords; }
-.exp-item { border-bottom: 1px solid var(--line); }
-.exp-item summary { display: grid; grid-template-columns: minmax(0, 1fr) 30px; column-gap: 28px; align-items: center; padding: 18px 0; list-style: none; cursor: pointer; }
-.exp-title { color: var(--ink); font-size: calc(22px * var(--head)); line-height: 1.3; }
-.exp-line { grid-column: 1; margin-top: 5px; color: var(--muted); font-size: calc(18px * var(--text)); line-height: calc(1.5 + var(--lead)); }
-.exp-item summary::-webkit-details-marker { display: none; }
-.exp-key { position: relative; grid-column: 2; grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); transition: color .25s, background-color .25s; }
-.exp-key::before, .exp-key::after { content: ""; position: absolute; top: 50%; left: 50%; width: 11px; height: 1.5px; margin: -.75px 0 0 -5.5px; background: currentColor; transition: transform .35s var(--ease); }
-.exp-key::after { transform: rotate(90deg); }
-.exp-item[open] .exp-key::after { transform: none; }
-.exp-item summary:hover .exp-key, .exp-item[open] .exp-key { color: var(--ink); background: var(--wash); }
-.exp-body { padding: 4px 0 26px; }
-.exp-body dl { margin: 0; }
-.exp-body dd { margin: 0; }
-.exp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; padding: 4px 0 20px; }
-.exp-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 5px; }
-.exp-stats dd { color: var(--ink); font-size: calc(30px * var(--head)); line-height: 1.15; white-space: nowrap; font-variant-numeric: lining-nums; }
-.exp-stats small { color: var(--muted); font-size: .56em; }
-.exp-stats dt { color: var(--faint); font: 500 12.5px/1.5 var(--sans); }
-.exp-rows { display: grid; gap: 12px; }
-.exp-rows div { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 20px; }
-.exp-rows dt, .exp-rows dd { font-size: calc(17px * var(--text)); line-height: calc(1.52 + var(--lead)); }
-.exp-rows dt { color: var(--ink); }
-.exp-rows dd { color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .exp-item::details-content { height: 0; overflow: clip; opacity: 0; transition: height .4s var(--ease), opacity .3s, content-visibility .4s allow-discrete; }
-  .exp-item[open]::details-content { height: auto; opacity: 1; }
-}
-.org .tags { margin-top: 24px; }
+.exp-text { margin: 18px 0 0; color: var(--muted); font-size: calc(18px * var(--text)); line-height: calc(1.58 + var(--lead)); }
 .edu-detail { margin-top: 12px; color: var(--muted); }
 .experience-block { border-top: 1px solid var(--line); }
 .cross-note { color: var(--muted); }
@@ -760,8 +731,6 @@ html.is-still .avatar-orbit::after, html.is-still .hero-down i::after, html.is-s
   .paper-card--wide > .paper-figure { padding: 12px 10px; margin-bottom: 22px; }
   .showcase { gap: 18px; }
   .org { grid-template-columns: minmax(0, 1fr); }
-  .exp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .exp-rows div { grid-template-columns: minmax(0, 1fr); gap: 1px; }
   .org-aside { grid-column: 1; grid-row: auto; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 24px; }
   .org-logo img { max-width: 150px; max-height: 32px; }
   .about .avatar-orbit { width: 116px; height: 116px; }
