@@ -15,7 +15,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const path = (href) => new URL(href, location.href).pathname.replace(/index\.html$/, ''), home = path(location.href);
   const NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.4V6.1l9.6-2.2v11.3"/><circle cx="6.8" cy="17.4" r="2.4"/><circle cx="16.4" cy="15.2" r="2.4"/></svg>';
-  let card = null, timer = 0, stage = null, covering = 0, scrolled = 0, moved = 0, seat = null;
+  let card = null, timer = 0, stage = null, covering = 0, scrolled = 0, moved = 0;
 
   /* ---------- Pearlfin and her note ---------- */
   const note = document.createElement('button'), hum = document.createElement('span');
@@ -29,10 +29,21 @@
     if (!a.width || !z.width || reduced.matches || Math.hypot(a.left - z.left, a.top - z.top) < 3) return;
     dock.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) scale(${a.width / z.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.3, .8, .2, 1)' });
   };
-  const comeAlong = () => { if (seat) return; swim(() => { seat = document.createComment('Pearlfin'); dock.before(seat); dock.classList.add('is-out'); document.body.append(dock); }); };
-  const sitDown = () => { if (!seat || card || stage) return; swim(() => { dock.classList.remove('is-out'); seat.replaceWith(dock); seat = null; }); };
+  // `dock.seat` marks her seat while she is away from it; pet-sprite.js does the same when she is put somewhere by hand.
+  const comeAlong = () => { if (dock.classList.contains('is-out')) return; swim(() => { dock.classList.add('is-out'); if (!dock.seat) { dock.seat = document.createComment('Pearlfin'); dock.before(dock.seat); document.body.append(dock); } }); };
+  const sitDown = () => { if (!dock.classList.contains('is-out') || card || stage) return; swim(() => { dock.classList.remove('is-out'); if (dock.seat && !dock.classList.contains('is-free')) { dock.seat.replaceWith(dock); dock.seat = null; } }); };
 
   /* ---------- Her speech bubble ---------- */
+  // She may have been put somewhere else by hand (pet-sprite.js); the bubble goes where she is.
+  function follow() {
+    if (!card) return; const free = dock.classList.contains('is-free'); card.classList.toggle('is-placed', free);
+    if (!free) { card.classList.remove('is-below'); card.removeAttribute('style'); return; }
+    const box = dock.getBoundingClientRect(), width = card.offsetWidth, height = card.offsetHeight, middle = box.left + box.width / 2, below = box.top < height + 34;
+    const left = Math.min(Math.max(8, box.right - width), root.clientWidth - width - 8), tail = Math.min(Math.max(24, middle - left), width - 24);
+    card.classList.toggle('is-below', below); card.style.left = `${left}px`; card.style.top = `${below ? box.bottom + 14 : box.top - height - 22}px`;
+    card.style.transformOrigin = `${tail}px ${below ? -36 : height + 36}px`; card.style.setProperty('--tail', `${tail}px`);
+  }
+  window.addEventListener('pet:move', follow); window.addEventListener('resize', follow, { passive: true });
   // It folds back into her by itself; the music goes on until it is stopped.
   const show = (open) => { window.clearTimeout(timer); if (!card) return; card.classList.toggle('is-open', open); card.inert = !open; if (open) timer = window.setTimeout(show, 9000, false); tell(); };
   const stop = () => { window.clearTimeout(timer); card?.remove(); card = null; tell(); note.focus({ preventScroll: true }); sitDown(); };
@@ -40,7 +51,7 @@
     comeAlong();
     card = document.createElement('div'); card.className = 'music-card'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Music'); card.inert = true;
     card.innerHTML = `<div class="music-frame"><iframe title="${name} on NetEase Cloud Music" allow="autoplay" src="https://music.163.com/outchain/player?type=2&amp;id=${id}&amp;auto=1&amp;height=66"></iframe></div><p><a href="https://music.163.com/#/song?id=${id}" target="_blank" rel="noopener">NetEase<span class="arrow" aria-hidden="true">↗</span></a><button type="button">Stop</button></p>`;
-    document.body.append(card); card.querySelector('button').addEventListener('click', stop);
+    document.body.append(card); follow(); card.querySelector('button').addEventListener('click', stop);
     for (const type of ['pointerenter', 'focusin']) card.addEventListener(type, () => window.clearTimeout(timer));
     card.addEventListener('pointerleave', () => { window.clearTimeout(timer); timer = window.setTimeout(show, 2500, false); });
     tell(); requestAnimationFrame(() => requestAnimationFrame(() => show(true)));

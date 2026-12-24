@@ -2,7 +2,7 @@
 .pet-dock { width: 190px; margin: 16px 0 -16px -23px; color: var(--muted); }
 .pet-dock[hidden], .pet-show[hidden] { display: none; }
 .pet-stage { position: relative; width: 100%; aspect-ratio: 192 / 208; }
-.pet-play { display: block; padding: 0; border: 0; background: transparent; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.pet-play { display: block; padding: 0; border: 0; background: transparent; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
 .pet-play:disabled { cursor: default; }
 .pet-play:focus-visible, .pet-hide:focus-visible, .pet-motion:focus-visible, .pet-show:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .pet-play { position: relative; }
@@ -26,6 +26,10 @@
 
 @media (prefers-reduced-motion: reduce) { .pet-dock *, .pet-dock *::before, .pet-dock *::after { animation: none !important; transition: none !important; } }
 
+
+/* Put somewhere by hand. Fixed to the window; the place itself is set by pet-sprite.js. */
+.pet-dock.pet-dock.is-free { position: fixed; top: 0; right: auto; bottom: auto; left: 0; z-index: 13; }
+.pet-dock.is-held .pet-play { cursor: grabbing; }
 
 /* Without WebGL she is a still picture; it floats a little and hops when greeted. */
 .pet-play { transform-origin: 50% 65%; }

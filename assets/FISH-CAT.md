@@ -18,6 +18,8 @@ No visible caption is placed beneath the pet. Pause and hide remain small, label
 
 She blinks with the original closed-eye frame, and only in the pose it was drawn for. Click, Enter, or Space says hello with a wave; again during the wave, she hops. She follows the mouse through the sixteen original directions and turns back when it has been still for a while. While music is on she sways. The hide preference lasts for the browser session. Reduced motion starts with the still picture. Animation stops offscreen and in background tabs. Without WebGL the still picture floats a little and hops.
 
+She can be dragged anywhere in the window with the mouse or a finger, or moved with the arrow keys when focused, and stays there for the visit. Let go near her seat, or press Home, and she sits down again.
+
 To add a frame: put it in a strip, add its points to `FRAMES` and its place to `SHEETS`, and name its neighbours in `NEAR`.
 
 Only the neutral image and `act.webp` are requested without interaction (about 32 KB). The look strips are loaded when a mouse first moves. No external CDN, tracking, or account connection is used. The former experimental 3D model and the frame-by-frame controller are in the history.

@@ -150,7 +150,7 @@ const LOOSE = [['ear', 420, 17, .34, 9], ['tailUp', 130, 9, .75, 20], ['tailDown
 const FACE = { eyeLeft: 1, eyeRight: 1, mouth: 1.05, cross: .8, flower: .55, lockLeft: .45, lockRight: .45, hatTop: .3, hatLeft: .3, hatRight: .4, ear: .25, belly: .1 };
 
 export function createLife(puppet) {
-  let path = [NEUTRAL], at = 0, speed = 0, goal = NEUTRAL, time = 0, greeting = -1, blink = -1, nextBlink = 1.6, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0;
+  let path = [NEUTRAL], at = 0, speed = 0, goal = NEUTRAL, time = 0, greeting = -1, blink = -1, nextBlink = 1.6, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0, holding = false, held = 0, goneX = 0, goneY = 0, rush = 0;
   const base = new Float32Array(SIZE * 2), out = new Float32Array(SIZE * 2), old = new Float32Array(SIZE * 2);
   const spring = (stiffness, damping) => ({ x: 0, v: 0, step(goalX, dt) { this.v += ((goalX - this.x) * stiffness - this.v * damping) * dt; this.x += this.v * dt; return this.x; } });
   const squash = spring(320, 15), lean = spring(70, 11), gazeX = spring(60, 13), gazeY = spring(60, 13), loose = LOOSE.map(([name, k, c, lag, far]) => ({ i: P[name], lag, far, x: spring(k, c), y: spring(k, c) }));
@@ -165,9 +165,13 @@ export function createLife(puppet) {
   }
   const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; } };
   return {
-    get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0; }, get settled() { return at >= path.length - 1 && !this.busy; },
+    get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0 || holding; }, get settled() { return at >= path.length - 1 && !this.busy; },
     look(direction, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(direction === null || !puppet.has(1) || !puppet.has(9) ? NEUTRAL : look(direction)); },
     hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.1; go(WAVE); return 'wave'; },
+    // Picked up she hangs from the hand, feet in the air; put down she drops the last bit.
+    hold() { greeting = crouch = -1; air = false; hop = 0; holding = true; joy = 1; go(puppet.has(HOP) ? HOP : NEUTRAL); },
+    carry(dx, dy) { goneX += dx; goneY += dy; },
+    release() { if (!holding) return; holding = false; hop = 9; lift = 0; bounces = 0; air = true; },
     perk() { loose[0].x.v -= 90; loose[0].y.v += 60; joy = Math.max(joy, .6); },
     step(dt, singing) {
       time += dt; wake = Math.min(1, wake + dt / 1.2); joy = Math.max(0, joy - dt / 2.6); sway += ((singing ? 1 : 0) - sway) * Math.min(1, dt * 2.5);
@@ -183,23 +187,24 @@ export function createLife(puppet) {
       // hopping: down, off, and a soft landing
       if (crouch >= 0) { crouch += dt; if (crouch > .15) { crouch = -1; air = true; lift = 212; if (goal === NEUTRAL && puppet.has(HOP)) go(HOP); } }
       if (air) { lift -= 830 * dt; hop += lift * dt; if (lift < -60 && goal === HOP) go(NEUTRAL); if (hop <= 0) { hop = 0; squash.v -= bounces ? .8 : 2.5; if (bounces++) air = false; else lift = 70; } }
+      held += ((holding ? 1 : 0) - held) * Math.min(1, dt * 14); rush += (goneX / dt - rush) * Math.min(1, dt * 12);
       const breath = Math.sin(time * 1.68), beat = Math.sin(time * 2.17);
-      const flat = squash.step((crouch >= 0 ? -.13 : 0) + (air ? clamp(Math.abs(lift) / 212, 0, 1) * .05 : 0) + wake * .0085 * breath + sway * .013 * Math.cos(time * 4.34), dt);
-      const wander = wake * (1 - .6 * sway), tilt = lean.step(wander * (1.1 * Math.sin(time * .47) + .6 * Math.sin(time * .83 + 1)) + sway * 3.4 * beat - waving * 3.2 + gazeX.x * 1.3, dt) * Math.PI / 180;
+      const flat = squash.step((crouch >= 0 ? -.13 : 0) + held * .045 + (air ? clamp(Math.abs(lift) / 212, 0, 1) * .05 : 0) + wake * .0085 * breath + sway * .013 * Math.cos(time * 4.34), dt);
+      const wander = wake * (1 - .6 * sway), tilt = lean.step(wander * (1.1 * Math.sin(time * .47) + .6 * Math.sin(time * .83 + 1)) + sway * 3.4 * beat - waving * 3.2 + gazeX.x * 1.3 + clamp(rush * .022, -24, 24), dt) * Math.PI / 180;
       gazeX.step(eyeX + (eyeX || eyeY ? 0 : .3 * Math.sin(time * .39) * wake), dt); gazeY.step(eyeY + (eyeX || eyeY ? 0 : .3 * Math.sin(time * .31 + 2) * wake), dt);
       for (const name in FACE) { base[P[name] * 2] += gazeX.x * 3 * FACE[name]; base[P[name] * 2 + 1] += gazeY.x * 2.1 * FACE[name]; }
       // the tail swims from its root, the tips a little later
       const lively = joy + sway * .45; wag += dt * (2.4 + 6.5 * lively); const swing = wake * (.075 + .13 * lively) * (.75 + .25 * Math.sin(time * .6)), rx = base[P.tailRoot * 2], ry = base[P.tailRoot * 2 + 1];
       for (const [point, late] of [[P.tailUp, 0], [P.tailDown, .7]]) { const angle = swing * Math.sin(wag - late), x = base[point * 2] - rx, y = base[point * 2 + 1] - ry; base[point * 2] = rx + x * Math.cos(angle) - y * Math.sin(angle); base[point * 2 + 1] = ry + x * Math.sin(angle) + y * Math.cos(angle); }
       base[P.ribbonEnd * 2] += wake * 1.5 * Math.sin(time * 1.25); base[P.bow * 2] += wake * .6 * Math.sin(time * 1.25 + .6);
-      // the whole body, about the ground it sits on
-      const c = Math.cos(tilt), s = Math.sin(tilt), high = 1 + flat, wide = 1 - flat * .62;
-      for (let k = 0; k < SIZE; k++) { const x = (base[2 * k] - 95) * wide, y = (base[2 * k + 1] - 179) * high; base[2 * k] = 95 + x * c - y * s; base[2 * k + 1] = 179 + x * s + y * c - hop; }
+      // the whole body, about the ground it sits on, or about the hand that holds it
+      const c = Math.cos(tilt), s = Math.sin(tilt), high = 1 + flat, wide = 1 - flat * .62, pivot = 179 - 120 * held;
+      for (let k = 0; k < SIZE; k++) { const x = (base[2 * k] - 95) * wide, y = (base[2 * k + 1] - pivot) * high; base[2 * k] = 95 + x * c - y * s; base[2 * k + 1] = pivot + x * s + y * c - hop; }
       if (time > twitch) { twitch = time + 4 + Math.random() * 6; loose[0].x.v += Math.random() < .5 ? -110 : 110; loose[0].y.v += 70; }
       if (!started) { old.set(base); started = true; }
       out.set(base); const trail = a !== b && a < WAVE && b < WAVE ? .22 : 1;      // turning moves the points by itself
-      for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - (base[k] - old[k]) * part.lag * trail, -part.far, part.far); out[k] += one.step(0, dt); }
-      old.set(base);
+      for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - ((base[k] - old[k]) * trail + (axis ? goneY : goneX) * .5) * part.lag, -part.far, part.far); out[k] += one.step(0, dt); }
+      old.set(base); goneX = goneY = 0;
       // a quick blink, now and then two
       if (blink < 0 && time > nextBlink) { blink = 0; nextBlink = time + (Math.random() < .16 ? .32 : 2.6 + Math.random() * 3.6); }
       let shut = 0; if (blink >= 0) { blink += dt; shut = ease(0, .035, blink) * (1 - ease(.115, .165, blink)); if (blink > .17) blink = -1; }
@@ -220,6 +225,7 @@ export function createSpritePet(doc = document, win = window) {
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)'), canvas = doc.createElement('canvas'), loading = {}, removers = [];
   canvas.setAttribute('aria-hidden', 'true'); let puppet = createPuppet(canvas), life = null, frame = 0, last = 0, owed = 0;
   let hidden = false, paused = reduced.matches, visible = !win.IntersectionObserver, destroyed = false, observer, direction = null, quiet = 0, greeted = -Infinity;
+  let place = null, grip = null, glide = null, dragged = false;      // where she was put, the hand on her, how she slides on
   try { hidden = win.sessionStorage.getItem('fishcat-hidden') === '1'; } catch { /* Private browsing. */ }
   const on = (target, event, handler, options) => { target.addEventListener(event, handler, options); removers.push(() => target.removeEventListener(event, handler, options)); };
   const announce = (text) => { status.textContent = text; };
@@ -232,27 +238,54 @@ export function createSpritePet(doc = document, win = window) {
   })().catch(() => {});
   const fit = () => { const scale = clamp(play.clientWidth * Math.min(win.devicePixelRatio || 1, 3) / CELL.width, 1, 2.5), w = Math.round(VIEW.width * scale), h = Math.round(VIEW.height * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
 
+  // She can be put anywhere in the window, and stays there for the visit. Near her own seat she sits down again.
+  const PLACE = 'pet-place', room = () => [Math.max(8, doc.documentElement.clientWidth - dock.offsetWidth - 6), Math.max(8, win.innerHeight - dock.offsetHeight - 6)];
+  function put(x, y) {
+    const [w, h] = room(), was = place; dock.classList.add('is-free'); place = { x: clamp(x, 6, w), y: clamp(y, 6, h) }; dock.style.translate = `${place.x.toFixed(1)}px ${place.y.toFixed(1)}px`;
+    dock.classList.toggle('is-left', place.x < 170); if (was && frame) { const unit = play.clientWidth / CELL.width; life.carry((place.x - was.x) / unit, (place.y - was.y) / unit); }
+    win.dispatchEvent(new Event('pet:move'));
+  }
+  const pickUp = () => { if (!place) { const rect = dock.getBoundingClientRect(); put(rect.left, rect.top); } };
+  // Away from her seat she belongs to the window, above everything on the page; `dock.seat` marks the seat (music.js uses it too).
+  const move = (go) => { const held = dock.contains(doc.activeElement) ? doc.activeElement : null; go(); held?.focus({ preventScroll: true }); };
+  const leave = () => { if (!dock.seat) move(() => { dock.seat = doc.createComment('Pearlfin'); dock.before(dock.seat); doc.body.append(dock); }); };
+  function sit() {
+    place = null; dock.classList.remove('is-free', 'is-left'); dock.style.translate = ''; if (dock.seat && !dock.classList.contains('is-out')) move(() => { dock.seat.replaceWith(dock); dock.seat = null; });
+    try { win.sessionStorage.removeItem(PLACE); } catch { /* Optional. */ } win.dispatchEvent(new Event('pet:move'));
+  }
+  function seatNow() { const probe = doc.createElement('aside'); probe.className = dock.classList.contains('is-out') ? 'pet-dock is-out' : 'pet-dock'; probe.innerHTML = '<div class="pet-stage"></div>'; dock.seat.after(probe); const rect = probe.getBoundingClientRect(); probe.remove(); return rect; }
+  function settle() {
+    if (!place) return; leave(); const now = dock.getBoundingClientRect(), seat = seatNow(); if (Math.hypot(seat.left - now.left, seat.top - now.top) < 44) { sit(); return; }
+    const [w, h] = room(); try { win.sessionStorage.setItem(PLACE, JSON.stringify([place.x / w, place.y / h])); } catch { /* Optional. */ }
+  }
+  const restore = () => { let at = null; try { at = JSON.parse(win.sessionStorage.getItem(PLACE)); } catch { /* Optional. */ } if (Array.isArray(at) && !hidden) { leave(); const [w, h] = room(); put(at[0] * w, at[1] * h); } };
+  function slide(dt) {
+    const [w, h] = room(), x = place.x + glide.x * dt, y = place.y + glide.y * dt; if (x < 6 || x > w) glide.x *= -.35; if (y < 6 || y > h) glide.y *= -.35;
+    put(x, y); const slow = Math.exp(-dt * 6.5); glide.x *= slow; glide.y *= slow; if (Math.hypot(glide.x, glide.y) < 12) { glide = null; settle(); }
+  }
+
   // Full speed while something happens, half of it while she only breathes.
   function tick(now) {
     frame = win.requestAnimationFrame(tick); const passed = Math.min(.1, (now - last) / 1000); last = now; owed += passed;
-    const singing = dock.classList.contains('is-singing'), calm = life.settled && !singing && now - quiet > 1500; if (owed < (calm ? .031 : .0155)) return;
+    const singing = dock.classList.contains('is-singing'), calm = life.settled && !glide && !singing && now - quiet > 1500; if (owed < (calm ? .031 : .0155)) return;
+    if (glide) slide(owed);
     if (direction !== null && now - quiet > 7000) { direction = null; life.look(null, 0, 0); }      // nothing to look at any more
     for (const steps = Math.ceil(owed / .017), dt = owed / steps, i = { n: 0 }; i.n < steps; i.n++) life.step(dt, singing); owed = 0;
     life.draw(); if (dock.dataset.ready !== 'true') dock.dataset.ready = 'true';
   }
   function reconcile() {
     win.cancelAnimationFrame(frame); frame = 0; dock.hidden = hidden; show.hidden = !hidden;
-    const run = allowed(); dock.dataset.motion = run ? 'allowed' : 'stopped'; dock.dataset.ready = 'false'; direction = null;
+    const run = allowed(); dock.dataset.motion = run ? 'allowed' : 'stopped'; dock.dataset.ready = 'false'; direction = null; if (glide) { glide = null; settle(); }
     motion.textContent = paused ? '▷' : 'Ⅱ'; motion.title = paused ? 'Resume animation' : 'Pause animation';
     motion.setAttribute('aria-label', paused ? 'Resume Pearlfin animation' : 'Pause Pearlfin animation');
-    play.title = paused ? 'Say hello to Pearlfin · animation paused' : 'Click to say hello · click again to jump';
+    play.title = paused ? 'Say hello to Pearlfin · animation paused' : 'Click to say hello · drag to move';
     if (!run || !puppet) return;
     Promise.all([load('neutral'), load('act')]).then(() => { if (frame || !allowed() || !puppet?.has(NEUTRAL)) return; fit(); life = createLife(puppet); last = quiet = win.performance.now(); owed = 0; frame = win.requestAnimationFrame(tick); });
   }
   function setHidden(value) {
     hidden = value; dock.hidden = value; if (!value && !win.IntersectionObserver) visible = inViewport();
     try { win.sessionStorage.setItem('fishcat-hidden', value ? '1' : '0'); } catch { /* Optional preference. */ }
-    reconcile();
+    reconcile(); if (!value && place) put(place.x, place.y);
   }
   function hello() {
     if (!frame) {
@@ -262,7 +295,26 @@ export function createSpritePet(doc = document, win = window) {
     }
     quiet = win.performance.now(); announce(life.hello() === 'jump' ? 'Pearlfin does a happy little jump!' : 'Pearlfin says hello!');
   }
-  on(play, 'click', hello); // Native button supports Enter, Space, and touch.
+  on(play, 'click', () => { if (!dragged) hello(); }); // Native button supports Enter, Space, and touch.
+  on(play, 'dragstart', (event) => event.preventDefault());
+  on(play, 'pointerdown', (event) => { dragged = false; if (event.button || !event.isPrimary) return; grip = { id: event.pointerId, x: event.clientX, y: event.clientY, vx: 0, vy: 0, time: event.timeStamp, held: false }; });
+  on(win, 'pointermove', (event) => {
+    if (!grip || event.pointerId !== grip.id) return; const dx = event.clientX - grip.x, dy = event.clientY - grip.y;
+    if (!grip.held) { if (Math.hypot(dx, dy) < 6) return; grip.held = true; glide = null; try { play.setPointerCapture(grip.id); } catch { /* Followed through the window then. */ } dock.classList.add('is-held'); if (frame) life.hold(); pickUp(); }
+    const past = Math.max(1, event.timeStamp - grip.time) / 1000, k = Math.min(1, past * 18); grip.vx += (dx / past - grip.vx) * k; grip.vy += (dy / past - grip.vy) * k;
+    grip.x = event.clientX; grip.y = event.clientY; grip.time = event.timeStamp; quiet = win.performance.now(); direction = null; put(place.x + dx, place.y + dy);
+  });
+  const letGo = (event) => {
+    if (!grip || event.pointerId !== grip.id) return; const { held, vx, vy, time } = grip; grip = null; if (!held) return;
+    dragged = true; win.setTimeout(() => { dragged = false; }, 60); leave(); dock.classList.remove('is-held'); quiet = win.performance.now(); if (frame) life.release();
+    const speed = Math.hypot(vx, vy); if (frame && speed > 160 && event.timeStamp - time < 80) { const k = Math.min(1, 1100 / speed); glide = { x: vx * k, y: vy * k }; } else settle();
+  };
+  for (const type of ['pointerup', 'pointercancel']) on(win, type, letGo);
+  // The same by keyboard: the arrow keys move her, Home sends her back to her seat.
+  on(play, 'keydown', (event) => {
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]; if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (way) { event.preventDefault(); pickUp(); put(place.x + way[0] * 24, place.y + way[1] * 24); settle(); } else if (event.key === 'Home' && place) { event.preventDefault(); sit(); }
+  });
   on(play, 'keydown', (event) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); });
   on(play, 'pointerenter', (event) => { if (frame && event.pointerType === 'mouse') life.perk(); });
   on(hide, 'click', () => { setHidden(true); show.focus({ preventScroll: true }); });
@@ -271,7 +323,7 @@ export function createSpritePet(doc = document, win = window) {
   on(doc, 'visibilitychange', reconcile);
   on(win, 'pagehide', () => { visible = false; reconcile(); });
   on(win, 'pageshow', (event) => { if (event.persisted) { visible = inViewport(); reconcile(); } });
-  on(win, 'resize', () => { if (frame) fit(); }, { passive: true });
+  on(win, 'resize', () => { if (frame) fit(); if (place && !grip) restore(); }, { passive: true });
   on(reduced, 'change', (event) => { paused = event.matches; reconcile(); });
   on(canvas, 'webglcontextlost', () => { puppet = null; reconcile(); });
   function inViewport() { const rect = dock.getBoundingClientRect(); return rect.bottom > 0 && rect.top < win.innerHeight && rect.right > 0 && rect.left < win.innerWidth; }
@@ -284,7 +336,7 @@ export function createSpritePet(doc = document, win = window) {
   // She follows the pointer anywhere on the page, and looks up from it when it is on her.
   const lookAway = () => { if (direction !== null || quiet) { direction = null; if (frame) life.look(null, 0, 0); } };
   on(win, 'pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || !frame) return; load('look-up'); load('look-down');
+    if (event.pointerType !== 'mouse' || !frame || grip?.held) return; load('look-up'); load('look-down');
     const rect = play.getBoundingClientRect(), dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2, far = Math.hypot(dx, dy); quiet = win.performance.now();
     if (far < rect.width * .42) { direction = null; life.look(null, dx / rect.width, dy / rect.width); return; }
     // A little more than half a step before she turns on, so that she never dithers.
@@ -294,7 +346,7 @@ export function createSpritePet(doc = document, win = window) {
   on(doc, 'pointerleave', lookAway); on(win, 'blur', lookAway);
   if (puppet) play.append(canvas); else dock.dataset.still = 'true';
   dock.dataset.state = 'idle'; motion.hidden = false; hide.hidden = false; play.disabled = false; dock.dataset.enhanced = 'true';
-  reconcile();
+  restore(); reconcile();
   return { destroy() { destroyed = true; observer?.disconnect(); removers.forEach((remove) => remove()); reconcile(); canvas.remove(); } };
 }
 
