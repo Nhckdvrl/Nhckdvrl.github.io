@@ -5,8 +5,10 @@
 .pet-play { display: block; padding: 0; border: 0; background: transparent; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
 .pet-play:disabled { cursor: default; }
 .pet-play:focus-visible, .pet-hide:focus-visible, .pet-motion:focus-visible, .pet-show:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.pet-play canvas, .pet-fallback { display: block; width: 100%; height: 100%; }
-.pet-play canvas { position: absolute; inset: 0; pointer-events: none; }
+.pet-play { position: relative; }
+.pet-fallback { display: block; width: 100%; height: 100%; }
+/* Larger than she is, by the margins in VIEW of pet-sprite.js: room to hop, wag and lean. */
+.pet-play canvas { position: absolute; left: -18.75%; top: -21.154%; width: 133.333%; height: 126.923%; max-width: none; pointer-events: none; }
 .pet-play canvas { visibility: hidden; }
 .pet-dock[data-ready="true"] .pet-fallback { visibility: hidden; }
 .pet-dock[data-ready="true"] .pet-play canvas { visibility: visible; }
@@ -25,24 +27,9 @@
 @media (prefers-reduced-motion: reduce) { .pet-dock *, .pet-dock *::before, .pet-dock *::after { animation: none !important; transition: none !important; } }
 
 
-/* Only a single pet image is ever visible. Motion adds no blended ghost frames. */
+/* Without WebGL she is a still picture; it floats a little and hops when greeted. */
 .pet-play { transform-origin: 50% 65%; }
-.pet-dock[data-motion="allowed"][data-state="idle"] .pet-play { animation: pearlfin-float 4.8s ease-in-out infinite; }
-.pet-dock[data-motion="allowed"][data-state="wave"] .pet-play { animation: pearlfin-wave 1.2s ease-in-out both; }
-.pet-dock[data-motion="allowed"][data-state="jump"] .pet-play { animation: pearlfin-hop .84s ease-in-out both; }
-.pet-dock:not([data-motion="allowed"]) .pet-play { animation: none; transform: none; }
-@keyframes pearlfin-float {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
-  35% { transform: translate3d(0, -1.5px, 0) rotate(-.3deg); }
-  70% { transform: translate3d(0, -.4px, 0) rotate(.3deg); }
-}
-@keyframes pearlfin-wave {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
-  30%, 65% { transform: translate3d(0, -1px, 0) rotate(-.4deg); }
-}
-@keyframes pearlfin-hop {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  15% { transform: translate3d(0, 1px, 0); }
-  44% { transform: translate3d(0, -4px, 0); }
-  78% { transform: translate3d(0, .5px, 0); }
-}
+.pet-dock[data-still][data-motion="allowed"][data-state="idle"] .pet-play { animation: pearlfin-float 4.8s ease-in-out infinite; }
+.pet-dock[data-still][data-motion="allowed"][data-state="jump"] .pet-play { animation: pearlfin-hop .84s ease-in-out both; }
+@keyframes pearlfin-float { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px) rotate(-.3deg); } }
+@keyframes pearlfin-hop { 0%, 100% { transform: none; } 15% { transform: scale(1.04, .94); } 44% { transform: translateY(-12px); } 78% { transform: scale(1.02, .97); } }
