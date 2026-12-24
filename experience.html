@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en" data-theme="night">
 <head>
-  <meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="./"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224g","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><script>(function(){var t,n=new Date(),h=n.getHours(),m=n.getMonth(),d=document.documentElement.dataset;try{t=localStorage.getItem("xd-theme-pick")}catch(e){}d.theme=t==="day"||t==="night"?t:h>=6&&h<18?"day":"night";var q=(/[?&]season=(\w+)/.exec(location.search)||[])[1];try{q?sessionStorage.setItem("season",q):q=sessionStorage.getItem("season")}catch(e){}d.season=/^(winter|summer|plain)$/.test(q)?q:(navigator.connection||0).saveData?"plain":m>10||m<2?"winter":m>4&&m<9?"summer":"plain";function g(u,a){var l=document.createElement("link");l.rel="preload";l.as=a;l.fetchPriority="low";if(a=="fetch")l.crossOrigin="";l.href="./"+u;document.head.appendChild(l)}if(d.season!="plain")g(d.season+".js?v=20261224h","script");if(d.theme=="night")g("assets/stars/stars.bin","fetch")})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Experience — Xiang Ding</title>
   <meta name="description" content="Experience of Xiang Ding: agent algorithm internship at Noetix Robotics on Bumi, a companion robot for the home, and master’s study at Nagoya University.">
-<link rel="stylesheet" href="./site.css?v=20261224g">
+<link rel="stylesheet" href="./site.css?v=20261224h">
   <link rel="preload" href="./assets/fonts/hanken-grotesk-core.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin>
-<script defer src="./script.js?v=20261224g"></script>
-<script defer src="./sky.js?v=20261224g"></script>
-<script defer src="./creatures.js?v=20261224g"></script>
+<script defer src="./script.js?v=20261224h"></script>
+<script defer src="./sky.js?v=20261224h"></script>
+<script defer src="./creatures.js?v=20261224h"></script>
 <meta name="theme-color" content="#070c16">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -51,29 +51,7 @@
           <p class="exp-role">Agent Algorithm Intern · Bumi, a companion robot for the home</p>
         </div>
       </div>
-      <div class="exp-list">
-        <details class="exp-item">
-          <summary><span class="exp-title">Agent development</span><span class="exp-line">Helped build the agent that lets Bumi hold a natural conversation, remember its users, control devices, and take care of household tasks.</span><span class="exp-key" aria-hidden="true"></span></summary>
-          <div class="exp-body">
-            <dl class="exp-rows"><div><dt>Interruptions</dt><dd>People can cut in while Bumi is speaking. It listens and talks at the same time, and its memory of the conversation follows what it actually said aloud.</dd></div><div><dt>Changing plans</dt><dd>A request can change midway, or be picked up again several turns later. The state of a task follows what the tools report back.</dd></div><div><dt>Robot and app</dt><dd>Both share one dialogue core and one set of skills, running across the robot and the cloud.</dd></div></dl>
-          </div>
-        </details>
-        <details class="exp-item">
-          <summary><span class="exp-title">Post-training</span><span class="exp-line">Trained a model on Bumi’s household tasks, so that it calls the right tool and carries a request through several turns.</span><span class="exp-key" aria-hidden="true"></span></summary>
-          <div class="exp-body">
-            <dl class="exp-stats"><div><dt>Single-turn tool calls, non-real-time, after SFT</dt><dd><small>68.3% →</small> 85.0%</dd></div><div><dt>Memory tasks (BFCL), after GRPO</dt><dd>+4.3 <small>points</small></dd></div><div><dt>Third-turn instructions in Chinese (Multi-IF, strict), after GRPO</dt><dd>+3.3 <small>points</small></dd></div></dl>
-            <dl class="exp-rows"><div><dt>Data</dt><dd>17,800 household dialogues, generated from planned home situations and checked for meaning. SFT of Qwen4-35B-A3B used 355,000 mixed examples.</dd></div><div><dt>Practice</dt><dd>GRPO in a simulator with 13 of the service’s tools. The reward is for finishing the task and reporting it truthfully, also when something goes wrong.</dd></div></dl>
-          </div>
-        </details>
-        <details class="exp-item">
-          <summary><span class="exp-title">Evaluation</span><span class="exp-line">Built the tests that show whether Bumi understands a request, remembers, uses its tools correctly, and recovers from errors.</span><span class="exp-key" aria-hidden="true"></span></summary>
-          <div class="exp-body">
-            <dl class="exp-stats"><div><dt>turns of long conversation</dt><dd>2,289</dd></div><div><dt>turns of agent interaction</dt><dd>532</dd></div></dl>
-            <dl class="exp-rows"><div><dt>Two levels</dt><dd>The model’s abilities on their own, and the whole agent from end to end.</dd></div><div><dt>Method</dt><dd>Real interactions are replayed and one thing is changed at a time. Code checks the task state, and a calibrated LLM judge scores the replies, to find the step that failed.</dd></div></dl>
-          </div>
-        </details>
-      </div>
-      <ul class="tags" aria-label="Areas"><li>Qwen4-35B-A3B</li><li>SFT</li><li>GRPO</li><li>Tool calling</li><li>Memory</li><li>LLM-as-a-Judge</li></ul>
+      <p class="exp-text">I helped build Bumi’s conversational agent, which talks with people in real time, remembers them, controls devices, and handles household tasks. I also post-trained a language model for these tasks and built the tests used to evaluate the agent.</p>
     </article>
   </section>
 
