@@ -32,9 +32,9 @@ const FRAMES = [
   '1 0 49.4 31.8 40.4 82.2 74.4 38.9 112 23.8 159.2 48.2 163.3 62.4 151.7 76.6 105.6 109.8 149.1 108.3 131.6 118.3 181.8 130.9 185.5 96.4 9.1 98.8 11.4 158.3 30.4 130 52.3 172.2 137.2 170.9 95.2 178.9 72.7 136 166.1 137 57.2 152.6 39.2 146.2 153.7 146.2',   // C
 ].map((line) => {
   const [scale, shift, ...points] = line.split(' ').map((v) => (v === '-' ? NaN : Number(v)));
-  return { scale, shift, points };
+  return { scale, shift, points, tailless: Number.isNaN(points[P.tailUp * 2]) };
 });
-const NEUTRAL = 0, WAVE = 17, HOP = 18, BLINK = 19, look = (direction) => 1 + ((direction + 16) % 16);
+const NEUTRAL = 0, WAVE = 17, HOP = 18, BLINK = 19;
 const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, BLINK] };
 // Which way a hidden tail comes out: on the right for the frames that look left.
 const HIDDEN = { left: [36, 122, 36, 150, 33, 135], right: [147, 122, 147, 150, 150, 136] };
@@ -119,26 +119,37 @@ export function createPuppet(canvas) {
       sheets[name] = { texture, width: image.naturalWidth, height: image.naturalHeight };
     },
     // Where the points are when she is t of the way from one frame to another.
-    between(a, b, t, out) {
-      const A = FRAMES[a], B = FRAMES[b], side = tailRight(a) || tailRight(b) ? 'right' : 'left', p = pointsOf(A, side), q = pointsOf(B, side);
+    between(a, b, t, out, right = false) {
+      const A = FRAMES[a], B = FRAMES[b], side = right || tailRight(a) || tailRight(b) ? 'right' : 'left', p = pointsOf(A, side), q = pointsOf(B, side);
       for (let i = 0; i < 2 * SIZE; i++) {
         const [c, da, db] = i % 2 ? [180, 0, 0] : [96, A.shift, B.shift], x = c + (p[i] - c) * A.scale + da, y = c + (q[i] - c) * B.scale + db;
         out[i] = x + (y - x) * t;
       }
       return out;
     },
-    draw(a, b, t, targets, shut = 0) {      // shut: the original frame with closed eyes, in the pose that has one
-      const s = a === b ? 0 : ease(.36, .64, t);
+    // One frame, or two while one gives way to the other; they hang on the same points.
+    draw(frame, before, fade, targets) {
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (shut > 0 && a === NEUTRAL && b === NEUTRAL && sheets.act) { if (shut < 1) layer(NEUTRAL, targets, 1 - shut); layer(BLINK, targets, shut); return; }
-      if (s < 1) layer(a, targets, 1 - s); if (s > 0) layer(b, targets, s);
+      if (fade < 1 && before !== frame) { layer(before, targets, 1 - fade); layer(frame, targets, fade); } else layer(frame, targets, 1);
     },
   };
 }
 
 /* ---------- Her life ---------- */
-const NEAR = { [NEUTRAL]: [3, 16, WAVE, HOP], [WAVE]: [NEUTRAL], [HOP]: [NEUTRAL] };        // frames that turn into one another; the sixteen directions form a ring
-const next = (frame) => (frame > 0 && frame < WAVE ? [look(frame), look(frame - 2), ...(frame === 3 || frame === 16 ? [NEUTRAL] : [])] : NEAR[frame]);
+// The directions she looks in, by the angle of the pointer (0 is up, clockwise). What she looks at is on
+// the page, between her and the reader, so she never turns her back: the frames in full profile stay out.
+const RING = [[1, 0], [2, 25], [3, 50], [4, 78], [6, 108], [7, 135], [8, 158], [9, 182], [10, 212], [11, 248], [14, 288], [15, 315], [16, 340]];
+const order = RING.map(([frame]) => frame), SIDE = { [NEUTRAL]: [3, 16, WAVE, HOP], [WAVE]: [NEUTRAL], [HOP]: [NEUTRAL] };
+// Ways straight across, so that from left to right she need not look at the floor or the ceiling.
+const SHORT = { 3: [NEUTRAL, 16], 16: [NEUTRAL, 3], 9: [6], 6: [9] };
+const next = (frame) => { const i = order.indexOf(frame); return i < 0 ? SIDE[frame] : [order[(i + 1) % order.length], order.at(i - 1), ...(SHORT[frame] ?? [])]; };
+// Between two frames, how far the first one bends well before the second takes over (else half way).
+const SWAP = { '1>2': .4, '6>7': .58, '8>9': .38, '9>10': .36, '15>16': .64, '0>16': .62, '0>17': .55 };
+const swapAt = (a, b) => SWAP[`${a}>${b}`] ?? (SWAP[`${b}>${a}`] === undefined ? .5 : 1 - SWAP[`${b}>${a}`]);
+function place(angle) {
+  const d = ((angle % 360) + 360) % 360, i = RING.findLastIndex(([, at]) => at <= d), [a, from] = RING[i], [b, to] = RING[i + 1] ?? [RING[0][0], 360], t = (d - from) / (to - from);
+  return { a, b, t: t - .11 * Math.sin(2 * Math.PI * t) };      // a little closer to the original frames than to the middle
+}
 function route(from, to) {
   const before = new Map([[from, null]]), queue = [from];
   while (queue.length && !before.has(to)) { const frame = queue.shift(); for (const n of next(frame)) if (!before.has(n) && (n === to || n < WAVE)) { before.set(n, frame); queue.push(n); } }
@@ -150,23 +161,30 @@ const LOOSE = [['ear', 420, 17, .34, 9], ['tailUp', 130, 9, .75, 20], ['tailDown
 const FACE = { eyeLeft: 1, eyeRight: 1, mouth: 1.05, cross: .8, flower: .55, lockLeft: .45, lockRight: .45, hatTop: .3, hatLeft: .3, hatRight: .4, ear: .25, belly: .1 };
 
 export function createLife(puppet) {
-  let path = [NEUTRAL], at = 0, speed = 0, goal = NEUTRAL, time = 0, greeting = -1, blink = -1, nextBlink = 1.6, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0, holding = false, held = 0, goneX = 0, goneY = 0, rush = 0;
+  let path = [NEUTRAL], at = 0, stop = 0, speed = 0, goal = NEUTRAL, shown = NEUTRAL, before = NEUTRAL, fade = 1, time = 0, greeting = -1, blink = -1, nextBlink = 1.6, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0, holding = false, held = 0, goneX = 0, goneY = 0, rush = 0;
   const base = new Float32Array(SIZE * 2), out = new Float32Array(SIZE * 2), old = new Float32Array(SIZE * 2);
   const spring = (stiffness, damping) => ({ x: 0, v: 0, step(goalX, dt) { this.v += ((goalX - this.x) * stiffness - this.v * damping) * dt; this.x += this.v * dt; return this.x; } });
-  const squash = spring(320, 15), lean = spring(70, 11), gazeX = spring(60, 13), gazeY = spring(60, 13), loose = LOOSE.map(([name, k, c, lag, far]) => ({ i: P[name], lag, far, x: spring(k, c), y: spring(k, c) }));
+  const squash = spring(320, 15), lean = spring(70, 11), gazeX = spring(150, 21), gazeY = spring(150, 21), loose = LOOSE.map(([name, k, c, lag, far]) => ({ i: P[name], lag, far, x: spring(k, c), y: spring(k, c) }));
   let eyeX = 0, eyeY = 0, started = false;
-  // Turning round half way is allowed: she goes on from where she is.
+  // Off to a frame, or to a place between two. Turning round half way is allowed: she goes on from where she is.
   function go(to) {
-    if (to === goal) return; goal = to;
-    const i = Math.min(Math.floor(at), path.length - 1), t = at - i, a = path[i], b = path[i + 1];
-    if (b === undefined) { path = route(a, to); at = 0; return; }
-    const on = route(b, to), back = route(a, to);
-    if (back.length + t < on.length + 1 - t) { path = [b, ...back]; at = 1 - t; speed = -speed; } else { path = [a, ...on]; at = t; }
+    const { a: A, b: B, t: T } = typeof to === 'number' ? { a: to, b: to, t: 0 } : to; goal = A === B ? A : -1;
+    const i = Math.min(Math.floor(at), Math.max(0, path.length - 2)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
+    if (a !== b && ((a === A && b === B) || (a === B && b === A))) { path = [a, b]; at = t; stop = a === A ? T : 1 - T; return; }
+    let best = null;
+    for (const [head, gone, sign] of a === b ? [[[], 0, 1]] : [[[a], t, 1], [[b], 1 - t, -1]]) {
+      const from = a === b ? a : (sign > 0 ? b : a);
+      for (const [end, other, rest] of A === B ? [[A, null, 0]] : [[A, B, T], [B, A, 1 - T]]) {
+        const way = [...head, ...route(from, end)]; let last = way.length - 1 + rest; if (other !== null) { if (way.at(-2) === other) { way.pop(); last = way.length - rest; } else way.push(other); }
+        if (!best || last - gone < best.last - best.gone) best = { way, gone, last, sign };
+      }
+    }
+    path = best.way; at = best.gone; stop = best.last; speed *= best.sign;
   }
   const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; } };
   return {
-    get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0 || holding; }, get settled() { return at >= path.length - 1 && !this.busy; },
-    look(direction, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(direction === null || !puppet.has(1) || !puppet.has(9) ? NEUTRAL : look(direction)); },
+    get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0 || holding; }, get settled() { return at === stop && !this.busy; },
+    look(angle, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(angle === null || !puppet.has(1) || !puppet.has(9) ? NEUTRAL : place(angle)); },
     hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.1; go(WAVE); return 'wave'; },
     // Picked up she hangs from the hand, feet in the air; put down she drops the last bit.
     hold() { greeting = crouch = -1; air = false; hop = 0; holding = true; joy = 1; go(puppet.has(HOP) ? HOP : NEUTRAL); },
@@ -176,10 +194,11 @@ export function createLife(puppet) {
     step(dt, singing) {
       time += dt; wake = Math.min(1, wake + dt / 1.2); joy = Math.max(0, joy - dt / 2.6); sway += ((singing ? 1 : 0) - sway) * Math.min(1, dt * 2.5);
       // turning
-      const end = path.length - 1, left = end - at;
-      speed += (left * 150 - speed * 21) * dt; speed = clamp(speed, -14, 14); at += speed * dt; if (at >= end || (left < .01 && Math.abs(speed) < .2)) { at = end; speed = 0; } if (at < 0) { at = 0; speed = Math.max(0, speed); }
-      const i = Math.min(Math.floor(at), Math.max(0, end - 1)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
-      puppet.between(a, b, t, base);
+      const left = stop - at, quick = greeting >= 0 || air || holding ? 150 : 62;
+      speed += (left * quick - speed * 2 * Math.sqrt(quick)) * dt; speed = clamp(speed, -12, 12); at += speed * dt; if (Math.abs(stop - at) < .003 && Math.abs(speed) < .04) { at = stop; speed = 0; } at = clamp(at, 0, path.length - 1);
+      const i = Math.min(Math.floor(at), Math.max(0, path.length - 2)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
+      const middle = a === b ? 0 : swapAt(a, b), best = a === b ? a : (t > middle + (shown === b ? -.06 : .06) ? b : a); if (best !== shown && fade > .55) { before = shown; shown = best; fade = 0; } fade = Math.min(1, fade + dt * (12 + Math.abs(speed) * 1.6));
+      puppet.between(a, b, t, base, fade < 1 && tailRight(before) && FRAMES[a].tailless && FRAMES[b].tailless);
       // greeting: the paw goes up, waves, and comes down
       if (greeting >= 0) { greeting += dt; if (greeting > 1.75) { greeting = -1; go(NEUTRAL); } }
       const waving = greeting < 0 ? 0 : ease(.3, .5, greeting) * (1 - ease(1.45, 1.7, greeting));
@@ -189,34 +208,39 @@ export function createLife(puppet) {
       if (air) { lift -= 830 * dt; hop += lift * dt; if (lift < -60 && goal === HOP) go(NEUTRAL); if (hop <= 0) { hop = 0; squash.v -= bounces ? .8 : 2.5; if (bounces++) air = false; else lift = 70; } }
       held += ((holding ? 1 : 0) - held) * Math.min(1, dt * 14); rush += (goneX / dt - rush) * Math.min(1, dt * 12);
       const breath = Math.sin(time * 1.68), beat = Math.sin(time * 2.17);
-      const flat = squash.step((crouch >= 0 ? -.13 : 0) + held * .045 + (air ? clamp(Math.abs(lift) / 212, 0, 1) * .05 : 0) + wake * .0085 * breath + sway * .013 * Math.cos(time * 4.34), dt);
+      const flat = squash.step((crouch >= 0 ? -.13 : 0) + held * .045 + (air ? clamp(Math.abs(lift) / 212, 0, 1) * .05 : 0) + wake * .0025 * breath - .04 * Math.min(1, Math.abs(speed) / 9) + sway * .013 * Math.cos(time * 4.34), dt);
       const wander = wake * (1 - .6 * sway), tilt = lean.step(wander * (1.1 * Math.sin(time * .47) + .6 * Math.sin(time * .83 + 1)) + sway * 3.4 * beat - waving * 3.2 + gazeX.x * 1.3 + clamp(rush * .022, -24, 24), dt) * Math.PI / 180;
-      gazeX.step(eyeX + (eyeX || eyeY ? 0 : .3 * Math.sin(time * .39) * wake), dt); gazeY.step(eyeY + (eyeX || eyeY ? 0 : .3 * Math.sin(time * .31 + 2) * wake), dt);
+      // the eyes go first, the body follows
+      const ahead = .5 + Math.min(1.1, Math.abs(left)), rest = eyeX || eyeY ? 0 : wake; gazeX.step(eyeX * ahead + rest * .35 * Math.sin(time * .39), dt); gazeY.step(eyeY * ahead + rest * .35 * Math.sin(time * .31 + 2), dt);
       for (const name in FACE) { base[P[name] * 2] += gazeX.x * 3 * FACE[name]; base[P[name] * 2 + 1] += gazeY.x * 2.1 * FACE[name]; }
+      // breathing: the sides widen and the head rises
+      base[P.sideLeft * 2] -= wake * breath * 1.1; base[P.sideRight * 2] += wake * breath * 1.1; for (let k = 0; k < SIZE; k++) base[2 * k + 1] -= wake * breath * .95 * ease(165, 90, base[2 * k + 1]);
       // the tail swims from its root, the tips a little later
-      const lively = joy + sway * .45; wag += dt * (2.4 + 6.5 * lively); const swing = wake * (.075 + .13 * lively) * (.75 + .25 * Math.sin(time * .6)), rx = base[P.tailRoot * 2], ry = base[P.tailRoot * 2 + 1];
+      const lively = joy + sway * .45; wag += dt * (2.4 + 6.5 * lively); const swing = wake * (.075 + .13 * lively) * (.62 + .38 * Math.sin(time * .53) * Math.sin(time * .21 + 1)), rx = base[P.tailRoot * 2], ry = base[P.tailRoot * 2 + 1];
       for (const [point, late] of [[P.tailUp, 0], [P.tailDown, .7]]) { const angle = swing * Math.sin(wag - late), x = base[point * 2] - rx, y = base[point * 2 + 1] - ry; base[point * 2] = rx + x * Math.cos(angle) - y * Math.sin(angle); base[point * 2 + 1] = ry + x * Math.sin(angle) + y * Math.cos(angle); }
       base[P.ribbonEnd * 2] += wake * 1.5 * Math.sin(time * 1.25); base[P.bow * 2] += wake * .6 * Math.sin(time * 1.25 + .6);
       // the whole body, about the ground it sits on, or about the hand that holds it
-      const c = Math.cos(tilt), s = Math.sin(tilt), high = 1 + flat, wide = 1 - flat * .62, pivot = 179 - 120 * held;
-      for (let k = 0; k < SIZE; k++) { const x = (base[2 * k] - 95) * wide, y = (base[2 * k + 1] - pivot) * high; base[2 * k] = 95 + x * c - y * s; base[2 * k + 1] = pivot + x * s + y * c - hop; }
+      // On the ground she bends like something soft, feet in place; in a hand or in the air she turns as a whole.
+      const whole = Math.max(held, Math.min(1, hop / 8)), c = Math.cos(tilt * whole), s = Math.sin(tilt * whole), bend = Math.sin(tilt) * (1 - whole), high = 1 + flat, wide = 1 - flat * .62, pivot = 179 - 120 * held;
+      for (let k = 0; k < SIZE; k++) {
+        const x = (base[2 * k] - 95) * wide, y = (base[2 * k + 1] - pivot) * high, up = Math.max(0, 179 - base[2 * k + 1]) / 150;
+        base[2 * k] = 95 + x * c - y * s + bend * 165 * up * Math.sqrt(up); base[2 * k + 1] = pivot + x * s + y * c - hop + bend * x * .35 * up;
+      }
       if (time > twitch) { twitch = time + 4 + Math.random() * 6; loose[0].x.v += Math.random() < .5 ? -110 : 110; loose[0].y.v += 70; }
       if (!started) { old.set(base); started = true; }
-      out.set(base); const trail = a !== b && a < WAVE && b < WAVE ? .22 : 1;      // turning moves the points by itself
+      out.set(base); const trail = a !== b && a < WAVE && b < WAVE ? .3 : 1;      // turning moves the points by itself
       for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - ((base[k] - old[k]) * trail + (axis ? goneY : goneX) * .5) * part.lag, -part.far, part.far); out[k] += one.step(0, dt); }
       old.set(base); goneX = goneY = 0;
       // a quick blink, now and then two
       if (blink < 0 && time > nextBlink) { blink = 0; nextBlink = time + (Math.random() < .16 ? .32 : 2.6 + Math.random() * 3.6); }
       let shut = 0; if (blink >= 0) { blink += dt; shut = ease(0, .035, blink) * (1 - ease(.115, .165, blink)); if (blink > .17) blink = -1; }
-      this.state = [a, b, t, shut];
+      this.state = shown === NEUTRAL && fade >= 1 && shut > 0 && puppet.has(BLINK) ? [BLINK, NEUTRAL, shut] : [shown, before, fade];
     },
-    draw() { puppet.draw(...this.state.slice(0, 3), out, this.state[3]); },
+    draw() { puppet.draw(...this.state, out); },
   };
 }
 
 /* ---------- On the page ---------- */
-const DIRECTIONS = 16;
-export const lookDirection = (dx, dy) => Math.round((Math.atan2(dx, -dy) + Math.PI * 2) / (Math.PI / 8)) % DIRECTIONS;
 
 export function createSpritePet(doc = document, win = window) {
   const dock = doc.querySelector('.pet-dock'), show = doc.querySelector('.pet-show');
@@ -339,8 +363,7 @@ export function createSpritePet(doc = document, win = window) {
     if (event.pointerType !== 'mouse' || !frame || grip?.held) return; load('look-up'); load('look-down');
     const rect = play.getBoundingClientRect(), dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2, far = Math.hypot(dx, dy); quiet = win.performance.now();
     if (far < rect.width * .42) { direction = null; life.look(null, dx / rect.width, dy / rect.width); return; }
-    // A little more than half a step before she turns on, so that she never dithers.
-    const angle = (Math.atan2(dx, -dy) / (Math.PI / 8) + DIRECTIONS) % DIRECTIONS, off = direction === null ? 9 : Math.abs((angle - direction + 24) % 16 - 8); if (off > .68) direction = lookDirection(dx, dy);
+    direction = Math.atan2(dx, -dy) * 180 / Math.PI;
     const reach = Math.min(1, far / 300) / far; life.look(direction, dx * reach, dy * reach);
   }, { passive: true });
   on(doc, 'pointerleave', lookAway); on(win, 'blur', lookAway);
