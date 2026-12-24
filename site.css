@@ -550,6 +550,7 @@ html[data-theme="day"] .footer, html[data-theme="day"] .footer a { color: #33424
 @media (hover: hover) { .pet-music:hover span { max-width: 200px; margin: 0 8px 0 6px; opacity: 1; } }
 .pet-music:focus-visible span { max-width: 200px; margin: 0 8px 0 6px; opacity: 1; }
 .is-singing .pet-music { background: var(--star); color: var(--paper); }
+.pet-dock.is-left .pet-music { right: auto; left: -4px; flex-direction: row-reverse; }
 .pet-dock.has-song .pet-motion { top: auto; bottom: 2px; }
 @media (hover: none) { .pet-dock.is-out .pet-motion { display: none; } }
 .pet-hum { position: absolute; inset: 0; pointer-events: none; color: var(--star); }
@@ -563,6 +564,10 @@ html[data-theme="day"] .footer, html[data-theme="day"] .footer a { color: #33424
 .music-card { --bubble: #fff; position: fixed; right: var(--pet-side); bottom: calc(var(--pet) * 1.084 + 38px); z-index: 13; width: 322px; max-width: calc(100% - 2 * var(--pet-side)); padding: 10px; border-radius: 18px; background: var(--bubble); box-shadow: 0 0 0 1px var(--line), 0 18px 46px -18px rgba(8, 24, 48, .5); font-family: var(--sans); font-size: 13px; opacity: 0; visibility: hidden; transform-origin: calc(100% - var(--pet) * .5) calc(100% + 36px); transform: scale(.24); transition: opacity .28s, transform .42s var(--ease), visibility 0s .42s; }
 .music-card.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .42s var(--ease); }
 .music-card::after { content: ""; position: absolute; right: calc(var(--pet) * .5 - 8px); bottom: -6px; width: 14px; height: 14px; border-radius: 0 0 4px 0; background: var(--bubble); box-shadow: 1px 1px 0 var(--line); transform: rotate(45deg); }
+/* Beside her wherever she was put; below her when there is no room above. */
+.music-card.is-placed { right: auto; bottom: auto; }
+.music-card.is-placed::after { right: auto; left: calc(var(--tail) - 7px); }
+.music-card.is-below::after { top: -6px; bottom: auto; transform: rotate(225deg); }
 html:not([data-theme="day"]) .music-card { --bubble: #17253a; }
 /* The player brings a margin of its own; only the player itself shows. */
 .music-frame { height: 66px; overflow: hidden; border-radius: 10px; background: rgba(127, 150, 175, .16); }
