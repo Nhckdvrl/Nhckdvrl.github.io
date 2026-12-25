@@ -93,21 +93,30 @@
     },
     "act": {
       "file": "act.webp",
-      "source": "wave frame 1, jump frame 1, idle frame 2 (closed eyes)",
-      "frames": 3,
-      "width": 576,
+      "source": "wave frame 1; jump frame 1; the paw half up (made by the owner, 2026-12-25); idle frame 2 (closed eyes)",
+      "frames": 4,
+      "width": 768,
       "height": 208,
-      "bytes": 24082,
-      "sha256": "b6b9c73b5b06e6b1a8ff43e31436b3509b69687b7fcc955a37ba35b7e52dd210"
+      "bytes": 32066,
+      "sha256": "38f3181aca681531418d010b6ccb1a1038c388e3e268092a1ba4d2be9511f172"
     },
     "turn": {
       "file": "turn.webp",
-      "source": "two frames made by the owner on 2026-12-24, half way from the front to either side; cut out, sized and matched in colour to their neighbours",
-      "frames": 2,
-      "width": 384,
+      "source": "made by the owner, 2026-12-24 and 25: half way to the left, half way to the right, a quarter to the left, head half up, head half down; cut out, sized and matched in colour to their neighbours",
+      "frames": 5,
+      "width": 960,
       "height": 208,
-      "bytes": 17250,
-      "sha256": "a50d575e509b15b1d760b8eef54abf6d4975a8e75a71a801a1ee94c567539f31"
+      "bytes": 40458,
+      "sha256": "f96181bf271c576a2ff2abba37d3a734e3793d10d48920b091731a1d62d44ee8"
+    },
+    "mood": {
+      "file": "mood.webp",
+      "source": "made by the owner, 2026-12-25: smiling and singing, on the neutral frame; picked up, on jump frame 1",
+      "frames": 3,
+      "width": 576,
+      "height": 208,
+      "bytes": 24896,
+      "sha256": "a56fa99dbc9bb18e0f7ddff6a5ed247559efaf61842697f8ddf93034f67bf49f"
     }
   },
   "lossless_commit": "f9b158b573a6b418feded63f2d3ca89e169a2ae7"

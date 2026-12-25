@@ -29,19 +29,29 @@ const FRAMES = [
   '1.100 3.3 44 48.5 39.5 79 67 54.5 95.5 40 142.5 65 136.5 72 122.5 86.5 76.5 113.5 116 113 96.5 123 156 132 160.5 100 - - - - - - 48 175 130 176 89.5 182 48.5 139.5 139.5 138 47 160 39.5 153 140.5 153',   // P15
   '1 0 51.1 31.4 42 82.1 76.3 38.5 113.5 23.9 159.6 47.8 163.6 61.7 152.3 75.5 107.3 108.2 149.6 106.9 132.6 116.7 181.8 130 185.4 95.6 9.4 100.2 12.7 160.7 31.9 131.8 57.9 175.6 138.4 171.1 97.1 178.9 75.6 135.3 166.5 135.8 56.5 122 41.3 148 154.3 144.7',   // W1
   '1 0 53.9 28.8 43.6 78.6 78.3 36.8 114.8 22.8 160.3 45.9 164.3 59.9 152.7 73.9 108 106.3 150 105.3 132.9 115 182 128.3 186.9 95 8 115 16 167 33 140 64 170 147 168 98.3 182.3 75.2 131.8 167 134.1 60 149 44.7 145.9 155.6 143.3',   // J1
-  '1 0 49.4 31.8 40.4 82.2 74.4 38.9 112 23.8 159.2 48.2 163.3 62.4 151.7 76.6 105.6 109.8 149.1 108.3 131.6 118.3 181.8 130.9 185.5 96.4 9.1 98.8 11.4 158.3 30.4 130 52.3 172.2 137.2 170.9 95.2 178.9 72.7 136 166.1 137 57.2 152.6 39.2 146.2 153.7 146.2',   // C
   '1.100 2.1 48 51.5 41.5 84 70 60 95 45 145 96 122.5 80.5 101.5 93 56 118 92 120 70 128 136 136 145 108 162 119 157 165 148 142 52 177 121 180 92 179 39 145 116 150 42.5 161 42 150.2 142 150.2',   // half way from the front to the left
   '1.075 1.5 50 50 43.5 91 72 56.5 102 41 144 61 145 72.5 135 84.5 97 111 133 111 117.5 120.5 165 129 168 100 31 114 33 157 33 136 51 179 135 179 93 182 67 144 153 144 57 155 40.8 152 145.2 152',   // half way from the front to the right
   '1.100 2.1 48 51.5 41.5 84 70 60 95 45 145 96 122.5 80.5 101.5 93 56 118 92 120 70 128 136 136 145 108 162 119 157 165 148 142 52 177 121 180 92 179 39 145 116 150 42.5 161 42 150.2 142 150.2',   // the first again, for the upper half of the ring
+  '1.100 1.3 47 51 42 89.5 68 59.5 96.5 44 146 84 130 76 112 88.5 68 116.5 106 116.5 86 125 149 134 152.5 105.5 - - - - - - 50 176 128 177 91 181.5 47.5 145 134 144 48 159 43.4 152.9 143.1 152.9',   // a quarter of the way to the left
+  '1.100 1.3 47 51 42 89.5 68 59.5 96.5 44 146 84 130 76 112 88.5 68 116.5 106 116.5 86 125 149 134 152.5 105.5 - - - - - - 50 176 128 177 91 181.5 47.5 145 134 144 48 159 43.4 152.9 143.1 152.9',   // the same again, for the upper half of the ring
+  '1.100 2.4 42.5 49 40 90 65.5 54 94.5 37 145 66 136.5 66.5 122 77.5 75.5 101.5 115.5 101.5 95.5 112 157.5 124.5 161 97.5 30 127 33 161 40 143 51 176 131 176.5 94.5 182 50 134 141 134 47 150 40.6 152.8 142.4 152.8',   // head half up
+  '1.100 3.9 42.5 54 39 93.5 68.5 61 96 43 148 84 135 84 121.5 104.5 75.5 133 114.5 133 95 143.5 157 139 160 110.5 - - - - - - 47.5 175 130 175.5 90 182 47 150 140 150 48 160 42 155 136 155',   // head half down
+  '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 54.5 139 38.5 145.2 152.5 145.2',   // the paw half up
+  '1 0 49.4 31.8 40.4 82.2 74.4 38.9 112 23.8 159.2 48.2 163.3 62.4 151.7 76.6 105.6 109.8 149.1 108.3 131.6 118.3 181.8 130.9 185.5 96.4 9.1 98.8 11.4 158.3 30.4 130 52.3 172.2 137.2 170.9 95.2 178.9 72.7 136 166.1 137 57.2 152.6 39.2 146.2 153.7 146.2',   // closed eyes
+  '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 56 151.5 38.5 145.2 152.5 145.2',   // smiling
+  '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 56 151.5 38.5 145.2 152.5 145.2',   // singing
+  '1 0 53.9 28.8 43.6 78.6 78.3 36.8 114.8 22.8 160.3 45.9 164.3 59.9 152.7 73.9 108 106.3 150 105.3 132.9 115 182 128.3 186.9 95 8 115 16 167 33 140 64 170 147 168 98.3 182.3 75.2 131.8 167 134.1 60 149 44.7 145.9 155.6 143.3',   // picked up
 ].map((line) => {
   const [scale, shift, ...points] = line.split(' ').map((v) => (v === '-' ? NaN : Number(v)));
   return { scale, shift, points, tailless: Number.isNaN(points[P.tailUp * 2]) };
 });
-const NEUTRAL = 0, WAVE = 17, HOP = 18, BLINK = 19, LEFT = 20, RIGHT = 21, LEFT_UP = 22;
-const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, BLINK], turn: [LEFT, RIGHT] };
+const NEUTRAL = 0, WAVE = 17, HOP = 18, LEFT = 19, RIGHT = 20, LEFT_UP = 21, QUARTER = 22, QUARTER_UP = 23, HEAD_UP = 24, HEAD_DOWN = 25, PAW = 26, BLINK = 27, SMILE = 28, SING = 29, PICKED = 30;
+const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, PAW, BLINK], mood: [SMILE, SING, PICKED], turn: [LEFT, RIGHT, QUARTER, HEAD_UP, HEAD_DOWN] };
+// Another face on the same body: these stand in for the frame they were drawn on.
+const BODY = { [BLINK]: NEUTRAL, [SMILE]: NEUTRAL, [SING]: NEUTRAL, [PICKED]: HOP }, FACES = Object.keys(BODY).map(Number);
 // Which way a hidden tail comes out: on the right for the frames that look left.
 const HIDDEN = { left: [36, 122, 36, 150, 33, 135], right: [147, 122, 147, 150, 150, 136] };
-const tailRight = (index) => (index >= 10 && index <= 15) || index === LEFT || index === LEFT_UP, pose = (index) => index < WAVE || index > BLINK;
+const tailRight = (index) => (index >= 10 && index <= 15) || index === LEFT || index === LEFT_UP, pose = (index) => index < WAVE || (index > HOP && index < PAW);
 // The canvas is larger than she is, for a hop, a wag or a lean.
 const VIEW = { left: -36, top: -44, width: 256, height: 264 };
 const COLS = 24, ROWS = 26, VERTICES = (COLS + 1) * (ROWS + 1);
@@ -102,14 +112,12 @@ export function createPuppet(canvas) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners), gl.STATIC_DRAW);
   gl.uniform4f(u.view, VIEW.left, VIEW.top, VIEW.width, VIEW.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
   const sheets = {}, place = {}, solved = {};
-  for (const [name, frames] of Object.entries(SHEETS)) frames.forEach((frame, column) => { place[frame] = [name, column]; }); place[LEFT_UP] = place[LEFT];
+  for (const [name, frames] of Object.entries(SHEETS)) frames.forEach((frame, column) => { place[frame] = [name, column]; }); place[LEFT_UP] = place[LEFT]; place[QUARTER_UP] = place[QUARTER];
   function layer(index, targets, amount) {
-    const frame = FRAMES[index], [name, column] = place[index], sheet = sheets[name];
-    const weights = solved[index] ??= follow(frame);
+    const [name, column] = place[index], sheet = sheets[name], weights = solved[index] ??= follow(FRAMES[index]);
     for (let v = 0, w = 0; v < VERTICES; v++) { let x = 0, y = 0; for (let i = 0; i < SIZE; i++, w++) { x += weights[w] * targets[2 * i]; y += weights[w] * targets[2 * i + 1]; } mesh[2 * v] = x; mesh[2 * v + 1] = y; }
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, sheet.texture);
-    gl.uniform2f(u.size, sheet.width, sheet.height); gl.uniform1f(u.column, column); gl.uniform1f(u.amount, amount);
-    gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_SHORT, 0);
+    gl.uniform2f(u.size, sheet.width, sheet.height); gl.uniform1f(u.column, column); gl.uniform1f(u.amount, amount); gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_SHORT, 0);
   }
   return {
     gl,
@@ -130,24 +138,22 @@ export function createPuppet(canvas) {
       }
       return out;
     },
-    // One frame, or two while one gives way to the other; they hang on the same points.
-    draw(frame, before, fade, targets) {
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (fade < 1 && before !== frame) { layer(before, targets, 1 - fade); layer(frame, targets, fade); } else layer(frame, targets, 1);
-    },
+    // Whole frames, [frame, share]; the shares make one. They all hang on the same points.
+    draw(layers, targets) { gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); for (const [frame, share] of layers) if (share > .004) layer(frame, targets, share); },
   };
 }
 
 /* ---------- Her life ---------- */
 // The directions she looks in, by the angle of the pointer (0 is up, clockwise). What she looks at is on
-// the page, between her and the reader, so she never turns her back: the frames in full profile stay out.
-const RING = [[1, 0], [2, 25], [3, 50], [4, 78], [6, 108], [7, 135], [8, 158], [9, 182], [LEFT, 197], [10, 214], [11, 248], [14, 288], [15, 312], [LEFT_UP, 327], [16, 342]];
-const order = RING.map(([frame]) => frame), SIDE = { [NEUTRAL]: [3, RIGHT, WAVE, HOP], [RIGHT]: [NEUTRAL, 16, 9, 3, 6], [WAVE]: [NEUTRAL], [HOP]: [NEUTRAL] };
+// the page, between her and the reader, so she never turns her back: the frames in full profile stay out, and so
+// does the one that looks straight down, whose look is stern.
+const RING = [[1, 0], [2, 25], [3, 50], [4, 78], [6, 108], [7, 135], [HEAD_DOWN, 162], [9, 180], [QUARTER, 191], [LEFT, 203], [10, 217], [11, 248], [14, 288], [15, 312], [LEFT_UP, 325], [QUARTER_UP, 336], [16, 346], [HEAD_UP, 353]];
+const order = RING.map(([frame]) => frame), SIDE = { [NEUTRAL]: [3, RIGHT, PAW, HOP], [PAW]: [NEUTRAL, WAVE], [RIGHT]: [NEUTRAL, 16, 9, 3, 6], [WAVE]: [PAW], [HOP]: [NEUTRAL] };
 // Ways straight across, so that from left to right she need not look at the floor or the ceiling.
 const SHORT = { 3: [NEUTRAL, RIGHT], 16: [RIGHT], 9: [RIGHT], 6: [RIGHT] };
 const next = (frame) => { const i = order.indexOf(frame); return i < 0 ? SIDE[frame] : [order[(i + 1) % order.length], order.at(i - 1), ...(SHORT[frame] ?? [])]; };
 // Between two frames, how far the first one bends well before the second takes over (else half way).
-const SWAP = { '1>2': .4, '6>7': .58, '8>9': .38,  '0>17': .55 };
+const SWAP = { '1>2': .4, '6>7': .58 };
 const swapAt = (a, b) => SWAP[`${a}>${b}`] ?? (SWAP[`${b}>${a}`] === undefined ? .5 : 1 - SWAP[`${b}>${a}`]);
 function place(angle) {
   const d = ((angle % 360) + 360) % 360, i = RING.findLastIndex(([, at]) => at <= d), [a, from] = RING[i], [b, to] = RING[i + 1] ?? [RING[0][0], 360], t = (d - from) / (to - from);
@@ -155,20 +161,24 @@ function place(angle) {
 }
 function route(from, to) {
   const before = new Map([[from, null]]), queue = [from];
-  while (queue.length && !before.has(to)) { const frame = queue.shift(); for (const n of next(frame)) if (!before.has(n) && (n === to || pose(n))) { before.set(n, frame); queue.push(n); } }
+  while (queue.length && !before.has(to)) { const frame = queue.shift(); for (const n of next(frame)) if (!before.has(n) && (n === to || pose(n) || (n === PAW && (to === WAVE || from === WAVE)))) { before.set(n, frame); queue.push(n); } }
   const path = []; for (let frame = to; frame !== null; frame = before.get(frame)) path.unshift(frame); return path;
 }
 // What trails behind when she moves: point, how stiff, how fast it settles, how much it lags, how far it may go.
-const LOOSE = [['ear', 420, 17, .34, 9], ['tailUp', 130, 9, .75, 20], ['tailDown', 105, 8, .85, 22], ['ribbonEnd', 90, 6.5, .95, 22], ['bow', 170, 9, .6, 13], ['flower', 420, 20, .2, 5], ['lockLeft', 210, 11, .45, 9], ['lockRight', 210, 11, .45, 9], ['hatTop', 380, 19, .22, 6], ['hatRight', 380, 19, .22, 6]];
+const LOOSE = [['ear', 420, 17, .3, 7], ['flower', 420, 20, .18, 4], ['lockLeft', 210, 12, .36, 6], ['lockRight', 210, 12, .36, 6], ['hatTop', 380, 19, .2, 5], ['hatRight', 380, 19, .2, 5]];
+// The tail and the ribbon swing round the point they hang on, so that they keep their shape: that point, the others with how much they take part, how stiff, how fast it settles, how far
+// either way (the ribbon hardly inwards, where it would sweep over her face).
+const HANGING = [['tailRoot', [['tailUp', 1], ['tailDown', 1]], 120, 8.5, [-.5, .5]], ['flower', [['ribbonEnd', 1], ['bow', .8]], 95, 8, [-.42, .1]]];
 // How much each point goes along when only the face turns a little.
 const FACE = { eyeLeft: 1, eyeRight: 1, mouth: 1.05, cross: .8, flower: .55, lockLeft: .45, lockRight: .45, hatTop: .3, hatLeft: .3, hatRight: .4, ear: .25, belly: .1 };
 
 export function createLife(puppet) {
-  let path = [NEUTRAL], at = 0, stop = 0, speed = 0, goal = NEUTRAL, shown = NEUTRAL, before = NEUTRAL, fade = 1, time = 0, greeting = -1, blink = -1, nextBlink = 1.6, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0, holding = false, held = 0, goneX = 0, goneY = 0, rush = 0;
+  let path = [NEUTRAL], at = 0, stop = 0, speed = 0, goal = NEUTRAL, shown = NEUTRAL, before = NEUTRAL, fade = 1, time = 0, greeting = -1, closed = 0, nextBlink = 1.6, smiling = 0, tune = 0, phrase = 0, twitch = 3, wake = 0, hop = 0, lift = 0, air = false, crouch = -1, bounces = 0, joy = 0, sway = 0, wag = 0, holding = false, held = 0, goneX = 0, goneY = 0, rush = 0;
   const base = new Float32Array(SIZE * 2), out = new Float32Array(SIZE * 2), old = new Float32Array(SIZE * 2);
   const spring = (stiffness, damping) => ({ x: 0, v: 0, step(goalX, dt) { this.v += ((goalX - this.x) * stiffness - this.v * damping) * dt; this.x += this.v * dt; return this.x; } });
   const squash = spring(320, 15), lean = spring(70, 11), gazeX = spring(150, 21), gazeY = spring(150, 21), loose = LOOSE.map(([name, k, c, lag, far]) => ({ i: P[name], lag, far, x: spring(k, c), y: spring(k, c) }));
-  let eyeX = 0, eyeY = 0, started = false;
+  const hanging = HANGING.map(([root, parts, k, c, far]) => ({ root: P[root], parts: parts.map(([name, share]) => [P[name], share]), far, angle: spring(k, c) }));
+  let eyeX = 0, eyeY = 0, started = false; const face = Object.fromEntries(FACES.map((f) => [f, 0]));
   // Off to a frame, or to a place between two. Turning round half way is allowed: she goes on from where she is.
   function go(to) {
     const { a: A, b: B, t: T } = typeof to === 'number' ? { a: to, b: to, t: 0 } : to; goal = A === B ? A : -1;
@@ -184,11 +194,13 @@ export function createLife(puppet) {
     }
     path = best.way; at = best.gone; stop = best.last; speed *= best.sign;
   }
-  const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; } };
+  const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; smiling = Math.max(smiling, time + .2); } };
   return {
     get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0 || holding; }, get settled() { return at === stop && !this.busy; },
     look(angle, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(angle === null || ![1, 9, LEFT].every(puppet.has) ? NEUTRAL : place(angle)); },
-    hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.1; go(WAVE); return 'wave'; },
+    hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.3; smiling = time + .34; if (goal !== NEUTRAL) go(NEUTRAL); return 'wave'; },
+    // Stroked, she smiles and gives in a little.
+    pet() { if (this.busy) return; smiling = time + 1.3; joy = 1; squash.v -= .5; loose[0].x.v -= 60; go(NEUTRAL); },
     // Picked up she hangs from the hand, feet in the air; put down she drops the last bit.
     hold() { greeting = crouch = -1; air = false; hop = 0; holding = true; joy = 1; go(puppet.has(HOP) ? HOP : NEUTRAL); },
     carry(dx, dy) { goneX += dx; goneY += dy; },
@@ -202,13 +214,13 @@ export function createLife(puppet) {
       const i = Math.min(Math.floor(at), Math.max(0, path.length - 2)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
       const middle = a === b ? 0 : swapAt(a, b), best = a === b ? a : (t > middle + (shown === b ? -.06 : .06) ? b : a); if (best !== shown && fade > .55) { before = shown; shown = best; fade = 0; } fade = Math.min(1, fade + dt * (15 + Math.abs(speed) * 2.6));
       puppet.between(a, b, t, base, fade < 1 && tailRight(before) && FRAMES[a].tailless && FRAMES[b].tailless);
-      // greeting: the paw goes up, waves, and comes down
-      if (greeting >= 0) { greeting += dt; if (greeting > 1.75) { greeting = -1; go(NEUTRAL); } }
-      const waving = greeting < 0 ? 0 : ease(.3, .5, greeting) * (1 - ease(1.45, 1.7, greeting));
-      base[P.paw * 2] += waving * 6.5 * Math.sin((greeting - .3) * 15.5); base[P.paw * 2 + 1] -= waving * (2.5 + 1.5 * Math.cos((greeting - .3) * 31));
+      // greeting: a smile, then the paw goes up, waves, and comes down, and she smiles again
+      if (greeting >= 0) { const was = greeting; greeting += dt; if (was < .24 && greeting >= .24) go(WAVE); if (greeting > 2.05) { greeting = -1; go(NEUTRAL); smiling = time + 1.15; } }
+      const waving = greeting < 0 ? 0 : ease(.62, .82, greeting) * (1 - ease(1.75, 2, greeting));
+      base[P.paw * 2] += waving * 6.5 * Math.sin((greeting - .62) * 15.5); base[P.paw * 2 + 1] -= waving * (2.5 + 1.5 * Math.cos((greeting - .62) * 31));
       // hopping: down, off, and a soft landing
       if (crouch >= 0) { crouch += dt; if (crouch > .15) { crouch = -1; air = true; lift = 212; if (goal === NEUTRAL && puppet.has(HOP)) go(HOP); } }
-      if (air) { lift -= 830 * dt; hop += lift * dt; if (lift < -60 && goal === HOP) go(NEUTRAL); if (hop <= 0) { hop = 0; squash.v -= bounces ? .8 : 2.5; if (bounces++) air = false; else lift = 70; } }
+      if (air) { lift -= 830 * dt; hop += lift * dt; if (lift < -60 && goal === HOP) go(NEUTRAL); if (hop <= 0) { hop = 0; squash.v -= bounces ? .8 : 2.5; if (bounces++) { air = false; smiling = time + 1; } else lift = 70; } }
       held += ((holding ? 1 : 0) - held) * Math.min(1, dt * 14); rush += (goneX / dt - rush) * Math.min(1, dt * 12);
       const breath = Math.sin(time * 1.68), beat = Math.sin(time * 2.17);
       const flat = squash.step((crouch >= 0 ? -.13 : 0) + held * .045 + (air ? clamp(Math.abs(lift) / 212, 0, 1) * .05 : 0) + wake * .0025 * breath - .04 * Math.min(1, Math.abs(speed) / 9) + sway * .013 * Math.cos(time * 4.34), dt);
@@ -232,14 +244,25 @@ export function createLife(puppet) {
       if (time > twitch) { twitch = time + 4 + Math.random() * 6; loose[0].x.v += Math.random() < .5 ? -110 : 110; loose[0].y.v += 70; }
       if (!started) { old.set(base); started = true; }
       out.set(base); const trail = a !== b && pose(a) && pose(b) ? .3 : 1;      // turning moves the points by itself
-      for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - ((base[k] - old[k]) * trail + (axis ? goneY : goneX) * .5) * part.lag, -part.far, part.far); out[k] += one.step(0, dt); }
+      for (const part of loose) for (const [axis, one] of [[0, part.x], [1, part.y]]) { const k = part.i * 2 + axis; one.x = clamp(one.x - ((base[k] - old[k]) * trail + (axis ? goneY : goneX) * .4) * part.lag, -part.far, part.far); out[k] += one.step(0, dt); }
+      for (const { root, parts, far, angle } of hanging) {
+        const x = base[2 * root], y = base[2 * root + 1], [first] = parts[0], ux = base[2 * first] - x + (parts.length > 1 ? base[2 * parts[1][0]] - x : 0), uy = base[2 * first + 1] - y + (parts.length > 1 ? base[2 * parts[1][0] + 1] - y : 0), long = Math.hypot(ux, uy) || 1;
+        const dx = (x - old[2 * root]) * trail + goneX * .5, dy = (y - old[2 * root + 1]) * trail + goneY * .5; angle.x = clamp(angle.x - (dy * ux - dx * uy) / long / 46, ...far); const turn = clamp(angle.step(0, dt), ...far);
+        for (const [k, share] of parts) { const c1 = Math.cos(turn * share), s1 = Math.sin(turn * share), px = out[2 * k] - x, py = out[2 * k + 1] - y; out[2 * k] = x + px * c1 - py * s1; out[2 * k + 1] = y + px * s1 + py * c1; }
+      }
       old.set(base); goneX = goneY = 0;
-      // a quick blink, now and then two
-      if (blink < 0 && time > nextBlink) { blink = 0; nextBlink = time + (Math.random() < .16 ? .32 : 2.6 + Math.random() * 3.6); }
-      let shut = 0; if (blink >= 0) { blink += dt; shut = ease(0, .035, blink) * (1 - ease(.115, .165, blink)); if (blink > .17) blink = -1; }
-      this.state = shown === NEUTRAL && fade >= 1 && shut > 0 && puppet.has(BLINK) ? [BLINK, NEUTRAL, shut] : [shown, before, fade];
+      // Her face. A whole drawing stands in for the one below it, only on the body it was drawn on; other poses keep their eyes open.
+      if (time > nextBlink) { closed = time + .1; nextBlink = time + (Math.random() < .16 ? .34 : 2.6 + Math.random() * 3.6); }
+      if (singing) { tune += dt; if (tune > phrase + 9) { phrase = tune; if (Math.random() < .5) smiling = Math.max(smiling, time + 1.4); } } else tune = phrase = 0;
+      const mouth = singing && tune > phrase + 1.6 && Math.sin(time * 4.34) + .45 * Math.sin(time * 6.9) > .05, now = holding ? PICKED : time < smiling ? SMILE : time < closed ? BLINK : mouth ? SING : -1;
+      let sum = 0; for (const f of FACES) { face[f] = puppet.has(f) ? clamp(face[f] + (f === now ? dt / .055 : -dt / .075), 0, 1) : 0; sum += face[f]; }
+      const layers = this.layers = [], most = Math.max(1, sum);
+      for (const [frame, share] of fade < 1 && before !== shown ? [[before, 1 - fade], [shown, fade]] : [[shown, 1]]) {
+        let left = 1; for (const f of FACES) if (BODY[f] === frame && face[f] > 0) { const part = ease(0, 1, face[f] / most); layers.push([f, share * part]); left -= part; }
+        layers.push([frame, share * Math.max(0, left)]);
+      }
     },
-    draw() { puppet.draw(...this.state, out); },
+    draw() { puppet.draw(this.layers, out); },
   };
 }
 
@@ -252,14 +275,14 @@ export function createSpritePet(doc = document, win = window) {
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)'), canvas = doc.createElement('canvas'), loading = {}, removers = [];
   canvas.setAttribute('aria-hidden', 'true'); let puppet = createPuppet(canvas), life = null, frame = 0, last = 0, owed = 0;
   let hidden = false, paused = reduced.matches, visible = !win.IntersectionObserver, destroyed = false, observer, direction = null, quiet = 0, greeted = -Infinity;
-  let place = null, grip = null, glide = null, dragged = false;      // where she was put, the hand on her, how she slides on
+  let place = null, grip = null, glide = null, dragged = false; const stroke = { x: 0, y: 0, time: -1e4, way: 0 };      // where she was put, the hand on her, how she slides on
   try { hidden = win.sessionStorage.getItem('fishcat-hidden') === '1'; } catch { /* Private browsing. */ }
   const on = (target, event, handler, options) => { target.addEventListener(event, handler, options); removers.push(() => target.removeEventListener(event, handler, options)); };
   const announce = (text) => { status.textContent = text; };
   const allowed = () => !destroyed && !hidden && !paused && visible && !doc.hidden;
 
   const load = (name) => loading[name] ??= (async () => {
-    let image = dock.querySelector('.pet-fallback'); if (name !== 'neutral') { image = new win.Image(); image.src = new URL(`${name}.webp?v=2`, ASSETS).href; } await image.decode(); if (!puppet) return;
+    let image = dock.querySelector('.pet-fallback'); if (name !== 'neutral') { image = new win.Image(); image.src = new URL(`${name}.webp?v=4`, ASSETS).href; } await image.decode(); if (!puppet) return;
     puppet.add(name, image);
     const rest = SHEETS[name].slice(), one = () => { if (!puppet || !rest.length) return; puppet.prepare(rest.shift()); (win.requestIdleCallback ?? win.setTimeout)(one); }; one();
   })().catch(() => {});
@@ -307,7 +330,7 @@ export function createSpritePet(doc = document, win = window) {
     motion.setAttribute('aria-label', paused ? 'Resume Pearlfin animation' : 'Pause Pearlfin animation');
     play.title = paused ? 'Say hello to Pearlfin · animation paused' : 'Click to say hello · drag to move';
     if (!run || !puppet) return;
-    Promise.all([load('neutral'), load('act')]).then(() => { if (frame || !allowed() || !puppet?.has(NEUTRAL)) return; fit(); life = createLife(puppet); last = quiet = win.performance.now(); owed = 0; frame = win.requestAnimationFrame(tick); });
+    Promise.all([load('neutral'), load('act')]).then(() => { if (frame || !allowed() || !puppet?.has(NEUTRAL)) return; fit(); life = createLife(puppet); last = quiet = win.performance.now(); owed = 0; frame = win.requestAnimationFrame(tick); load('mood'); });
   }
   function setHidden(value) {
     hidden = value; dock.hidden = value; if (!value && !win.IntersectionObserver) visible = inViewport();
@@ -365,7 +388,12 @@ export function createSpritePet(doc = document, win = window) {
   on(win, 'pointermove', (event) => {
     if (event.pointerType !== 'mouse' || !frame || grip?.held) return; for (const name of ['look-up', 'look-down', 'turn']) load(name);
     const rect = play.getBoundingClientRect(), dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2, far = Math.hypot(dx, dy); quiet = win.performance.now();
-    if (far < rect.width * .42) { direction = null; life.look(null, dx / rect.width, dy / rect.width); return; }
+    if (far < rect.width * .42) {
+      direction = null; life.look(null, dx / rect.width, dy / rect.width);
+      // Moving about on her is stroking her.
+      const past = event.timeStamp - stroke.time; stroke.way = past < 260 ? stroke.way * Math.exp(-past / 1100) + Math.hypot(event.clientX - stroke.x, event.clientY - stroke.y) : 0; Object.assign(stroke, { x: event.clientX, y: event.clientY, time: event.timeStamp });
+      if (stroke.way > rect.width * 1.15) { stroke.way = 0; life.pet(); } return;
+    }
     direction = Math.atan2(dx, -dy) * 180 / Math.PI;
     const reach = Math.min(1, far / 300) / far; life.look(direction, dx * reach, dy * reach);
   }, { passive: true });
