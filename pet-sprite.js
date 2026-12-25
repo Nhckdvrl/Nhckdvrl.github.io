@@ -31,27 +31,24 @@ const FRAMES = [
   '1 0 53.9 28.8 43.6 78.6 78.3 36.8 114.8 22.8 160.3 45.9 164.3 59.9 152.7 73.9 108 106.3 150 105.3 132.9 115 182 128.3 186.9 95 8 115 16 167 33 140 64 170 147 168 98.3 182.3 75.2 131.8 167 134.1 60 149 44.7 145.9 155.6 143.3',   // J1
   '1.100 2.1 48 51.5 41.5 84 70 60 95 45 145 96 122.5 80.5 101.5 93 56 118 92 120 70 128 136 136 145 108 162 119 157 165 148 142 52 177 121 180 92 179 39 145 116 150 42.5 161 42 150.2 142 150.2',   // half way from the front to the left
   '1.075 1.5 50 50 43.5 91 72 56.5 102 41 144 61 145 72.5 135 84.5 97 111 133 111 117.5 120.5 165 129 168 100 31 114 33 157 33 136 51 179 135 179 93 182 67 144 153 144 57 155 40.8 152 145.2 152',   // half way from the front to the right
-  '1.100 2.1 48 51.5 41.5 84 70 60 95 45 145 96 122.5 80.5 101.5 93 56 118 92 120 70 128 136 136 145 108 162 119 157 165 148 142 52 177 121 180 92 179 39 145 116 150 42.5 161 42 150.2 142 150.2',   // the first again, for the upper half of the ring
   '1.100 1.3 47 51 42 89.5 68 59.5 96.5 44 146 84 130 76 112 88.5 68 116.5 106 116.5 86 125 149 134 152.5 105.5 - - - - - - 50 176 128 177 91 181.5 47.5 145 134 144 48 159 43.4 152.9 143.1 152.9',   // a quarter of the way to the left
-  '1.100 1.3 47 51 42 89.5 68 59.5 96.5 44 146 84 130 76 112 88.5 68 116.5 106 116.5 86 125 149 134 152.5 105.5 - - - - - - 50 176 128 177 91 181.5 47.5 145 134 144 48 159 43.4 152.9 143.1 152.9',   // the same again, for the upper half of the ring
   '1.100 2.4 42.5 49 40 90 65.5 54 94.5 37 145 66 136.5 66.5 122 77.5 75.5 101.5 115.5 101.5 95.5 112 157.5 124.5 161 97.5 30 127 33 161 40 143 51 176 131 176.5 94.5 182 50 134 141 134 47 150 40.6 152.8 142.4 152.8',   // head half up
   '1.100 3.9 42.5 54 39 93.5 68.5 61 96 43 148 84 135 84 121.5 104.5 75.5 133 114.5 133 95 143.5 157 139 160 110.5 - - - - - - 47.5 175 130 175.5 90 182 47 150 140 150 48 160 42 155 136 155',   // head half down
   '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 54.5 139 38.5 145.2 152.5 145.2',   // the paw half up
-  '1 0 49.4 31.8 40.4 82.2 74.4 38.9 112 23.8 159.2 48.2 163.3 62.4 151.7 76.6 105.6 109.8 149.1 108.3 131.6 118.3 181.8 130.9 185.5 96.4 9.1 98.8 11.4 158.3 30.4 130 52.3 172.2 137.2 170.9 95.2 178.9 72.7 136 166.1 137 57.2 152.6 39.2 146.2 153.7 146.2',   // closed eyes
-  '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 56 151.5 38.5 145.2 152.5 145.2',   // smiling
-  '1 0 48 32 39 82 73 39 111 24 158 48 162 62 150 76 104 109 147.5 107.5 130 117.5 181 130 185 96 9 98 11.5 157 30 129 51.5 171 136 170 94 178 71 135 165 136 56 151.5 38.5 145.2 152.5 145.2',   // singing
-  '1 0 53.9 28.8 43.6 78.6 78.3 36.8 114.8 22.8 160.3 45.9 164.3 59.9 152.7 73.9 108 106.3 150 105.3 132.9 115 182 128.3 186.9 95 8 115 16 167 33 140 64 170 147 168 98.3 182.3 75.2 131.8 167 134.1 60 149 44.7 145.9 155.6 143.3',   // picked up
 ].map((line) => {
   const [scale, shift, ...points] = line.split(' ').map((v) => (v === '-' ? NaN : Number(v)));
   return { scale, shift, points, tailless: Number.isNaN(points[P.tailUp * 2]) };
 });
-const NEUTRAL = 0, WAVE = 17, HOP = 18, LEFT = 19, RIGHT = 20, LEFT_UP = 21, QUARTER = 22, QUARTER_UP = 23, HEAD_UP = 24, HEAD_DOWN = 25, PAW = 26, BLINK = 27, SMILE = 28, SING = 29, PICKED = 30;
-const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, PAW, BLINK], mood: [SMILE, SING, PICKED], turn: [LEFT, RIGHT, QUARTER, HEAD_UP, HEAD_DOWN] };
-// Another face on the same body: these stand in for the frame they were drawn on.
-const BODY = { [BLINK]: NEUTRAL, [SMILE]: NEUTRAL, [SING]: NEUTRAL, [PICKED]: HOP }, FACES = Object.keys(BODY).map(Number);
+const NEUTRAL = 0, WAVE = 17, HOP = 18, LEFT = 19, RIGHT = 20, QUARTER = 21, HEAD_UP = 22, HEAD_DOWN = 23, PAW = 24, LEFT_UP = 25, QUARTER_UP = 26;
+FRAMES[LEFT_UP] = FRAMES[LEFT]; FRAMES[QUARTER_UP] = FRAMES[QUARTER];      // the same two again, for the upper half of the ring
+// Other faces, each a whole frame that stands in for the one it was drawn on: [frame, the one below].
+const BLINK = [[27, NEUTRAL], [28, 16], [29, 15], [30, 3]], SMILE = [[31, NEUTRAL], [32, WAVE], [33, PAW]], SING = [[34, NEUTRAL]], PICKED = [[35, HOP]];
+const MOODS = Object.entries({ blink: BLINK, smile: SMILE, sing: SING, picked: PICKED }).map(([name, faces]) => ({ name, on: Object.fromEntries(faces.map(([face, body]) => [body, face])) }));
+const BODY = Object.fromEntries([...BLINK, ...SMILE, ...SING, ...PICKED]); for (const face in BODY) FRAMES[face] = FRAMES[BODY[face]];
+const SHEETS = { neutral: [NEUTRAL], 'look-up': [1, 2, 3, 4, 5, 6, 7, 8], 'look-down': [9, 10, 11, 12, 13, 14, 15, 16], act: [WAVE, HOP, PAW, 27], mood: [31, 34, 35, 32, 33], turn: [LEFT, RIGHT, QUARTER, HEAD_UP, HEAD_DOWN, 28, 29, 30] };
 // Which way a hidden tail comes out: on the right for the frames that look left.
 const HIDDEN = { left: [36, 122, 36, 150, 33, 135], right: [147, 122, 147, 150, 150, 136] };
-const tailRight = (index) => (index >= 10 && index <= 15) || index === LEFT || index === LEFT_UP, pose = (index) => index < WAVE || (index > HOP && index < PAW);
+const tailRight = (index) => (index >= 10 && index <= 15) || index === LEFT || index === LEFT_UP, pose = (index) => index < WAVE || (index > HOP && index !== PAW);
 // The canvas is larger than she is, for a hop, a wag or a lean.
 const VIEW = { left: -36, top: -44, width: 256, height: 264 };
 const COLS = 24, ROWS = 26, VERTICES = (COLS + 1) * (ROWS + 1);
@@ -113,15 +110,16 @@ export function createPuppet(canvas) {
   gl.uniform4f(u.view, VIEW.left, VIEW.top, VIEW.width, VIEW.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
   const sheets = {}, place = {}, solved = {};
   for (const [name, frames] of Object.entries(SHEETS)) frames.forEach((frame, column) => { place[frame] = [name, column]; }); place[LEFT_UP] = place[LEFT]; place[QUARTER_UP] = place[QUARTER];
+  const weigh = (index) => { const body = BODY[index] ?? { [LEFT_UP]: LEFT, [QUARTER_UP]: QUARTER }[index] ?? index; return solved[body] ??= follow(FRAMES[body]); };
   function layer(index, targets, amount) {
-    const [name, column] = place[index], sheet = sheets[name], weights = solved[index] ??= follow(FRAMES[index]);
+    const [name, column] = place[index], sheet = sheets[name], weights = weigh(index);
     for (let v = 0, w = 0; v < VERTICES; v++) { let x = 0, y = 0; for (let i = 0; i < SIZE; i++, w++) { x += weights[w] * targets[2 * i]; y += weights[w] * targets[2 * i + 1]; } mesh[2 * v] = x; mesh[2 * v + 1] = y; }
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, sheet.texture);
     gl.uniform2f(u.size, sheet.width, sheet.height); gl.uniform1f(u.column, column); gl.uniform1f(u.amount, amount); gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_SHORT, 0);
   }
   return {
     gl,
-    prepare: (index) => { solved[index] ??= follow(FRAMES[index]); },
+    prepare: weigh,
     has: (index) => Boolean(sheets[place[index][0]]),
     add(name, image) {
       const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -178,7 +176,7 @@ export function createLife(puppet) {
   const spring = (stiffness, damping) => ({ x: 0, v: 0, step(goalX, dt) { this.v += ((goalX - this.x) * stiffness - this.v * damping) * dt; this.x += this.v * dt; return this.x; } });
   const squash = spring(320, 15), lean = spring(70, 11), gazeX = spring(150, 21), gazeY = spring(150, 21), loose = LOOSE.map(([name, k, c, lag, far]) => ({ i: P[name], lag, far, x: spring(k, c), y: spring(k, c) }));
   const hanging = HANGING.map(([root, parts, k, c, far]) => ({ root: P[root], parts: parts.map(([name, share]) => [P[name], share]), far, angle: spring(k, c) }));
-  let eyeX = 0, eyeY = 0, started = false; const face = Object.fromEntries(FACES.map((f) => [f, 0]));
+  let eyeX = 0, eyeY = 0, started = false; const mood = MOODS.map(() => 0); let aim = null, turned = 0, eased = false;
   // Off to a frame, or to a place between two. Turning round half way is allowed: she goes on from where she is.
   function go(to) {
     const { a: A, b: B, t: T } = typeof to === 'number' ? { a: to, b: to, t: 0 } : to; goal = A === B ? A : -1;
@@ -188,7 +186,7 @@ export function createLife(puppet) {
     for (const [head, gone, sign] of a === b ? [[[], 0, 1]] : [[[a], t, 1], [[b], 1 - t, -1]]) {
       const from = a === b ? a : (sign > 0 ? b : a);
       for (const [end, other, rest] of A === B ? [[A, null, 0]] : [[A, B, T], [B, A, 1 - T]]) {
-        const way = [...head, ...route(from, end)]; let last = way.length - 1 + rest; if (other !== null) { if (way.at(-2) === other) { way.pop(); last = way.length - rest; } else way.push(other); }
+        const way = [...head, ...route(from, end)]; let last = way.length - 1 + rest; if (other !== null) { if (way.at(-2) === other) last = way.length - 1 - rest; else way.push(other); }
         if (!best || last - gone < best.last - best.gone) best = { way, gone, last, sign };
       }
     }
@@ -197,8 +195,11 @@ export function createLife(puppet) {
   const jump = () => { if (!air && crouch < 0) { crouch = 0; bounces = 0; joy = 1; smiling = Math.max(smiling, time + .2); } };
   return {
     get goal() { return goal; }, get busy() { return greeting >= 0 || air || crouch >= 0 || holding; }, get settled() { return at === stop && !this.busy; },
-    look(angle, x, y) { eyeX = x; eyeY = y; if (this.busy) return; go(angle === null || ![1, 9, LEFT].every(puppet.has) ? NEUTRAL : place(angle)); },
-    hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.3; smiling = time + .34; if (goal !== NEUTRAL) go(NEUTRAL); return 'wave'; },
+    look(angle, x, y) {
+      eyeX = x; eyeY = y; if (this.busy) return; if (angle === null || ![1, 9, LEFT].every(puppet.has)) { aim = null; eased = false; go(NEUTRAL); return; }
+      const off = aim === null ? 180 : Math.abs((angle - aim + 540) % 360 - 180); if (eased && off < 9) return; if (off > 4) turned = time; aim = angle; eased = false; go(place(angle));
+    },
+    hello() { if (this.busy) { greeting = -1; if (goal === WAVE) go(NEUTRAL); jump(); return 'jump'; } joy = 1; if (!puppet.has(WAVE)) { jump(); return 'jump'; } greeting = 0; squash.v -= 1.3; smiling = time + 1.6; aim = null; if (goal !== NEUTRAL) go(NEUTRAL); return 'wave'; },
     // Stroked, she smiles and gives in a little.
     pet() { if (this.busy) return; smiling = time + 1.3; joy = 1; squash.v -= .5; loose[0].x.v -= 60; go(NEUTRAL); },
     // Picked up she hangs from the hand, feet in the air; put down she drops the last bit.
@@ -208,14 +209,15 @@ export function createLife(puppet) {
     perk() { loose[0].x.v -= 90; loose[0].y.v += 60; joy = Math.max(joy, .6); },
     step(dt, singing) {
       time += dt; wake = Math.min(1, wake + dt / 1.2); joy = Math.max(0, joy - dt / 2.6); sway += ((singing ? 1 : 0) - sway) * Math.min(1, dt * 2.5);
-      // turning
-      const left = stop - at, quick = greeting >= 0 || air || holding ? 150 : 62;
+      // turning; when what she looks at rests for a while, she settles into the nearest pose in which she can blink
+      if (aim !== null && !eased && !this.busy && Math.abs(stop - at) < .06 && time - turned > 1.1) { eased = true; const near = RING.filter(([f]) => [3, 15, 16].includes(f)).map(([f, a]) => [Math.abs((aim - a + 540) % 360 - 180), f]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 45) go(near[1]); }
+      const left = stop - at, quick = greeting >= 0 || air || holding ? 150 : eased ? 20 : 62;
       speed += (left * quick - speed * 2 * Math.sqrt(quick)) * dt; speed = clamp(speed, -14, 14); at += speed * dt; if (Math.abs(stop - at) < .003 && Math.abs(speed) < .04) { at = stop; speed = 0; } at = clamp(at, 0, path.length - 1);
       const i = Math.min(Math.floor(at), Math.max(0, path.length - 2)), a = path[i], b = path[i + 1] ?? a, t = a === b ? 0 : at - i;
       const middle = a === b ? 0 : swapAt(a, b), best = a === b ? a : (t > middle + (shown === b ? -.06 : .06) ? b : a); if (best !== shown && fade > .55) { before = shown; shown = best; fade = 0; } fade = Math.min(1, fade + dt * (15 + Math.abs(speed) * 2.6));
       puppet.between(a, b, t, base, fade < 1 && tailRight(before) && FRAMES[a].tailless && FRAMES[b].tailless);
-      // greeting: a smile, then the paw goes up, waves, and comes down, and she smiles again
-      if (greeting >= 0) { const was = greeting; greeting += dt; if (was < .24 && greeting >= .24) go(WAVE); if (greeting > 2.05) { greeting = -1; go(NEUTRAL); smiling = time + 1.15; } }
+      // greeting: a smile, the paw goes up and waves, she opens her eyes, and it comes down
+      if (greeting >= 0) { const was = greeting; greeting += dt; if (was < .24 && greeting >= .24) go(WAVE); if (greeting > 2.05) { greeting = -1; go(NEUTRAL); nextBlink = Math.min(nextBlink, time + .5); } }
       const waving = greeting < 0 ? 0 : ease(.62, .82, greeting) * (1 - ease(1.75, 2, greeting));
       base[P.paw * 2] += waving * 6.5 * Math.sin((greeting - .62) * 15.5); base[P.paw * 2 + 1] -= waving * (2.5 + 1.5 * Math.cos((greeting - .62) * 31));
       // hopping: down, off, and a soft landing
@@ -254,12 +256,12 @@ export function createLife(puppet) {
       // Her face. A whole drawing stands in for the one below it, only on the body it was drawn on; other poses keep their eyes open.
       if (time > nextBlink) { closed = time + .1; nextBlink = time + (Math.random() < .16 ? .34 : 2.6 + Math.random() * 3.6); }
       if (singing) { tune += dt; if (tune > phrase + 9) { phrase = tune; if (Math.random() < .5) smiling = Math.max(smiling, time + 1.4); } } else tune = phrase = 0;
-      const mouth = singing && tune > phrase + 1.6 && Math.sin(time * 4.34) + .45 * Math.sin(time * 6.9) > .05, now = holding ? PICKED : time < smiling ? SMILE : time < closed ? BLINK : mouth ? SING : -1;
-      let sum = 0; for (const f of FACES) { face[f] = puppet.has(f) ? clamp(face[f] + (f === now ? dt / .055 : -dt / .075), 0, 1) : 0; sum += face[f]; }
-      const layers = this.layers = [], most = Math.max(1, sum);
+      const mouth = singing && tune > phrase + 1.6 && Math.sin(time * 4.34) + .45 * Math.sin(time * 6.9) > .05, now = holding ? 'picked' : time < smiling ? 'smile' : time < closed ? 'blink' : mouth ? 'sing' : '';
+      MOODS.forEach(({ name }, i) => { mood[i] = clamp(mood[i] + (name === now ? dt / .055 : -dt / .075), 0, 1); });
+      this.layers = [];
       for (const [frame, share] of fade < 1 && before !== shown ? [[before, 1 - fade], [shown, fade]] : [[shown, 1]]) {
-        let left = 1; for (const f of FACES) if (BODY[f] === frame && face[f] > 0) { const part = ease(0, 1, face[f] / most); layers.push([f, share * part]); left -= part; }
-        layers.push([frame, share * Math.max(0, left)]);
+        const faces = MOODS.map(({ on }, i) => [on[frame], mood[i]]).filter(([f, much]) => f !== undefined && much > 0 && puppet.has(f)), most = Math.max(1, faces.reduce((sum, [, much]) => sum + much, 0));
+        let left = 1; for (const [f, much] of faces) { const part = ease(0, 1, much / most); this.layers.push([f, share * part]); left -= part; } this.layers.push([frame, share * Math.max(0, left)]);
       }
     },
     draw() { puppet.draw(this.layers, out); },
@@ -282,7 +284,7 @@ export function createSpritePet(doc = document, win = window) {
   const allowed = () => !destroyed && !hidden && !paused && visible && !doc.hidden;
 
   const load = (name) => loading[name] ??= (async () => {
-    let image = dock.querySelector('.pet-fallback'); if (name !== 'neutral') { image = new win.Image(); image.src = new URL(`${name}.webp?v=4`, ASSETS).href; } await image.decode(); if (!puppet) return;
+    let image = dock.querySelector('.pet-fallback'); if (name !== 'neutral') { image = new win.Image(); image.src = new URL(`${name}.webp?v=5`, ASSETS).href; } await image.decode(); if (!puppet) return;
     puppet.add(name, image);
     const rest = SHEETS[name].slice(), one = () => { if (!puppet || !rest.length) return; puppet.prepare(rest.shift()); (win.requestIdleCallback ?? win.setTimeout)(one); }; one();
   })().catch(() => {});
