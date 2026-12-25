@@ -93,30 +93,30 @@
     },
     "act": {
       "file": "act.webp",
-      "source": "wave frame 1; jump frame 1; the paw half up (made by the owner, 2026-12-25); idle frame 2 (closed eyes)",
+      "source": "wave frame 1; jump frame 1; the paw half up; closed eyes. The last two made by the owner, 2026-12-25",
       "frames": 4,
       "width": 768,
       "height": 208,
-      "bytes": 32066,
-      "sha256": "38f3181aca681531418d010b6ccb1a1038c388e3e268092a1ba4d2be9511f172"
+      "bytes": 30192,
+      "sha256": "504272eb48c262802836c903ef759d087967803c1f05a6ed48b62a7aba54045c"
     },
     "turn": {
       "file": "turn.webp",
-      "source": "made by the owner, 2026-12-24 and 25: half way to the left, half way to the right, a quarter to the left, head half up, head half down; cut out, sized and matched in colour to their neighbours",
-      "frames": 5,
-      "width": 960,
+      "source": "made by the owner, 2026-12-24 and 25: half way to the left, half way to the right, a quarter to the left, head half up, head half down; closed eyes for the front, left and right frames; cut out, sized and matched in colour",
+      "frames": 8,
+      "width": 1536,
       "height": 208,
-      "bytes": 40458,
-      "sha256": "f96181bf271c576a2ff2abba37d3a734e3793d10d48920b091731a1d62d44ee8"
+      "bytes": 61128,
+      "sha256": "33919b7eb03f4de49cd0a627aff86d918d68d7c9ad530393a592fb43e331a9c4"
     },
     "mood": {
       "file": "mood.webp",
-      "source": "made by the owner, 2026-12-25: smiling and singing, on the neutral frame; picked up, on jump frame 1",
-      "frames": 3,
-      "width": 576,
+      "source": "made by the owner, 2026-12-25: smiling, singing (neutral frame), picked up (jump frame 1), smiling with the paw up (wave frame 1), and the smile on the paw half up",
+      "frames": 5,
+      "width": 960,
       "height": 208,
-      "bytes": 24896,
-      "sha256": "a56fa99dbc9bb18e0f7ddff6a5ed247559efaf61842697f8ddf93034f67bf49f"
+      "bytes": 39372,
+      "sha256": "74d21f504d2b10b1c4eb607a194970a600df9fbee099957c3c03ff2980ef452e"
     }
   },
   "lossless_commit": "f9b158b573a6b418feded63f2d3ca89e169a2ae7"
