@@ -12,6 +12,20 @@
     document.head.append(scene);
   }
 
+  // Any season can be looked at (the button in the header, or ?season=autumn). It holds for this
+  // visit; the next one starts with the season of the month again. The inline script in each
+  // <head> reads it before the first paint; here the address is tidied up and the place kept.
+  const kept = { get: (key) => { try { return sessionStorage.getItem(key); } catch (error) { return null; } }, set: (key, value) => { try { sessionStorage.setItem(key, value); } catch (error) { /* private mode */ } } };
+  const monthly = () => { const month = new Date().getMonth(); return month > 10 || month < 2 ? 'winter' : month < 5 ? 'spring' : month < 9 ? 'summer' : 'autumn'; };
+  {
+    const address = new URL(location.href), asked = address.searchParams.get('season');
+    if (asked && kept.get('season') === asked) { address.searchParams.delete('season'); history.replaceState(history.state, '', address); }
+    const [path, top] = (kept.get('season-at') || '').split(' '); kept.set('season-at', '');
+    if (asked && path === location.pathname && top > 0) window.scrollTo({ top: Number(top), behavior: 'instant' });
+    // A page brought back whole by the back button may still wear the season of before.
+    window.addEventListener('pageshow', (event) => { const now = kept.get('season'); if (event.persisted && season !== 'plain' && (scenes[now] ? now : monthly()) !== season) location.reload(); });
+  }
+
   // Sections below the first screen fade in as they enter the viewport.
   // Anything already on screen stays visible, so the first paint is never held back.
   const items = document.querySelectorAll('.reveal');
@@ -172,6 +186,39 @@
     window.addEventListener('pageshow', sync);
     window.addEventListener('storage', (event) => { if (event.key === PICK || event.key === null) sync(); });   // chosen in another tab, or in a page over this one
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+  }
+
+  // The season button, beside day and night: four small pictures to choose from.
+  if (toggle && scenes[season]) {
+    const petals = [0, 72, 144, 216, 288].map((turn) => `<path transform="rotate(${turn} 12 12.4)" d="M12 11.2C9.3 8.9 9 5.4 10.5 3.2l1.5 1.2 1.5-1.2C15 5.4 14.7 8.9 12 11.2z"/>`).join('');
+    const SEASONS = {
+      spring: ['Spring', 'Mar – May', petals],
+      summer: ['Summer', 'Jun – Sep', '<path d="M7.2 11.6a4.8 4.8 0 0 1 9.6 0M12 3v1.6M4.6 6.2l1.2 1.1M19.4 6.2l-1.2 1.1M3 15.6c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1M3 20c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/>'],
+      autumn: ['Autumn', 'Oct – Nov', '<path d="M12 21.5v-6M12 15.6l-5.4 1 1-2.5-4.4-3.2 2.1-.7-.8-3.1 3.1.6.9-1.5 2 2.2L12 2.8l1.5 5.6 2-2.2.9 1.5 3.1-.6-.8 3.1 2.1.7-4.4 3.2 1 2.5z"/>'],
+      winter: ['Winter', 'Dec – Feb', '<path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.6M9.7 4.6L12 6.9l2.3-2.3M9.7 19.4l2.3-2.3 2.3 2.3M4.4 10.6l3.1-.8-.8-3.1M19.6 13.4l-3.1.8.8 3.1M19.6 10.6l-3.1-.8.8-3.1M4.4 13.4l3.1.8-.8 3.1"/>'],
+    };
+    const holder = document.createElement('div'), button = document.createElement('button'), panel = document.createElement('div');
+    holder.className = 'season'; button.className = 'season-toggle'; button.type = 'button'; button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SEASONS[season][2]}</svg>`;
+    button.title = 'Seasons'; button.setAttribute('aria-label', `Season: ${SEASONS[season][0]}. Choose another`); button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-controls', 'season-panel');
+    panel.className = 'season-panel'; panel.id = 'season-panel'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Seasons');
+    panel.innerHTML = Object.entries(SEASONS).map(([name, [title, months]]) => `<button type="button" data-pick="${name}" aria-pressed="${name === season}"><i aria-hidden="true"></i><b>${title}</b><span>${name === monthly() ? '<em>Now</em>' : months}</span></button>`).join('');
+    const open = (yes) => { if (yes === panel.classList.contains('is-open')) return; panel.classList.toggle('is-open', yes); button.setAttribute('aria-expanded', String(yes)); };
+    // The pictures are fetched when a hand comes near.
+    const fetchPictures = () => panel.classList.add('is-near');
+    for (const type of ['pointerenter', 'focus', 'pointerdown']) button.addEventListener(type, fetchPictures, { once: true });
+    button.addEventListener('click', () => open(!panel.classList.contains('is-open')));
+    panel.addEventListener('click', (event) => {
+      const name = event.target.closest('[data-pick]')?.dataset.pick; if (!name) return;
+      if (name === season) { open(false); button.focus(); return; }
+      panel.querySelectorAll('[data-pick]').forEach((one) => one.setAttribute('aria-pressed', String(one.dataset.pick === name)));
+      const address = new URL(location.href); address.searchParams.set('season', name === monthly() ? 'auto' : name); kept.set('season-at', `${location.pathname} ${Math.round(window.scrollY)}`);
+      (host ? window.top : window).location.replace(address.href);           // a page over Home takes the whole window: that Home is dressed for another season
+    });
+    holder.addEventListener('click', (event) => event.stopPropagation());     // not a touch on the water behind it
+    document.addEventListener('pointerdown', (event) => { if (!holder.contains(event.target)) open(false); }, { passive: true });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && panel.classList.contains('is-open')) { open(false); button.focus(); } });
+    holder.addEventListener('focusout', (event) => { if (event.relatedTarget && !holder.contains(event.relatedTarget)) open(false); });
+    holder.append(button, panel); toggle.before(holder);
   }
 
   // Music for the season, sung by Pearlfin (music.js) once Home has loaded; nothing plays before

@@ -273,21 +273,45 @@ html.is-scrolled body::before { opacity: 1; }
 /* As on the horizon in the footer, a light travels along the edge of the bar while you read. */
 .scroll-light { position: fixed; top: 75px; left: 0; z-index: 11; width: 180px; height: 1px; margin-left: -90px; pointer-events: none; opacity: 0; transition: opacity .35s; background: linear-gradient(90deg, transparent, var(--star) 50%, transparent); }
 html.is-scrolled .scroll-light { opacity: .85; }
-.wordmark { font: 420 22px/1 var(--display); letter-spacing: -.012em; color: var(--ink); text-decoration: none; }
+.wordmark { font: 420 22px/1 var(--display); letter-spacing: -.012em; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .nav-shell nav { position: relative; display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .nav-shell nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--muted); font-size: 14.5px; letter-spacing: .003em; text-decoration: none; transition: color .25s; }
 .nav-shell nav a:hover, .nav-shell nav a.active { color: var(--ink); }
 /* A small light slides along under the links and rests on the current page. */
 .nav-glider { position: absolute; bottom: 4px; left: 0; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; pointer-events: none; background: var(--star); box-shadow: 0 0 10px 1px rgba(230, 207, 162, .55); transition: transform .5s cubic-bezier(.3, .8, .2, 1), opacity .3s; }
 html[data-theme="day"] .nav-glider { box-shadow: none; }
-.theme-toggle { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color .25s, box-shadow .25s; }
+.theme-toggle, .season-toggle { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color .25s, box-shadow .25s; }
 .theme-toggle[hidden] { display: none; }
-.theme-toggle:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.theme-toggle:focus-visible { border-radius: 50%; }
-.theme-toggle svg { grid-area: 1 / 1; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .35s, transform .5s cubic-bezier(.3, .8, .2, 1); }
+.theme-toggle:hover, .season-toggle:is(:hover, [aria-expanded="true"]) { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.theme-toggle:focus-visible, .season-toggle:focus-visible { border-radius: 50%; }
+.theme-toggle svg, .season-toggle svg { grid-area: 1 / 1; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .35s, transform .5s cubic-bezier(.3, .8, .2, 1); }
 .theme-toggle .icon-sun { opacity: 0; transform: rotate(-90deg) scale(.6); }
 html[data-theme="day"] .theme-toggle .icon-moon { opacity: 0; transform: rotate(90deg) scale(.6); }
 html[data-theme="day"] .theme-toggle .icon-sun { opacity: 1; transform: none; }
+/* Four seasons to look at, each a small picture of its own scene. */
+.season { position: relative; flex: none; margin-right: -14px; }
+html[data-season="plain"] .season { display: none; }
+.season-toggle svg { width: 19px; height: 19px; stroke-width: 1.35; }
+.season-panel {
+  position: absolute; top: calc(100% + 12px); right: -48px; display: grid; grid-template-columns: repeat(2, min(140px, 50vw - 34px)); gap: 4px; padding: 10px; border-radius: 20px;
+  background: rgba(15, 24, 39, .985); box-shadow: 0 0 0 1px var(--line), 0 26px 60px -20px rgba(2, 8, 18, .8);
+  opacity: 0; visibility: hidden; transform-origin: calc(100% - 66px) 0; transform: translateY(-6px) scale(.97); transition: opacity .18s, transform .3s var(--ease), visibility 0s .2s;
+}
+html[data-theme="day"] .season-panel { background: rgba(252, 253, 253, .985); box-shadow: 0 0 0 1px var(--line), 0 26px 60px -22px rgba(16, 40, 62, .5); }
+.season-panel.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .34s var(--ease); }
+.season-panel button { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 7px 6px; padding: 5px 5px 9px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: 400 12px/1.3 var(--sans); text-align: left; cursor: pointer; transition: background-color .2s; }
+.season-panel button:hover { background: var(--wash); }
+.season-panel button:focus-visible { border-radius: 14px; outline-offset: -2px; }
+.season-panel i { grid-column: 1 / -1; height: 82px; border-radius: 10px; background: var(--wash) 0 50% / 400% auto no-repeat; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s; }
+.season-panel.is-near i { background-image: url("./assets/seasons/night.webp"); }
+html[data-theme="day"] .season-panel.is-near i { background-image: url("./assets/seasons/day.webp"); }
+.season-panel [data-pick="summer"] i { background-position-x: 33.333%; }
+.season-panel [data-pick="autumn"] i { background-position-x: 66.667%; }
+.season-panel [data-pick="winter"] i { background-position-x: 100%; }
+.season-panel [aria-pressed="true"] i { box-shadow: 0 0 0 1.5px var(--ink); }
+.season-panel b { padding-left: 4px; font: 420 17px/1.2 var(--display); }
+.season-panel span { padding-right: 4px; color: var(--faint); }
+.season-panel em { color: var(--star); font-style: normal; font-weight: 500; }
 
 /* ---------- Buttons and small links ---------- */
 .pill {
@@ -731,11 +755,20 @@ html.is-still .avatar-orbit::after, html.is-still .hero-down i::after, html.is-s
   html[data-theme="day"] .voyage { background: linear-gradient(0deg, rgba(255, 255, 255, .92) 0, rgba(255, 255, 255, .7) 55%, rgba(255, 255, 255, .1) 78%); }
   .voyage-list { padding: 0 8px 12px; }
 }
+/* The narrowest header that still stands in one line. */
+@media (min-width: 681px) and (max-width: 790px) {
+  .nav-shell { gap: 12px; }
+  .nav-shell nav { gap: 2px; }
+  .nav-shell nav a { padding: 0 clamp(6px, calc((100vw - 681px) * .07 + 6px), 14px); }
+  .season { margin-right: -4px; }
+  .season-panel { right: -46px; }
+}
 @media (max-width: 680px) {
   html { scroll-padding-top: 24px; }
   .wrap, .nav-shell { width: calc(100% - 40px); }
-  body > header.nav-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; padding-top: 14px; gap: 0; }
+  body > header.nav-shell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; height: auto; padding-top: 14px; gap: 0; }
   body::before, .scroll-light { display: none; }
+  .season { margin-right: 10px; }
   .nav-shell nav { grid-column: 1 / -1; grid-row: 2; gap: 0; margin: 4px -20px 0; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
   .nav-shell nav::-webkit-scrollbar { display: none; }
   .nav-shell nav a { flex: none; padding: 0 12px; }
