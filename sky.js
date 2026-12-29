@@ -10,6 +10,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const random = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let n = Math.imul(seed ^ seed >>> 15, 1 | seed); n ^= n + Math.imul(n ^ n >>> 7, 61 | n); return ((n ^ n >>> 14) >>> 0) / 4294967296; };
   const isDay = () => root.dataset.theme === 'day';
+  const pond = () => root.dataset.season === 'spring' || root.dataset.season === 'autumn';      // one looks down on water then, and not up (pond.js)
 
   /* ---------- Stars ---------- */
   // The sky over Nagoya at nine this evening: catalogue stars in their true places,
@@ -187,7 +188,7 @@
   }
   const distance = (x, y, [a, b, c, d]) => { const X = c - a, Y = d - b, t = Math.min(1, Math.max(0, ((x - a) * X + (y - b) * Y) / (X * X + Y * Y || 1))); return Math.hypot(x - a - X * t, y - b - Y * t); };
   function point(event) {
-    if (isDay() || !figures.length) return;
+    if (isDay() || pond() || !figures.length) return;
     let best = null, reach = 54;
     if (!(event.target instanceof Element && event.target.closest(COVERED))) {
       const y = event.clientY + drift();
@@ -221,7 +222,7 @@
   // The catalogue is only needed at night.
   let asked = false;
   function stars() {
-    if (!sky || isDay()) return;
+    if (!sky || isDay() || pond()) return;
     if (catalogue) { paint(); return; }
     if (asked) return;
     asked = true;
@@ -238,7 +239,7 @@
   if (sky && !reduced) {
     const meteor = document.createElement('i'); meteor.className = 'meteor'; sky.append(meteor);
     const fall = () => {
-      if (!isDay() && !document.hidden && !root.classList.contains('is-still')) {
+      if (!isDay() && !pond() && !document.hidden && !root.classList.contains('is-still')) {
         meteor.style.cssText = `left:${15 + Math.random() * 75}%;top:${4 + Math.random() * 34}%;--a:${(148 + Math.random() * 22).toFixed(0)}deg`;
         meteor.classList.remove('is-falling'); void meteor.offsetWidth; meteor.classList.add('is-falling');
       }
@@ -299,7 +300,7 @@
     const line = g.createLinearGradient(0, 0, sw, 0);
     line.addColorStop(0, `rgba(${ink},0)`); line.addColorStop(.18, `rgba(${ink},.42)`); line.addColorStop(.82, `rgba(${ink},.42)`); line.addColorStop(1, `rgba(${ink},0)`);
     g.strokeStyle = line; g.beginPath(); g.moveTo(0, LINE + .5); g.lineTo(sw, LINE + .5); g.stroke();
-    // Waves, wider apart as they come closer; broken light under the marker. Winter and summer bring their own water.
+    // Waves, wider apart as they come closer; broken light under the marker. The seasons bring their own water.
     const step = 6;
     for (let i = 1; i < 17 && !frozen; i++) {
       const base = LINE + 3.2 * Math.pow(i, 1.42), amp = .5 + i * .24, k = .021 / (1 + i * .1), fade = 1 - i / 18;
@@ -340,7 +341,7 @@
     const holder = document.createElement('div');
     holder.className = 'sea'; holder.setAttribute('aria-hidden', 'true');
     sea = document.createElement('canvas'); holder.append(sea);
-    if (root.dataset.season === 'winter') {      // the goldfish spends the winter under the ice
+    if (root.dataset.season === 'winter' || pond()) {      // the goldfish is under the ice, or under what floats there
       const den = document.createElement('div'); den.className = 'stage ice-stage'; den.dataset.stage = 'goldfish'; den.dataset.fit = '1.02'; den.dataset.turn = '.5'; den.dataset.pull = '90'; holder.append(den);
     }
     g2 = sea.getContext('2d');

@@ -3,11 +3,12 @@
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Winter and summer bring their own scenes; the other months never download them.
+  // Every season brings its own scene and downloads no other. Spring and autumn share the water.
   const { season } = document.documentElement.dataset, here = document.currentScript?.src;
-  if ((season === 'winter' || season === 'summer') && document.currentScript) {
+  const scenes = { winter: 'winter', spring: 'pond', summer: 'summer', autumn: 'pond' };
+  if (scenes[season] && document.currentScript) {
     const scene = document.createElement('script');
-    scene.src = document.currentScript.src.replace('script.js', `${season}.js`);
+    scene.src = document.currentScript.src.replace('script.js', `${scenes[season]}.js`);
     document.head.append(scene);
   }
 
@@ -134,7 +135,7 @@
       toggle.setAttribute('aria-label', `Switch to ${next} mode`);
       toggle.title = `Switch to ${next} mode`;
     }
-    themeColor?.setAttribute('content', theme === 'day' ? { winter: '#b0c5d6', summer: '#4aa5e8' }[season] || '#e6eef4' : '#070c16');
+    themeColor?.setAttribute('content', theme === 'day' ? { winter: '#b0c5d6', spring: '#e2d9de', summer: '#4aa5e8', autumn: '#cdc6cb' }[season] || '#e6eef4' : '#070c16');
   };
   if (toggle) {
     applyTheme(root.dataset.theme === 'day' ? 'day' : 'night');
