@@ -224,6 +224,38 @@ html[data-season="summer"]:not([data-theme="day"]) .date-stamp { color: #ff9a4e;
 .lens b { position: absolute; top: 0; left: 0; width: 320px; height: 320px; margin: -160px; will-change: transform; background: radial-gradient(closest-side, rgba(255, 255, 250, .34), rgba(255, 252, 240, .13) 22%, rgba(255, 246, 232, .05) 48%, transparent 78%); }
 .lens i { position: absolute; top: 0; left: 0; border-radius: 50%; will-change: transform; }
 
+/* ---------- Spring and autumn ---------- */
+/* The page is water seen from above: no sky, no stars, no beam of light. pond.js paints it. */
+:is(html[data-season="spring"], html[data-season="autumn"]) .sky::before, :is(html[data-season="spring"], html[data-season="autumn"]) .sky::after,
+:is(html[data-season="spring"], html[data-season="autumn"]) .sky :is(.sky-layer, .sky-depth, .figures, .meteor) { display: none; }
+:is(html[data-season="spring"], html[data-season="autumn"]) .sea { height: 408px; }
+:is(html[data-season="spring"], html[data-season="autumn"]) .sea::before { display: none; }
+:is(html[data-season="spring"], html[data-season="autumn"]) .sea > canvas { position: absolute; top: 0; left: 0; }
+.pond-water { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
+.pond-floats { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.4s ease .1s; }
+.pond-water.is-ready, .pond-floats.is-ready { opacity: 1; }
+html[data-season="spring"][data-theme="day"] {
+  --paper: #e6eeee; --ink: #14242c; --muted: #34464e; --faint: #3f525a; --caption: #3c4f57; --star: #8e2f4a; --accent: #1f5068;
+  --line: rgba(24, 58, 70, .17); --line-strong: rgba(24, 58, 70, .34);
+  --lift: 0 1px 2px rgba(24, 58, 70, .05), 0 20px 40px -28px rgba(24, 58, 70, .42);
+}
+html[data-season="spring"][data-theme="day"] body { background: #c9d8da; }
+html[data-season="spring"][data-theme="day"] .sky { background: linear-gradient(180deg, #dfe9ea 0%, #d3e0e1 40%, #c3d4d6 75%, #b5c9cc 100%); }
+html[data-season="spring"][data-theme="day"] body::before { background: rgba(222, 226, 229, .76); }
+html[data-season="spring"]:not([data-theme="day"]) .sky { background: linear-gradient(180deg, #0b1a2b 0%, #0a1726 35%, #081320 75%, #060f1a 100%); }
+html[data-season="spring"]:not([data-theme="day"]) .nav-shell nav a:not(.active, :hover) { color: #bccad9; }      /* the moon shines behind them */
+html[data-season="autumn"][data-theme="day"] {
+  --paper: #e6edf0; --ink: #14212c; --muted: #33444f; --faint: #3d4e5a; --caption: #394b57; --star: #8f2a1b; --accent: #1f4c69;
+  --line: rgba(24, 50, 70, .18); --line-strong: rgba(24, 50, 70, .35);
+  --lift: 0 1px 2px rgba(24, 50, 70, .05), 0 20px 40px -28px rgba(24, 50, 70, .45);
+}
+html[data-season="autumn"][data-theme="day"] body { background: #bccdd6; }
+html[data-season="autumn"][data-theme="day"] .sky { background: linear-gradient(180deg, #d9e4ea 0%, #cddbe2 40%, #bccdd6 75%, #aabfca 100%); }
+html[data-season="autumn"][data-theme="day"] body::before { background: rgba(212, 217, 222, .78); }
+html[data-season="autumn"]:not([data-theme="day"]) .sky { background: linear-gradient(180deg, #0a1420 0%, #08111b 40%, #050b13 100%); }
+html[data-season="autumn"][data-theme="day"] .nav-shell nav a:not(.active, :hover) { color: #22303b; }      /* over the red of the maples */
+:is(html[data-season="spring"], html[data-season="autumn"])[data-theme="day"] .footer, :is(html[data-season="spring"], html[data-season="autumn"])[data-theme="day"] .footer a { color: #2b3b45; }
+
 /* ---------- Header ---------- */
 .nav-shell {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px;
