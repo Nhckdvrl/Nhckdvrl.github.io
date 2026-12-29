@@ -542,7 +542,7 @@
   }
 
   /* ---------- One loop for everything that moves ---------- */
-  let raf = 0, timer = 0, last = 0, brisk = false, trial = 50, slow = 0, painted = 0, dusked = -1e9, dimmed = '1', heaven = null, strand = null, show = null;
+  let raf = 0, timer = 0, last = 0, brisk = false, trial = 50, painted = 0, dusked = -1e9, dimmed = '1', heaven = null, strand = null, show = null;
   // Clouds pass before the sun: about two minutes from glare to shade and back.
   const shine = (t) => clamp(.80 + .30 * Math.sin(t / 97 * 6.2832 + .9) + .12 * Math.sin(t / 31 * 6.2832) + .05 * Math.sin(t / 11 * 6.2832 + 2), .34, 1.16);
   // On summer evenings the west stays light until about eight, and grows light again before six.
@@ -572,8 +572,20 @@
     if (flash) { flash.age += dt; for (const [at, power] of flash.beats) if (flash.age > at) s.storm[flash.which] += power * Math.exp(-(flash.age - at) * 7); if (flash.age > 1.8) flash = null; }
   }
   function drop(x, y, force) { s.drops[s.next] = [x, y, 0, force]; s.next = (s.next + 1) % s.drops.length; s.rings = true; wake(); }
+  // Fewer pixels where a machine is slow. If even the fewest do not help (a browser that allows only
+  // thirty pictures a second, as phones do to save power), the pixels come back and stay.
+  const pace = { sum: 0, n: 0, first: 0, done: false };
+  function judge(gone) {
+    if (pace.done || gone > .4) return;
+    pace.sum += gone; if (++pace.n < 40) return;
+    const mean = pace.sum / pace.n; pace.sum = pace.n = 0;
+    if (mean < .027) { pace.first = 0; return; }
+    pace.first ||= mean;
+    if (s.quality > .45) s.quality *= .75; else { pace.done = true; if (mean > pace.first * .88) s.quality = 1; }
+  }
   function frame(now) {
     raf = 0; if (document.hidden) return;
+    if (brisk && now - last < 12) { raf = requestAnimationFrame(frame); return; }      // sixty a second are plenty on faster screens too
     const gone = (now - last) / 1000 || .016, dt = Math.min(.1, gone), quiet = still(), day = isDay(), moving = window.scrollY !== at.scroll; last = now;
     if (stale || moving) measure();
     if (!quiet) { s.time += dt; s.trail += dt / 58; if (s.trail > 2.6) s.trail = -.35; if (s.rings) { s.rings = false; for (const d of s.drops) { d[2] += dt; if (d[2] > 3.4) d[3] = 0; if (d[3] > 0) s.rings = true; } } }
@@ -583,7 +595,7 @@
     if (now - dusked > 30000) { dusked = now; s.dusk = evening(); }
     aim(); if (!day) evenings(dt, quiet); show?.draw(day ? 99 : dt);
     // On a slow machine: fewer pixels rather than fewer frames.
-    if (brisk) { slow = gone > .030 ? slow + 1 : Math.max(0, slow - 1); trial -= 1; if (slow > 24 && s.quality > .4) { s.quality *= .75; slow = 0; trial = 50; } }
+    if (brisk) { trial -= 1; const was = s.quality; judge(gone); if (s.quality !== was) trial = 50; }
     // Clouds drift slowly: fifteen pictures a second are enough, fewer while someone reads, more when something stirs them.
     const stirred = s.rings || s.burst[2] > .01 || s.hush > 0 || s.storm[0] + s.storm[1] > .01 || s.light > 1.3, ashore = Boolean(strand) && at.sea < at.H;
     if (quiet ? !soft || !painted || !moving || ashore : stirred || now - painted > (moving ? 30 : s.calm > .9 ? 110 : 62)) { if (heaven?.draw()) painted = now; }

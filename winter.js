@@ -509,6 +509,7 @@
     clearing();
   }
   function frame(now) {
+    if (now - last < 12) { raf = requestAnimationFrame(frame); return; }      // sixty a second are plenty on faster screens too
     raf = 0; spare = 1;
     const dt = Math.min(.05, (now - last) / 1000 || .016), day = isDay(); last = now;
     const t = (now - began) / 1000 + 6;
