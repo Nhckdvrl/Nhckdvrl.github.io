@@ -66,8 +66,8 @@
 #ifdef SPRING
     // blossoms on the bank, upside down: soft clouds of them
     vec2 w = u + b * vec2(46., 64.);
-    float m = smoothstep(.46, .74, fbm(w / vec2(236., 150.) + 21.3) + .40 * smoothstep(330., -40., w.y) - .10 * bank * exp(-pow((w.x - view.x * .39) / 330., 2.))) * smoothstep(400., 110., w.y);
-    float tuft = .96 + .16 * (fbm(w / 38. + 5.) - .5);
+    float m = w.y > 400. ? 0. : smoothstep(.46, .74, fbm(w / vec2(236., 150.) + 21.3) + .40 * smoothstep(330., -40., w.y) - .10 * bank * exp(-pow((w.x - view.x * .39) / 330., 2.))) * smoothstep(400., 110., w.y);
+    float tuft = m > 0. ? .96 + .16 * (fbm(w / 38. + 5.) - .5) : 1.;
     if (night < .5) {
       c = stops(vec3(.875, .914, .918), vec3(.827, .878, .882), vec3(.765, .831, .839), vec3(.710, .788, .800), .4, .75, v);
       c = mix(c, vec3(.953, .812, .847) * tuft, m * .62);
@@ -75,6 +75,7 @@
       c = stops(vec3(.043, .102, .169), vec3(.039, .090, .149), vec3(.031, .075, .125), vec3(.024, .059, .102), .35, .75, v);
       c = mix(c, vec3(.435, .392, .502) * tuft, m * .30);
       // the moon in the water, its light broken by the ripples further down
+      if (u.y < 1000.) {
       vec2 o = vec2(view.x * .785, 132.); float way = p.x - o.x;
       float wob = b.x * 150. + 30. * (noise4(vec2(3., u.y / 19. - time * .05)).x - .5) * smoothstep(150., 420., u.y), beam = exp(-pow((way + wob) / (30. + u.y * .055), 2.));
       float broken = smoothstep(.36, .66, noise4(vec2(p.x / 150. + time * .02, u.y / 8.2 - time * .10)).x * .72 + .28 * noise4(vec2(p.x / 60., u.y / 4.1 + time * .16)).y);
@@ -82,16 +83,20 @@
       float edge = b.x * 9. + 4.6 * (noise4(vec2(1., u.y / 5.5 - time * .12)).z - .5) * smoothstep(118., 166., u.y), away = length(vec2(way + edge, (u.y - o.y) * 1.02 + b.y * 9.));
       float disk = smoothstep(38.6, 36., away), halo = exp(-pow(length(vec2(way, u.y - o.y)) / 150., 1.3));
       c = 1. - (1. - c) * (1. - vec3(.561, .690, .800) * halo * .30);
-      c = 1. - (1. - c) * (1. - vec3(.875, .914, .941) * max(disk * (.80 + .16 * fbm(p / 26.)), lane * .42));
+      c = 1. - (1. - c) * (1. - vec3(.875, .914, .941) * max(disk > 0. ? disk * (.80 + .16 * fbm(p / 26.)) : 0., lane * .42));
+      }
     }
     float glint = mix(.105, .045, night), shade = mix(.035, .016, night); vec3 shine = night > .5 ? vec3(.369, .525, .651) : vec3(1.);
 #else
     // maples on the bank, upside down: long soft hangings of colour
     vec2 w = u + b * vec2(60., 150.); float at = w.x / view.x;
     float reach = (72. + 265. * (1. - smoothstep(0., .36, at)) + 540. * pow(smoothstep(.50, 1.04, at), 1.15)) * (.75 + .5 * noise4(vec2(w.x / 130., 12.)).x) * bank;
-    float crown = fbm(w / vec2(120., 180.) + 21.), fine = fbm(w / vec2(27., 62.) + 4.);
-    float m = smoothstep(1.16, .16, w.y / max(reach, 1.) + .78 * (crown - .5) + .16 * (fine - .5)) * smoothstep(-100., 110., u.y);
-    float hue = smoothstep(.30, .72, noise4(w / vec2(230., 270.) + 33.).x * .8 + .2 * crown);
+    float crown = 0., fine = 0., m = 0., hue = 0.;
+    if (w.y < reach * 1.64) {
+    crown = fbm(w / vec2(120., 180.) + 21.); fine = fbm(w / vec2(27., 62.) + 4.);
+    m = smoothstep(1.16, .16, w.y / max(reach, 1.) + .78 * (crown - .5) + .16 * (fine - .5)) * smoothstep(-100., 110., u.y);
+    hue = smoothstep(.30, .72, noise4(w / vec2(230., 270.) + 33.).x * .8 + .2 * crown);
+    }
     if (night < .5) {
       c = stops(vec3(.851, .894, .918), vec3(.804, .859, .886), vec3(.737, .804, .839), vec3(.667, .749, .792), .4, .75, v);
       c = mix(c, stops(vec3(.760, .250, .250), vec3(.820, .325, .270), vec3(.865, .420, .315), vec3(.885, .490, .360), .4, .75, hue) * (.86 + .30 * fine), m * .50);
@@ -107,7 +112,7 @@
 #endif
     c += shine * smoothstep(.05, .95, -g.y * 2.) * glint - smoothstep(.05, .95, g.y * 2.) * shade;
     c += r.z > 0. ? shine * r.z * mix(.125, .115, night) : vec3(r.z * mix(.065, .026, night));
-    c += (texelFetch(grain, ivec2(gl_FragCoord.xy) & 255, 0).x - .5) / 200.;      // hides the steps between so few tones
+    c += vec3(.012, .014, .016) * night + (texelFetch(grain, ivec2(gl_FragCoord.xy) & 255, 0).x - .5) / 200.;      // hides the steps between so few tones
     color = vec4(c, 1.);
   }`;
 
@@ -188,7 +193,7 @@
     const canvas = document.createElement('canvas'); canvas.className = 'pond-water';
     const gl = context(canvas, false); if (!gl) return null;
     if (software(gl)) { soft = true; s.quality = .6; }
-    let u = null, W = 0, H = 0, q = 0, dpr = 1;
+    let u = null, W = 0, H = 0, q = 0, dpr = 1, lit = null;
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     let seed = 90121; const table = new Uint8Array(256 * 256 * 4); for (let i = 0; i < table.length; i++) { seed = Math.imul(seed ^ seed >>> 15, 1 | seed) + 0x6D2B79F5 | 0; table[i] = (seed ^ seed >>> 13) >>> 24; }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, table);
@@ -199,12 +204,13 @@
     return {
       draw() {
         if (!u) return false;
-        if (W !== at.W || H !== at.H || q !== s.quality) {      // soft edges only: one pixel for one is enough
-          W = at.W; H = at.H; q = s.quality; dpr = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1.5e6 / (W * H))) * q;
+        const day = isDay();
+        if (W !== at.W || H !== at.H || q !== s.quality || lit !== day) {      // by day there are soft edges only; the moon and the stars want more
+          W = at.W; H = at.H; q = s.quality; lit = day; dpr = Math.min(window.devicePixelRatio || 1, day ? .8 : 1.25, Math.sqrt(1.5e6 / (W * H))) * q;
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
         }
         gl.uniform2f(u('view'), W, H); gl.uniform1f(u('dpr'), dpr); gl.uniform1f(u('time'), s.time); gl.uniform1f(u('slide'), Math.min(at.scroll * .5, 1600)); gl.uniform1f(u('bank'), home);
-        gl.uniform1f(u('night'), isDay() ? 0 : 1); gl.uniform1f(u('rings'), s.rings ? 1 : 0); if (s.rings) gl.uniform4fv(u('drops'), spread());
+        gl.uniform1f(u('night'), day ? 0 : 1); gl.uniform1f(u('rings'), s.rings ? 1 : 0); if (s.rings) gl.uniform4fv(u('drops'), spread());
         gl.drawArrays(gl.TRIANGLES, 0, 3); canvas.classList.add('is-ready'); return true;
       },
     };
@@ -309,7 +315,7 @@
   function floating() {
     const canvas = document.createElement('canvas'); canvas.className = 'pond-floats'; canvas.setAttribute('aria-hidden', 'true');
     const gl = context(canvas, true); if (!gl) return null;
-    let u = null, hung = false, W = 0, H = 0, q = 0;
+    let u = null, hung = false, W = 0, H = 0, q = 0, bare = false;
     const NUM = 12, data = new Float32Array((MAX >> 1) * NUM), buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
     for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, NUM * 4, i * 16); gl.vertexAttribDivisor(i, 1); }
@@ -329,7 +335,7 @@
       draw(dt) {
         if (!u || !hung || !plan) return false;
         if (W !== at.W || H !== at.H || q !== s.quality) {
-          W = at.W; H = at.H; q = s.quality; const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (W * H))) * (q < .8 ? .75 : 1);
+          W = at.W; H = at.H; q = s.quality; const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.9e6 / (W * H))) * (q < .8 ? .75 : 1);
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
         }
         let n = 0; const t = things, end = count, room = (MAX >> 1) - 40, { scroll } = at;
@@ -345,7 +351,10 @@
           const height = f.landed ? 0 : 1 - f.age / f.last, swing = Math.sin(f.age * (spring ? 1.5 : 1.9) + f.phase) * Math.min(1, height * 2.4) * (spring ? 22 : 34), tilt = Math.cos(f.age * (spring ? 1.5 : 1.9) + f.phase) * Math.min(1, height * 3), was = f.o[TX];
           f.o[TX] = was * (1 - .42 * tilt * tilt); put(n++, f.o, 0, f.o[X] + swing, y, height, Math.min(1, f.age * .9, (f.last + f.stay - f.age) / 6)); f.o[TX] = was;
         }
-        gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return true;
+        // With nothing on the screen there is no layer for the browser to put on top of the page.
+        if (!n) { if (!bare) { bare = true; canvas.style.visibility = 'hidden'; } return true; }
+        if (bare) { bare = false; canvas.style.visibility = ''; }
+        gl.clear(gl.COLOR_BUFFER_BIT);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * NUM);
         const day = isDay();
         gl.uniform2f(u('view'), W, H); gl.uniform1f(u('time'), s.time); gl.uniform1f(u('scroll'), scroll); gl.uniform1f(u('night'), day ? 0 : 1); gl.uniform1f(u('sway'), spring ? 8 : 2.2);
@@ -392,23 +401,37 @@
   }
 
   /* ---------- Frames ---------- */
-  let water = null, floats = null, raf = 0, timer = 0, last = 0, painted = 0, slow = 0, drawn = null, odd = false, held = 0;
+  let water = null, floats = null, raf = 0, last = 0, painted = 0, floated = 0, drawn = null, held = 0;
+  // Fewer pixels where a machine is slow. If even the fewest do not help (a browser that allows only
+  // thirty pictures a second, as phones do to save power), the pixels come back and stay.
+  const pace = { sum: 0, n: 0, first: 0, done: false };
+  function judge(gone) {
+    if (pace.done || gone > .4) return;
+    pace.sum += gone; if (++pace.n < 40) return;
+    const mean = pace.sum / pace.n; pace.sum = pace.n = 0;
+    if (mean < .027) { pace.first = 0; return; }
+    pace.first ||= mean;
+    if (s.quality > .45) s.quality *= .75; else { pace.done = true; if (mean > pace.first * .88) s.quality = 1; }
+  }
   function frame(now) {
     raf = 0; if (document.hidden) return;
+    if (now - last < 12) { next(); return; }                   // sixty a second are plenty on faster screens too
     const gone = (now - last) / 1000 || .016, dt = Math.min(.05, gone), quiet = still(), moving = window.scrollY !== at.scroll; last = now;
     if (stale || moving) measure();
     if (!quiet) {
       s.time += dt; hand.vx *= Math.exp(-7 * dt); hand.vy *= Math.exp(-7 * dt); hand.live *= Math.exp(-1.1 * dt); if (plan) drift(dt);
-      if (s.rings) { s.rings = false; for (const d of s.drops) { d[2] += dt; if (d[2] > 4.6) d[3] = 0; if (d[3] > 0) s.rings = true; } }
-      // On a slow machine: fewer pixels rather than fewer frames.
-      slow = gone > .030 && gone < .4 ? slow + 1 : Math.max(0, slow - 1); if (slow > 26 && s.quality > .4) { s.quality *= .75; slow = 0; }
+      if (s.rings) { s.rings = false; for (const d of s.drops) { d[2] += dt; if (d[3] * Math.exp(-.92 * d[2]) < .03) d[3] = 0; if (d[3] > 0) s.rings = true; } }
+      judge(gone);
     }
-    // The water moves slowly: some fifteen pictures a second are enough, more while rings cross it.
-    const theme = root.dataset.theme;
-    if (drawn !== theme || (quiet ? moving && !soft || painted < 2 || !water.drawnAt || water.drawnAt !== at.W * 1e4 + at.H : now - painted > (s.rings || moving ? 30 : 62))) { if (water.draw()) { painted = now; water.drawnAt = at.W * 1e4 + at.H; } }
-    // While all of it only rocks a little, every second picture will do.
-    const lively = quiet || moving || drawn !== theme || s.rings || hand.live > .04 || air.some((one) => !one.landed); odd = !odd; held += quiet ? 0 : dt;
-    if (lively || odd) { floats.draw(held); held = 0; } if (painted) drawn = theme;
+    // Every new picture makes the browser put the whole screen together again. So both layers keep one
+    // beat: at full speed under a hand or a scroll, half of it while something falls, a third at rest.
+    const theme = root.dataset.theme, turned = drawn !== theme, size = at.W * 1e4 + at.H; held += quiet ? 0 : dt;
+    const beat = quiet || moving || turned || hand.live > .3 ? 0 : s.rings || air.some((one) => !one.landed) ? 28 : 44;
+    if (now - floated >= beat) {
+      const wet = moving || s.rings ? 28 : at.scroll > at.H ? 120 : 60;                       // the water itself moves slowly, and further down there is little to see in it
+      if (turned || (quiet ? moving && !soft || painted < 2 || water.drawnAt !== size : now - painted >= wet)) { if (water.draw()) { painted = now; water.drawnAt = size; } }
+      floats.draw(held); held = 0; floated = now; if (painted) drawn = theme;
+    }
     if (!quiet) next();
   }
   function next() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }

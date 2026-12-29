@@ -151,7 +151,7 @@
   precision highp float;
   attribute vec4 a, b; attribute vec2 ai, bi; attribute vec4 seed;
   uniform float kindA, kindB, morph, form, time, beat, bend, day, dpr, scale, burst, alpha, travel;
-  uniform vec2 view, center, pointer, look; uniform float turn, summer;
+  uniform vec2 view, center, pointer, look; uniform float turn, summer, snug;
   varying vec4 color;
   const float TAU = 6.2831853;
   mat2 rot(float r) { float c = cos(r), s = sin(r); return mat2(c, s, -s, c); }
@@ -333,6 +333,7 @@
     float al = clamp(glow * (tint > .5 && tint < 1.5 ? mix(1.55, 1., day) : 1.), .0, 1.7) * mix(.44, .62, day) * alpha * mix(.5, 1., arrive);
     al *= (1. + near * .8) * mix(.5, 1., smoothstep(110., 330., scale));
     if (tint > 2.5) al *= day;
+    if (loose > .5) { vec2 off = abs(px - center) / scale; al *= 1. - snug * smoothstep(.84, .98, max(off.x, off.y)); }
     if (summer > .5) al *= mix(.92, 1.42, day);
     color = vec4(mix(nightC, dayC, day), al);
   }`;
@@ -372,7 +373,7 @@
     // The points are worked out in a task of their own.
     window.setTimeout(() => { bufferFor(wanted); ready = true; wake(); }, 0);
   };
-  const names = ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel', 'summer'];
+  const names = ['kindA', 'kindB', 'morph', 'form', 'time', 'beat', 'bend', 'day', 'dpr', 'scale', 'burst', 'alpha', 'view', 'center', 'pointer', 'look', 'turn', 'travel', 'summer', 'snug'];
   const seeds = new Float32Array(COUNT * 4), srng = random(7);
   for (let i = 0; i < seeds.length; i++) seeds[i] = srng();
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -404,7 +405,7 @@
   let form = paused ? 1 : 0, time = 12, beat = 9, burst = 0, last = 0, raf = 0;
   const pointer = { x: -9999, y: -9999, tx: 0, ty: 0 };
   const body = { x: 0, y: 0, vx: 0, vy: 0, scale: 0, turn: 0, bend: .3, lx: 0, ly: 0, alpha: 1, placed: false };
-  let rush = 0, quality = 1, slow = 0;
+  let rush = 0, quality = 1, slow = 0, snug = 0;
   // On a summer night a firework comes first; the creature gathers from what falls out of it.
   let waits = !paused && root.dataset.season === 'summer' && root.dataset.theme !== 'day' && !store.get('summer-opened');
   if (root.dataset.season === 'summer') {
@@ -421,13 +422,14 @@
   // The canvas covers the creature, not the screen. Only while its points fly together, or scatter, is it larger.
   const zone = { x: 0, y: 0, w: 0, h: 0, cw: 0, ch: 0 };
   function cover() {
-    const whole = form < 1 || burst > 0, half = body.scale * 1.46 + 44;
+    // At rest the goldfish needs little more than its own outline: its furthest dust fades first (snug), then the canvas closes in.
+    const whole = form < 1 || burst > 0, close = !whole && snug >= 1, half = body.scale * (close ? 1 : 1.46) + 44, unit = close ? 16 : 96;
     const l = whole ? 0 : Math.max(0, Math.floor(body.x - half)), t = whole ? 0 : Math.max(0, Math.floor(body.y - half));
     const w = (whole ? width : Math.min(width, Math.ceil(body.x + half))) - l, h = (whole ? height : Math.min(height, Math.ceil(body.y + half))) - t;
     if (w < 8 || h < 8) return false;
     // Rounded up, and kept while it still fits, so that it is not allocated anew all the time.
-    if (w > zone.cw || h > zone.ch || w * h * 1.7 < zone.cw * zone.ch) {
-      zone.cw = Math.min(width, Math.ceil(w / 96) * 96); zone.ch = Math.min(height, Math.ceil(h / 96) * 96);
+    if (w > zone.cw || h > zone.ch || w * h * (close ? 1.2 : 1.7) < zone.cw * zone.ch) {
+      zone.cw = Math.min(width, Math.ceil(w / unit) * unit); zone.ch = Math.min(height, Math.ceil(h / unit) * unit);
       canvas.width = Math.round(zone.cw * dpr); canvas.height = Math.round(zone.ch * dpr); canvas.style.width = `${zone.cw}px`; canvas.style.height = `${zone.ch}px`;
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
@@ -489,6 +491,8 @@
     }
     form = paused ? 1 : waits || !ready ? 0 : Math.min(1, form + dt / 2.6);
     burst = Math.max(0, burst - dt * (.35 + burst * 1.5));
+    const easy = form >= 1 && burst === 0 && !next && current === 'goldfish' && (paused || rush < .3 && Math.hypot(body.vx, body.vy) < 240);
+    snug = easy ? (paused ? 1 : Math.min(1, snug + dt / 1.2)) : 0;
     return rect.bottom > -height * .6 && rect.top < height * 1.6;
   }
 
@@ -505,7 +509,7 @@
     gl.uniform1f(uniform.burst, burst * burst * (3 - 2 * burst)); const share = Math.min(1, .5 + Math.max(0, body.scale - 120) / 300); gl.uniform1f(uniform.alpha, body.alpha * (1 + (1 - share) * .55));
     gl.uniform2f(uniform.view, zone.cw, zone.ch); gl.uniform2f(uniform.center, body.x - zone.x, body.y - zone.y);
     gl.uniform2f(uniform.pointer, pointer.x - zone.x, pointer.y - zone.y); gl.uniform2f(uniform.look, body.lx, body.ly);
-    gl.uniform1f(uniform.turn, body.turn); gl.uniform1f(uniform.travel, rush);
+    gl.uniform1f(uniform.turn, body.turn); gl.uniform1f(uniform.travel, rush); gl.uniform1f(uniform.snug, snug);
     // Shuffled, so any prefix keeps the shape. A small creature needs fewer points, each a little stronger.
     gl.drawArrays(gl.POINTS, 0, Math.round(COUNT * quality * share));
     return true;
@@ -515,6 +519,7 @@
   function frame(now) {
     raf = 0;
     if (document.hidden) return;
+    if (last && now - last < 12 && window.scrollY === drawnAt) { request(); return; }      // sixty a second are plenty on faster screens too
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
     // On slow machines draw fewer particles rather than dropping frames.
     slow = last && now - last > 34 ? slow + 1 : Math.max(0, slow - 2);

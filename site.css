@@ -231,6 +231,8 @@ html[data-season="summer"]:not([data-theme="day"]) .date-stamp { color: #ff9a4e;
 :is(html[data-season="spring"], html[data-season="autumn"]) .sea { height: 408px; }
 :is(html[data-season="spring"], html[data-season="autumn"]) .sea::before { display: none; }
 :is(html[data-season="spring"], html[data-season="autumn"]) .sea > canvas { position: absolute; top: 0; left: 0; }
+/* Their water brings its own grain, so the layer of it over the whole screen is not needed. */
+:is(html[data-season="spring"], html[data-season="autumn"], html[data-season="summer"][data-theme="day"]) body::after { display: none; }
 .pond-water { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
 .pond-floats { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.4s ease .1s; }
 .pond-water.is-ready, .pond-floats.is-ready { opacity: 1; }
