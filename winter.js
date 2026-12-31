@@ -2,7 +2,8 @@
    By day it snows: the fall swells from a light snow to a heavy one and back, and in the
    lulls the sun comes through. By night the last flakes fall, the clouds part and only then
    the stars come out: snow in the air and stars are never on the screen together. What has
-   settled stays, on the name, on the edges of things and on the frozen lake in the footer. */
+   settled stays, on the name, on the edges of things and on the frozen lake in the footer.
+   Hold still under the open sky, and a snowflake comes down to the hand. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -539,8 +540,80 @@
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   // At night the stars wait from the start, not from the moment the snow is ready.
   if (!isDay() && !still() && !session.get('snow-cleared')) root.classList.add('is-clearing');
+  /* ---------- A crystal for the hand ---------- */
+  // Grown while the page is idle, on a hexagonal lattice after C. A. Reiter's model (see assets/snow).
+  // The air it falls through changes on the way down, so each has a shape of its own.
+  function* grow(rng) {
+    const R = 62, N = 2 * R + 5, mid = R + 2, near = [1, -1, N, -N, N - 1, 1 - N], cells = [], rim = [];
+    const away = (i) => { const r = Math.floor(i / N) - mid, q = i % N - mid; return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)); };
+    for (let i = 0; i < N * N; i++) { const d = away(i); if (d <= R) cells.push(i); else if (d === R + 1) rim.push(i); }
+    cells.sort((p, q) => away(p) - away(q));
+    const damp = .35 + rng() * .24, air = Array.from({ length: 9 }, () => 10 ** (rng() < .45 ? -4 + rng() * 1.2 : -2.9 + rng() * 1.1));
+    let a = new Float32Array(N * N).fill(damp), b = new Float32Array(N * N).fill(damp), far = 0; const ice = new Float32Array(N * N), wet = new Uint8Array(N * N);
+    const freeze = (i) => { ice[i] = 1; wet[i] = 1; for (const d of near) wet[i + d] = 1; far = Math.max(far, away(i)); };
+    a[mid * N + mid] = 1; freeze(mid * N + mid);
+    for (let step = 0; far < R - 5 && step < 2400; step++) {
+      const more = air[Math.min(8, Math.floor(far / R * 9))], edge = Math.min(R, far + 14), until = 3 * edge * (edge + 1) + 1;      // further out the air has not noticed yet
+      for (let k = 0; k < until; k++) { const i = cells[k], w = wet[i], u = w ? 0 : a[i]; let sum = 0; for (let n = 0; n < 6; n++) { const j = i + near[n]; if (!wet[j]) sum += a[j]; } b[i] = u + .5 * (sum / 6 - u) + (w ? a[i] + more : 0); }
+      for (let k = 0; k < until; k++) { const i = cells[k]; if (!ice[i] && b[i] >= 1) freeze(i); }
+      [a, b] = [b, a]; if (step % 4 === 3) yield;
+    }
+    // Drawn as clear ice: a rounded relief, bright where it faces the light and blue where it turns away.
+    const soften = (from) => { const to = new Float32Array(N * N); for (const i of cells) { let sum = from[i] * 3; for (const d of near) sum += from[i + d]; to[i] = sum / 9; } return to; };
+    const thick = soften(soften(a.map((v, i) => (ice[i] ? Math.min(1.3, Math.max(0, v - 1)) : 0)))), body = soften(ice); yield;
+    const canvas = document.createElement('canvas'), S = canvas.width = canvas.height = Math.round(116 * Math.min(2, window.devicePixelRatio || 1)), g = canvas.getContext('2d'), out = g.createImageData(S, S), turn = rng() * 1.05, c = Math.cos(turn), z = Math.sin(turn);
+    const ease = (p, q, v) => { const t = Math.min(1, Math.max(0, (v - p) / (q - p))); return t * t * (3 - 2 * t); }, H = new Float32Array(S * S), K = new Float32Array(S * S), T = new Float32Array(S * S);
+    const read = (field, q, r) => { const i = Math.floor(q), j = Math.floor(r), f = q - i, h = r - j, at = j * N + i; return (field[at] * (1 - f) + field[at + 1] * f) * (1 - h) + (field[at + N] * (1 - f) + field[at + N + 1] * f) * h; };
+    for (let y = 0; y < S; y++) { for (let x = 0; x < S; x++) {
+      const u = (x / S * 2 - 1) * 1.04 * R * .95, v = (y / S * 2 - 1) * 1.04 * R * .95, X = u * c + v * z, r = (v * c - u * z) / .8660254, q = X - r / 2; if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) > R) continue;
+      const i = y * S + x; K[i] = read(body, q + mid, r + mid); T[i] = read(thick, q + mid, r + mid); H[i] = ease(.28, .92, K[i]) * .62 + T[i] * .75;
+    } if (y % 24 === 23) yield; }
+    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {
+      const i = y * S + x, al = ease(.36, .58, K[i]); if (!al) continue;
+      const light = ((H[i + 1] - H[i - 1]) * .62 + (H[i + S] - H[i - S]) * .78) * S / 26, hi = ease(.05, .75, light), lo = ease(.05, .75, -light) * .62, o = i * 4;
+      const tone = (p, d) => ((p * (1 - lo) + d * lo) * (1 - hi) + hi) * 255;
+      out.data[o] = tone(.88, .30); out.data[o + 1] = tone(.94, .44); out.data[o + 2] = tone(.99, .60); out.data[o + 3] = al * Math.min(.97, .32 + .30 * Math.min(1, T[i]) + hi * .70 + lo * .64 + .18 * Math.exp(-(((K[i] - .48) / .1) ** 2))) * 255;
+    }
+    g.putImageData(out, 0, 0); return canvas;
+  }
+  function catching() {
+    const COVERED = 'a, button, input, summary, p, h1, h2, h3, li, img, figure, .card, .pet-dock, .season-panel';
+    let next = null, growing = false, wanted = false, held = null, timer = 0, x = 0, y = 0, from = [0, 0];
+    const prepare = () => {
+      if (growing || next || !isDay()) return; growing = true; const work = grow(Math.random);
+      const go = (rest) => { if (document.hidden) { window.setTimeout(go, 1500); return; } const until = performance.now() + Math.min(7, Math.max(3, rest?.timeRemaining?.() ?? 5)); do { const one = work.next(); if (one.done) { next = one.value; growing = false; if (wanted) { wanted = false; come(); } return; } } while (performance.now() < until); idle(go); };
+      idle(go);
+    };
+    const lose = (blown) => {
+      window.clearTimeout(timer); if (!held) return; const { box, flake, coming } = held; held = null; root.style.cursor = '';
+      if (blown) { coming.cancel(); const [dx, dy] = blown; box.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${dx * 5}px, ${dy * 5 + 60}px) rotate(${dx > 0 ? 90 : -90}deg) scale(.5)` }], { duration: 620, easing: 'cubic-bezier(.2, .6, .4, 1)', fill: 'forwards' }).finished.then(() => box.remove(), () => box.remove()); return; }
+      // It melts in the warmth of the hand and leaves a drop, for a moment.
+      const drop = document.createElement('i'); box.append(drop);
+      flake.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: .7, transform: 'scale(.86)', filter: 'blur(.4px)', offset: .5 }, { opacity: 0, transform: 'scale(.34)', filter: 'blur(2px)' }], { duration: 1700, easing: 'ease-in', fill: 'forwards' });
+      drop.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'none', offset: .5 }, { opacity: 1, transform: 'none', offset: .72 }, { opacity: 0, transform: 'translateY(26px) scale(.8, 1.15)' }], { duration: 3000, delay: 500, easing: 'ease-in-out', fill: 'both' }).finished.then(() => box.remove(), () => box.remove());
+    };
+    const come = () => {
+      if (held || !isDay() || still() || busy()) return; if (!next) { wanted = true; prepare(); return; }      // it comes as soon as it has grown
+      if (document.elementFromPoint(x, y)?.closest(COVERED)) return;
+      const box = document.createElement('div'); box.className = 'in-hand'; box.setAttribute('aria-hidden', 'true'); box.style.left = `${x}px`; box.style.top = `${y}px`; const flake = next; next = null; box.append(flake); document.body.append(box); from = [x, y];
+      const coming = flake.animate([{ opacity: 0, transform: 'translate(-84px, -210px) rotate(-120deg) scale(.08)' }, { opacity: 1, transform: 'translate(-20px, -112px) rotate(-64deg) scale(.24)', offset: .42 }, { opacity: 1, transform: 'translate(-26px, -34px) rotate(-22deg) scale(.66)', offset: .76 }, { opacity: 1, transform: 'none' }], { duration: 2300, easing: 'cubic-bezier(.3, .1, .3, 1)' });
+      const mine = held = { box, flake, coming }; coming.finished.then(() => { if (held !== mine) return; root.style.cursor = 'none'; timer = window.setTimeout(lose, 5200); }, () => {}); quietly(prepare, 1200);
+    };
+    const wait = (ms) => { window.clearTimeout(timer); timer = window.setTimeout(come, ms); };
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return; const dx = event.clientX - x, dy = event.clientY - y; x = event.clientX; y = event.clientY;
+      if (held) { if (Math.hypot(x - from[0], y - from[1]) > 16) { lose([dx, dy]); wait(1500); } return; }
+      wanted = false; if (Math.hypot(dx, dy) > 1.5) wait(900);
+    }, { passive: true });
+    root.addEventListener('pointerleave', () => { window.clearTimeout(timer); }); window.addEventListener('scroll', () => { if (held) lose([0, -8]); else window.clearTimeout(timer); }, { passive: true });
+    document.addEventListener('click', (event) => { if (event.target.closest(COVERED) || held) return; const sea = document.querySelector('.sea')?.getBoundingClientRect().top ?? 1e6; if (event.clientY > sea + 60) return; x = event.clientX; y = event.clientY; window.setTimeout(come, 460); });
+    new MutationObserver(() => { if (!isDay()) lose([0, 6]); else prepare(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    quietly(prepare, 2600);
+  }
+
   afterPaint(() => {
     snow = falling(); if (!snow) { plain(); return; }
+    if (!soft && !reduced.matches) catching();
     let theme = root.dataset.theme;
     const turn = () => { if (theme !== root.dataset.theme) { theme = root.dataset.theme; for (const layer of settled) layer.dirty = true; nightfall(false); } wake(); };
     window.addEventListener('pointermove', (event) => {

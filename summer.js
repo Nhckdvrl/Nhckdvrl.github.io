@@ -2,7 +2,9 @@
    By day the page is a photograph taken into the sun: a deep blue that bleaches towards the
    sea, a thunderhead on the horizon, and light that swells and sinks as clouds pass before
    the sun. The sun is the day and night switch in the header. By night the last firework
-   goes out first, and only then the stars come out. */
+   goes out first, and only then the stars come out.
+   Pressed, the day is a bottle of ramune: the marble goes in and the blue begins to fizz. At
+   night a finger held down lights a sparkler, and letting go sends what is left of it up. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -190,7 +192,7 @@
   };
 
   const LINE = 78;
-  const s = { time: 100, light: 2.3, sun: [0, 0], drops: Array.from({ length: 10 }, () => [0, 0, 9, 0]), next: 0, rings: false, trail: .55, storm: [0, 0], burst: [0, 0, 0, 200], tint: [1, .8, .5], calm: 0, ashore: 0, dusk: 0, hush: 0, quality: 1 };
+  const s = { time: 100, light: 2.3, sun: [0, 0], drops: Array.from({ length: 10 }, () => [0, 0, 9, 0]), next: 0, rings: false, trail: .55, storm: [0, 0], burst: [0, 0, 0, 200], tint: [1, .8, .5], calm: 0, ashore: 0, dusk: 0, hush: 0, ember: 0, quality: 1 };
   const session = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* optional */ } } };
 
   // Where things are on the page, measured when something moved and not on every frame.
@@ -600,7 +602,7 @@
     const stirred = s.rings || s.burst[2] > .01 || s.hush > 0 || s.storm[0] + s.storm[1] > .01 || s.light > 1.3, ashore = Boolean(strand) && at.sea < at.H;
     if (quiet ? !soft || !painted || !moving || ashore : stirred || now - painted > (moving ? 30 : s.calm > .9 ? 110 : 62)) { if (heaven?.draw()) painted = now; }
     if (ashore) strand.draw();
-    const dim = (Math.round((1 - .82 * clamp(Math.max(s.burst[2] * 1.25, s.hush))) * 16) / 16).toFixed(2); if (dim !== dimmed) { dimmed = dim; for (const layer of sky.querySelectorAll('.sky-layer')) layer.style.setProperty('--stars', dim); }
+    const dim = (Math.round((1 - .82 * clamp(Math.max(s.burst[2] * 1.25, s.hush, s.ember))) * 16) / 16).toFixed(2); if (dim !== dimmed) { dimmed = dim; for (const layer of sky.querySelectorAll('.sky-layer')) layer.style.setProperty('--stars', dim); }
     if (!quiet) next(stirred || moving || ashore || trial > 0 && painted > 0 || show?.busy() || Math.abs(wantX - leanX) + Math.abs(wantY - leanY) > .02);
   }
   function next(soon) {
@@ -609,9 +611,104 @@
   }
   function wake() { window.clearTimeout(timer); brisk = false; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
+  /* ---------- Ramune: the sky fizzes ---------- */
+  const layer = (name, parent) => { const canvas = document.createElement('canvas'); canvas.className = name; canvas.setAttribute('aria-hidden', 'true'); canvas.hidden = true; parent.append(canvas); return canvas; };
+  // Gas in water, or glass: hardly there in the middle, dark where light is turned away at the rim, bright where it gathers.
+  function bead(size, glass) {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = size; const g = canvas.getContext('2d'), m = size / 2, R = size * .45;
+    const paint = (q, stops) => { stops.forEach(([at, tone]) => q.addColorStop(at, `rgba(${tone})`)); g.fillStyle = q; };
+    const spot = (x, y, w, h, turn, ...stops) => { g.save(); g.translate(m + x * R, m + y * R); g.rotate(turn); g.scale(w * R, h * R); paint(g.createRadialGradient(0, 0, 0, 0, 0, 1), stops); g.fillRect(-1, -1, 2, 2); g.restore(); };
+    g.beginPath(); g.arc(m, m, R, 0, 7); g.clip();
+    if (glass) {                               // a marble shows the sky upside down
+      paint(g.createLinearGradient(0, m - R, 0, m + R), [[0, '236,250,250,.80'], [.26, '214,242,246,.62'], [.44, '150,214,236,.46'], [.70, '66,160,220,.52'], [1, '22,104,184,.70']]); g.fillRect(0, 0, size, size);
+      spot(.10, .46, .62, .30, -.1, [0, '222,252,255,.80'], [.5, '176,238,250,.32'], [1, '176,238,250,0']); spot(-.05, -.08, .86, .13, -.16, [0, '255,255,255,.42'], [.6, '255,255,255,.14'], [1, '255,255,255,0']);
+    }
+    paint(g.createRadialGradient(m, m, 0, m, m, R), glass ? [[0, '8,74,146,0'], [.80, '8,74,146,.05'], [.93, '8,74,146,.34'], [.975, '8,74,146,.42'], [1, '236,250,255,.7']] : [[0, '255,255,255,.03'], [.55, '170,222,246,.09'], [.80, '110,194,238,.15'], [.91, '12,92,170,.34'], [.955, '12,86,160,.40'], [.98, '236,250,255,.62'], [1, '236,250,255,.25']]); g.fillRect(0, 0, size, size);
+    g.globalCompositeOperation = 'lighter'; spot(-.30, -.62, .50, .17, -.42, [0, '255,255,255,.95'], [.45, '255,255,255,.55'], [1, '255,255,255,0']); spot(.34, .66, .46, .13, -.48, [0, '236,252,255,.60'], [1, '236,252,255,0']);
+    return canvas;
+  }
+  function ramune() {
+    const canvas = layer('fizz', sky), g = canvas.getContext('2d'), gas = [bead(24), bead(96)], glass = bead(128, true), rnd = Math.random;
+    let bubbles = [], marbles = [], pops = [], raf = 0, last = 0, W = 0, H = 0, press = null, owed = 0;
+    const add = (x, y, spread, kick) => { if (bubbles.length > 230) return; const r = 1.1 + rnd() ** 5.5 * 12; bubbles.push({ x: x + (rnd() - .5) * spread, y: y + (rnd() - .5) * spread * .5, r, vx: (rnd() - .5) * kick, vy: -rnd() * kick * .6, up: 58 + r * 11 + rnd() * 26, phase: rnd() * 7, age: 0, end: r > 4 && rnd() < .5 ? rnd() * H * .5 : -30 }); };
+    const pop = (b) => { pops.push({ x: b.x, y: b.y, r: b.r, age: 0, turn: rnd() * 6 }); b.gone = true; };
+    function draw(now) {
+      raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+      if (W !== at.W || H !== at.H) { W = at.W; H = at.H; const k = Math.min(window.devicePixelRatio || 1, 1.5); canvas.width = W * k; canvas.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); }
+      g.clearRect(0, 0, W, H);
+      if (press) { owed += dt * (press.age < .5 ? 130 : 46); press.age += dt; for (; owed > 1; owed--) add(press.x, press.y, 26, 90); }
+      for (const m of marbles) {
+        m.age += dt; if (press?.marble === m) { m.x += (press.x - m.x) * Math.min(1, dt * 16); m.y += (press.y - m.y) * Math.min(1, dt * 16); } else { m.v += (118 - m.v) * Math.min(1, dt * 1.6); m.y += m.v * dt; m.x += Math.sin(m.age * 2.1 + m.phase) * 13 * dt; if (rnd() < dt * 11) add(m.x, m.y - 10, 12, 14); }
+        const grow = Math.min(1, m.age * 7), r = 15.5 * grow, jolt = press?.marble === m ? Math.sin(m.age * 46) * .5 : 0, low = clamp((H - m.y) / 90); g.globalAlpha = low; g.drawImage(glass, m.x - r * 1.11 + jolt, m.y - r * 1.11, r * 2.22, r * 2.22); m.gone = m.y > H + 20;
+      }
+      for (const b of bubbles) {
+        b.age += dt; const swim = Math.min(1, b.age * 1.8); b.vx *= Math.exp(-2.4 * dt); b.vy += (-b.up - b.vy) * Math.min(1, dt * 2.6); b.x += (b.vx + Math.cos(b.age * (7 - Math.min(4, b.r * .4)) + b.phase) * (6 + b.r * 1.7) * swim) * dt; b.y += b.vy * dt; b.r += dt * b.r * .035;
+        if (b.y < b.end) { if (b.r > 2.6) pop(b); else b.gone = true; continue; }
+        const squash = 1 + Math.sin(b.age * 11 + b.phase) * .045 * Math.min(1, b.r / 6), w = b.r * 1.11 * squash, h = b.r * 1.11 / squash; g.globalAlpha = Math.min(.96, b.age * 9); g.drawImage(gas[b.r > 5 ? 1 : 0], b.x - w, b.y - h, w * 2, h * 2);
+      }
+      g.lineCap = 'round';
+      for (const p of pops) { p.age += dt; const k = p.age / .24; if (k >= 1) { p.gone = true; continue; } g.globalAlpha = (1 - k) * .85; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 7; i++) { const a = p.turn + i * .9, from = p.r * (1 + k * .5), to = from + p.r * .42 * (1 - k); g.moveTo(p.x + Math.cos(a) * from, p.y + Math.sin(a) * from); g.lineTo(p.x + Math.cos(a) * to, p.y + Math.sin(a) * to); } g.stroke(); }
+      const stay = (one) => !one.gone; bubbles = bubbles.filter(stay); marbles = marbles.filter(stay); pops = pops.filter(stay);
+      if (!isDay() || still()) { bubbles = []; marbles = []; pops = []; press = null; }
+      if (press || bubbles.length || marbles.length || pops.length) raf = requestAnimationFrame(draw); else canvas.hidden = true;
+    }
+    const run = () => { canvas.hidden = false; if (!raf) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+    return {
+      press(x, y) { const marble = { x, y, v: 0, age: 0, phase: rnd() * 6 }; if (marbles.length < 5) marbles.push(marble); press = { x, y, age: 0, marble }; for (let i = 0; i < 22; i++) add(x, y, 20, 190); run(); },
+      move(x, y) { if (press) { press.x = x; press.y = y; } for (const b of bubbles) if (b.r > 5 && !b.gone && Math.hypot(b.x - x, b.y - y) < b.r + 5) pop(b); },
+      release() { press = null; },
+    };
+  }
+
+  /* ---------- A sparkler for the hand ---------- */
+  // Senko hanabi, held by its paper string: a bud, then peonies, then pine needles, and at the end falling chrysanthemums.
+  function sparkler() {
+    const SIZE = 440, STRING = 74, canvas = layer('sparkler', document.body), g = canvas.getContext('2d'), rnd = Math.random; let lit = null, raf = 0, last = 0, k = 0;
+    const throwSpark = (list, x, y, a, length, width, order, fall, stage, start) => {
+      const n = 7; let vx = Math.cos(a), vy = Math.sin(a), t = start; const pace = .10 / n * (.7 + length / 70);
+      for (let i = 0; i < n; i++) { const X = x + vx * length / n, Y = y + vy * length / n; list.push([x, y, X, Y, width * (1 - i / n * .55), t, i / n, order]); t += pace; x = X; y = Y; vy += fall * .16; vx += (rnd() - .5) * .10; }
+      if (order < 2 && (stage === 1 || stage === 2 && rnd() < .62)) for (let i = stage === 1 ? 5 + Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 2); i > 0; i--) throwSpark(list, x, y, a + (rnd() - .5) * (stage === 1 ? 5.2 : 2.1), length * (.22 + rnd() * .22), width * .72, order + (stage === 1 ? 2 : 1), fall, stage, t);
+      return t;
+    };
+    const glow = (x, y, r, tone, alpha) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${tone},${alpha})`); q.addColorStop(.3, `rgba(${tone},${alpha * .34})`); q.addColorStop(1, `rgba(${tone},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+    function end() { lit = null; s.ember = 0; canvas.hidden = true; wake(); }
+    function draw(now) {
+      raf = 0; if (!lit) return; const f = lit, dt = Math.min(.05, (now - last) / 1000 || .016); last = now; f.t += dt; const { t } = f, stage = t < 1.1 ? 0 : t < 3.2 ? 1 : t < 7 ? 2 : 3, dim = t > 7 ? Math.max(0, 1 - (t - 7) / 3.4) : 1;
+      if (isDay() || still()) { end(); return; }
+      // The ember hangs from the string and swings after the hand. A jerk, or its time, and it drops.
+      f.vx += ((f.x - f.ex) * 62 - f.vx * 3.4) * dt; f.ex += f.vx * dt; if (!f.falling) { f.vy += ((f.y + STRING - f.ey) * 170 - f.vy * 15) * dt; f.ey += f.vy * dt; if (t > 10.2 || Math.abs(f.vx) > 1150) { f.falling = .001; f.vy = 0; } } else { f.falling += dt; f.vy += 760 * dt; f.ey += f.vy * dt; if (f.falling > .75) { end(); return; } }
+      const left = f.x - SIZE / 2, top = f.y + STRING - SIZE / 2; canvas.style.transform = `translate(${left}px, ${top}px)`; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, SIZE, SIZE); g.globalCompositeOperation = 'lighter';
+      const x = f.ex - left, y = f.ey - top, hx = SIZE / 2, hy = SIZE / 2 - STRING, out = f.falling ? Math.max(0, 1 - f.falling / .7) : 1, size = (1.6 + 3.6 * Math.min(1, t / 1.1) * (.5 + .5 * dim)) * (1 + Math.sin(t * 38) * .05);
+      if (!f.falling) { const q = g.createLinearGradient(hx, hy, x, y); q.addColorStop(0, 'rgba(214,176,190,.16)'); q.addColorStop(.7, 'rgba(222,160,150,.36)'); q.addColorStop(1, 'rgba(255,190,130,.9)'); g.strokeStyle = q; g.lineWidth = 1.3; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + (x - hx) * .28, hy + (y - hy) * .55, x, y - size * .6); g.stroke();
+        f.owed += dt * [2.4, 9, 62, 17][stage] * (.4 + .6 * dim); for (; f.owed > 1; f.owed--) { const list = [], a = rnd() * 6.283, stop = throwSpark(list, Math.cos(a) * size, Math.sin(a) * size, a, [12, 42, 54, 46][stage] * (.6 + .8 * rnd()), 1.5, 0, stage === 3 ? 1.5 : .18, stage, 0); f.sparks.push({ list, stop: stop + .3, age: 0, x: f.ex, y: f.ey, warm: stage === 3 }); } }
+      const flicker = .82 + .18 * Math.sin(t * 31) * Math.sin(t * 17.3), light = [.10, .20, .30, .12][stage] * (.6 + .4 * dim) * flicker * out; glow(x, y, 170, '255,140,60', light); glow(x, y, 26, '255,120,40', (.55 * dim + .12) * out); s.ember = clamp(light * 1.9, 0, .6); wake();
+      g.lineCap = 'round';
+      for (const one of f.sparks) { one.age += dt; const ox = one.x - left, oy = one.y - top; for (const [x1, y1, x2, y2, w, from, far, order] of one.list) { const age = one.age - from; if (age < 0 || age > .24) continue; const a = (1 - age / .24) * (1 - far * .62) * (order ? .78 : .95) * (.35 + .65 * dim); g.strokeStyle = `rgba(255,${Math.round(238 - 90 * far - (one.warm ? 34 : 0))},${Math.round(196 - 140 * far)},${a.toFixed(3)})`; g.lineWidth = w; g.beginPath(); g.moveTo(ox + x1, oy + y1); g.lineTo(ox + x2, oy + y2); g.stroke(); } }
+      f.sparks = f.sparks.filter((one) => one.age < one.stop);
+      const q = g.createRadialGradient(x - size * .2, y - size * .2, 0, x, y, size); q.addColorStop(0, `rgba(255,243,214,${out})`); q.addColorStop(.5, `rgba(255,${Math.round(130 + 44 * dim)},84,${out})`); q.addColorStop(1, `rgba(255,88,20,${.9 * out})`); g.fillStyle = q; g.beginPath(); g.arc(x, y, size, 0, 7); g.fill();
+      raf = requestAnimationFrame(draw);
+    }
+    return {
+      light(x, y) { k = Math.min(window.devicePixelRatio || 1, 2); if (canvas.width !== SIZE * k) canvas.width = canvas.height = SIZE * k; canvas.hidden = false; lit = { x, y, ex: x, ey: y + STRING, vx: 0, vy: 0, t: 0, owed: 0, sparks: [], falling: 0 }; last = performance.now(); raf ||= requestAnimationFrame(draw); },
+      move(x, y) { if (lit) { lit.x = x; lit.y = y; } },
+      // How far it had burnt, and where the ember is, for the firework it turns into. Nothing, if it has dropped.
+      let() { if (!lit) return null; const { t, ex, ey, falling } = lit; if (falling) return { t: 0 }; end(); return { t, x: ex, y: ey }; },
+    };
+  }
+  let soda = null, stick = null, holding = 0, answered = false;
+  function lay(x, y) {                          // a hand on the sky
+    if (isDay()) { answered = true; (soda ??= ramune()).press(x, y); drop(x, y, .5); } else holding = window.setTimeout(() => { holding = 0; answered = true; (stick ??= sparkler()).light(x, y); }, 230);
+  }
+  function raise() {
+    window.clearTimeout(holding); holding = 0; soda?.release(); const left = stick?.let(); if (!left || !left.t) return;
+    const power = clamp(left.t / 5) * (left.t > 7 ? .7 : 1); opening = 0; root.classList.remove('is-clearing');
+    fireworks()?.launch(left.x, Math.max(120, left.y - 130 - 170 * power), Math.min(84 + 170 * power, at.W * .42, at.H * .38), left.t < 1.1 ? 'gold' : left.t < 3.2 ? pick(['red', 'blue']) : 'willow', left.y); wake();
+  }
+
   let px = -999, py = -999, moved = 0;
   window.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch' || still()) return;
+    if (still()) return; if (holding && Math.hypot(event.clientX - px, event.clientY - py) > 14 && event.pointerType === 'touch') { window.clearTimeout(holding); holding = 0; }
+    soda?.move(event.clientX, event.clientY); stick?.move(event.clientX, event.clientY); if (event.pointerType === 'touch') return;
     wantX = event.clientX / at.W * 2 - 1; wantY = event.clientY / at.H * 2 - 1;
     const far = Math.hypot(event.clientX - px, event.clientY - py); moved += px < 0 ? 0 : far; px = event.clientX; py = event.clientY;
     // On the dry sand the pointer is a finger: it writes, until a wave takes it back.
@@ -620,13 +717,20 @@
     strand?.lift();
     if (moved > 74) { moved = 0; drop(px, py, clamp(far / 60, .10, .34)); }
   }, { passive: true });
-  // By day a touch rings the sky like water. By night a click on open sky sends a firework up to it.
-  const COVERED = 'a, button, input, summary, p, h1, h2, h3, li, img, figure, .card, .pet-dock';
+  // By day a press makes the sky fizz. By night a click on it sends a firework up; held, it lights a sparkler first.
+  const COVERED = 'a, button, input, summary, p, h1, h2, h3, li, img, figure, .card, .pet-dock, .season-panel';
+  document.addEventListener('pointerdown', (event) => {
+    answered = false; if (still() || event.button || !event.target.closest || event.target.closest(COVERED)) return;
+    const { clientX: x, clientY: y } = event, water = strand ? strand.inside(y) : -1; if (water >= 0) return; px = x; py = y;
+    if (event.pointerType === 'touch' && isDay()) holding = window.setTimeout(() => { holding = 0; lay(x, y); }, 260); else lay(x, y);      // a finger may only want to scroll
+  });
+  for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, raise);
   document.addEventListener('click', (event) => {
-    if (still() || event.target.closest(COVERED)) return;
+    if (answered || still() || event.target.closest(COVERED)) { answered = false; return; }
     const { clientX: x, clientY: y } = event, water = strand ? strand.inside(y) : -1;
     if (water > 0 && strand.dry(x, water)) { strand.write(x, water, true); strand.lift(); return; }
-    if (isDay() || water >= 0) { drop(x, y, 1); return; }
+    if (water >= 0) { drop(x, y, 1); return; }
+    if (isDay()) { lay(x, y); window.setTimeout(raise, 260); answered = false; return; }
     if ([...document.querySelectorAll('.stage')].some((stage) => { const r = stage.getBoundingClientRect(); return ((x - r.left - r.width / 2) / (r.width * .36)) ** 2 + ((y - r.top - r.height / 2) / (r.height * .40)) ** 2 < 1; })) return;
     opening = 0; root.classList.remove('is-clearing');
     fireworks()?.launch(x, y, 88 + Math.random() * 62, pick(['gold', 'red', 'blue', 'willow']), Math.min(at.H * 1.02, at.sea + LINE)); wake();
