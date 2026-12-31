@@ -5,7 +5,7 @@
 
   // Every season brings its own scene and downloads no other. Spring and autumn share the water.
   const { season } = document.documentElement.dataset, here = document.currentScript?.src;
-  const scenes = { winter: 'winter', spring: 'pond', summer: 'summer', autumn: 'pond' };
+  const scenes = { winter: 'winter', spring: 'pond', summer: 'summer', autumn: 'pond', novel: 'novel' };
   if (scenes[season] && document.currentScript) {
     const scene = document.createElement('script');
     scene.src = document.currentScript.src.replace('script.js', `${scenes[season]}.js`);
@@ -142,26 +142,27 @@
   const picked = () => { try { return localStorage.getItem(PICK); } catch (error) { return memory; } };
   const toggle = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
+  const current = () => root.dataset.hour || root.dataset.theme;      // the visual novel is dark at any hour, and keeps the hour apart
   const applyTheme = (theme) => {
-    root.dataset.theme = theme;
+    if (root.dataset.season === 'novel') root.dataset.hour = theme; else root.dataset.theme = theme;
     const next = theme === 'day' ? 'night' : 'day';
     if (toggle) {
       toggle.setAttribute('aria-label', `Switch to ${next} mode`);
       toggle.title = `Switch to ${next} mode`;
     }
-    themeColor?.setAttribute('content', theme === 'day' ? { winter: '#b0c5d6', spring: '#e2d9de', summer: '#4aa5e8', autumn: '#cdc6cb' }[season] || '#e6eef4' : '#070c16');
+    themeColor?.setAttribute('content', root.dataset.season === 'novel' ? '#0b0b26' : theme === 'day' ? { winter: '#b0c5d6', spring: '#e2d9de', summer: '#4aa5e8', autumn: '#cdc6cb' }[season] || '#e6eef4' : '#070c16');
   };
   if (toggle) {
-    applyTheme(root.dataset.theme === 'day' ? 'day' : 'night');
+    applyTheme(current() === 'day' ? 'day' : 'night');
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
-      const theme = root.dataset.theme === 'day' ? 'night' : 'day';
+      const theme = current() === 'day' ? 'night' : 'day';
       memory = theme === clockTheme() ? null : theme;
       try {
         if (memory) localStorage.setItem(PICK, memory);
         else localStorage.removeItem(PICK);
       } catch (error) { /* private mode: switch for this page only */ }
-      if (reduce || !document.startViewTransition) { applyTheme(theme); return; }
+      if (reduce || root.dataset.season === 'novel' || !document.startViewTransition) { applyTheme(theme); return; }
       // The new theme spreads out from the button as a widening circle.
       const rect = toggle.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
@@ -180,7 +181,7 @@
     // An open page follows the clock too, and pages restored from history catch up.
     const sync = () => {
       const pick = picked(), theme = pick === 'day' || pick === 'night' ? pick : clockTheme();
-      if (theme !== root.dataset.theme) applyTheme(theme);
+      if (theme !== current()) applyTheme(theme);
     };
     window.setInterval(sync, 30000);
     window.addEventListener('pageshow', sync);
@@ -197,6 +198,8 @@
       autumn: ['Autumn', 'Oct – Nov', '<path d="M12 21.5v-6M12 15.6l-5.4 1 1-2.5-4.4-3.2 2.1-.7-.8-3.1 3.1.6.9-1.5 2 2.2L12 2.8l1.5 5.6 2-2.2.9 1.5 3.1-.6-.8 3.1 2.1.7-4.4 3.2 1 2.5z"/>'],
       winter: ['Winter', 'Dec – Feb', '<path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.6M9.7 4.6L12 6.9l2.3-2.3M9.7 19.4l2.3-2.3 2.3 2.3M4.4 10.6l3.1-.8-.8-3.1M19.6 13.4l-3.1.8.8 3.1M19.6 10.6l-3.1-.8.8-3.1M4.4 13.4l3.1.8-.8 3.1"/>'],
     };
+    // A theme apart from the year: the site as a visual novel of the year 2000 (novel.js).
+    SEASONS.novel = ['2000', 'A visual novel', '<path d="M4 4h14l2 2v14H4zM8 4v5h7V4M7 20v-7h10v7M9.500 16h5"/>'];
     const holder = document.createElement('div'), button = document.createElement('button'), panel = document.createElement('div');
     holder.className = 'season'; button.className = 'season-toggle'; button.type = 'button'; button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SEASONS[season][2]}</svg>`;
     button.title = 'Seasons'; button.setAttribute('aria-label', `Season: ${SEASONS[season][0]}. Choose another`); button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-controls', 'season-panel');
@@ -243,7 +246,7 @@
   // Music for the season, sung by Pearlfin (music.js) once Home has loaded; nothing plays before
   // someone presses her note. `id` is the number in the song's address on music.163.com, and a
   // season without a song has no note. While music is on, pages open over Home, so this may be one.
-  const SONGS = { winter: { id: 32272861, name: 'WHITE ALBUM' } };
+  const SONGS = { winter: { id: 32272861, name: 'WHITE ALBUM' } }; SONGS.novel = SONGS.winter;      // the song of a visual novel of those years
   let host = null; try { host = window.parent !== window ? window.parent.music : null; } catch (error) { /* framed by another site */ }
   // Such pages share Home's place in the browser's history. Reloaded, a page is on its own, and
   // going back from there changes the address only; the page that belongs to it has to be loaded.

@@ -406,6 +406,8 @@
   const pointer = { x: -9999, y: -9999, tx: 0, ty: 0 };
   const body = { x: 0, y: 0, vx: 0, vy: 0, scale: 0, turn: 0, bend: .3, lx: 0, ly: 0, alpha: 1, placed: false };
   let rush = 0, quality = 1, slow = 0, snug = 0;
+  // In the visual novel it is a constellation: drawn dot for dot in the grid of the picture, and handed over to it.
+  const novel = root.dataset.season === 'novel', told = (shown) => { if (novel) window.novel?.fish(shown ? canvas : null, zone); };
   // On a summer night a firework comes first; the creature gathers from what falls out of it.
   let waits = !paused && root.dataset.season === 'summer' && root.dataset.theme !== 'day' && !store.get('summer-opened');
   if (root.dataset.season === 'summer') {
@@ -416,7 +418,7 @@
 
   function measure() {
     width = window.innerWidth; height = window.innerHeight; stale = true;
-    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (width * height))) * (quality < 1 ? .75 : 1);
+    dpr = novel ? 1 / Math.max(2, Math.round(Math.min(width / 720, height / 450))) : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (width * height))) * (quality < 1 ? .75 : 1);
     zone.cw = 0;
   }
   // The canvas covers the creature, not the screen. Only while its points fly together, or scatter, is it larger.
@@ -511,7 +513,7 @@
     gl.uniform2f(uniform.pointer, pointer.x - zone.x, pointer.y - zone.y); gl.uniform2f(uniform.look, body.lx, body.ly);
     gl.uniform1f(uniform.turn, body.turn); gl.uniform1f(uniform.travel, rush); gl.uniform1f(uniform.snug, snug);
     // Shuffled, so any prefix keeps the shape. A small creature needs fewer points, each a little stronger.
-    gl.drawArrays(gl.POINTS, 0, Math.round(COUNT * quality * share));
+    gl.drawArrays(gl.POINTS, 0, Math.round(COUNT * quality * share * (novel ? .8 : 1)));
     return true;
   }
 
@@ -520,17 +522,18 @@
     raf = 0;
     if (document.hidden) return;
     if (last && now - last < 12 && window.scrollY === drawnAt) { request(); return; }      // sixty a second are plenty on faster screens too
-    const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
+    if (novel && last && now - last < 60) { request(); return; }
+    const dt = Math.min(novel ? .09 : .05, last ? (now - last) / 1000 : .016);
     // On slow machines draw fewer particles rather than dropping frames.
-    slow = last && now - last > 34 ? slow + 1 : Math.max(0, slow - 2);
+    slow = !novel && last && now - last > 34 ? slow + 1 : Math.max(0, slow - 2);
     if (slow > 50 && quality > .45) { quality *= .7; slow = 0; measure(); }
     last = now;
     const visible = step(dt);
     if (!paused) { time += dt * (1 + rush * .8); beat += dt * (1.85 + rush * 7); }
     const shows = visible && !waits && ready;
     // Beside the text it is small and slow: half the pictures do.
-    odd = !odd; const rests = odd && !paused && body.scale < 190 && form >= 1 && !next && burst === 0 && Math.hypot(body.vx, body.vy) < 30;
-    if (shows && rests && !blank && window.scrollY === drawnAt) { /* keeps the last picture */ } else if (shows && draw()) { drawnAt = window.scrollY; if (blank) canvas.hidden = blank = false; } else if (!blank) canvas.hidden = blank = true;
+    odd = !odd; const rests = odd && !novel && !paused && body.scale < 190 && form >= 1 && !next && burst === 0 && Math.hypot(body.vx, body.vy) < 30;
+    if (shows && rests && !blank && window.scrollY === drawnAt) { /* keeps the last picture */ } else if (shows && draw()) { drawnAt = window.scrollY; if (blank) canvas.hidden = blank = false; told(true); } else if (!blank) { canvas.hidden = blank = true; told(false); }
     // Paused or off screen: wait for a scroll, resize or theme change instead of spinning.
     if (visible ? !paused || next : false) request();
   }
