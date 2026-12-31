@@ -1,8 +1,10 @@
 /* Spring and autumn. Loaded by script.js from March to May, and in October and November.
    The page is still water seen from above, with the bank mirrored along its upper edge.
-   Spring: cherry petals drift on it and gather in rafts, and part for the pointer; by night
-   the moon lies in the water. Autumn: the water rests. Maple leaves come down one at a time,
-   and every one that lands sends out rings. The goldfish swims underneath in both. */
+   Spring: cherry petals drift on it and gather in rafts. A quick hand sends them into the air,
+   a slow one has a few of them cling to it; by night the moon lies in the water and can be
+   scooped up. Autumn: the water rests. Maple leaves come down one at a time, every one that
+   lands sends out rings, and any of them can be picked up and let go; by night the pointer is
+   a lantern. The goldfish swims underneath in both. */
 (() => {
   'use strict';
   const root = document.documentElement, season = root.dataset.season, spring = season === 'spring';
@@ -46,7 +48,7 @@
   void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }`;
   const WATER = `#version 300 es
   precision highp float;
-  uniform sampler2D grain; uniform vec2 view; uniform float dpr, time, slide, bank, night;
+  uniform sampler2D grain; uniform vec2 view; uniform float dpr, time, slide, bank, night, apart; uniform vec3 palm, lamp;
   out vec4 color;
   ${RINGS}
   vec4 noise4(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return textureLod(grain, (i + f + .5) / 256., 0.); }
@@ -81,9 +83,21 @@
       float broken = smoothstep(.36, .66, noise4(vec2(p.x / 150. + time * .02, u.y / 8.2 - time * .10)).x * .72 + .28 * noise4(vec2(p.x / 60., u.y / 4.1 + time * .16)).y);
       float lane = beam * (.18 + .82 * broken) * smoothstep(560., 150., u.y) * smoothstep(60., 170., u.y);
       float edge = b.x * 9. + 4.6 * (noise4(vec2(1., u.y / 5.5 - time * .12)).z - .5) * smoothstep(118., 166., u.y), away = length(vec2(way + edge, (u.y - o.y) * 1.02 + b.y * 9.));
-      float disk = smoothstep(38.6, 36., away), halo = exp(-pow(length(vec2(way, u.y - o.y)) / 150., 1.3));
+      // touched, it goes to pieces: slivers of light that slide apart, and find each other again
+      float whole = 1.;
+      if (apart > .002) {
+        vec4 cut = noise4(vec2(5. + time * .22, u.y / 6.4 + time * .3)), fine = noise4(vec2(9. - time * .5, u.y / 2.9));
+        vec2 to = vec2(way + b.x * 60. + apart * ((cut.x - .5) * 230. + (fine.y - .5) * 60.), (u.y - o.y) * mix(1.02, .50, apart) + b.y * 24.);
+        away = mix(away, length(to), smoothstep(0., .25, apart)); whole = 1. - apart * (.30 + .70 * smoothstep(.40, .62, cut.z * .7 + fine.w * .3));
+      }
+      float disk = smoothstep(38.6, 36., away) * whole, halo = exp(-pow(length(vec2(way, u.y - o.y)) / 150., 1.3));
       c = 1. - (1. - c) * (1. - vec3(.561, .690, .800) * halo * .30);
-      c = 1. - (1. - c) * (1. - vec3(.875, .914, .941) * max(disk > 0. ? disk * (.80 + .16 * fbm(p / 26.)) : 0., lane * .42));
+      c = 1. - (1. - c) * (1. - vec3(.875, .914, .941) * max(disk > 0. ? disk * (.80 + .16 * fbm(p / 26.)) : 0., lane * .42 * (1. - .6 * apart)));
+      }
+      // a little moon stays in the hand that touched it
+      if (palm.z > .002) {
+        vec2 q = p - palm.xy + vec2(1.5 * sin(p.y * .55 + time * 5.), sin(p.x * .4 + time * 4.)); float d = length(q);
+        c = 1. - (1. - c) * (1. - vec3(.561, .690, .800) * .46 * palm.z * exp(-d / 30.)); c = 1. - (1. - c) * (1. - vec3(.90, .935, .955) * palm.z * smoothstep(12.5, 10.6, d) * (.84 + .16 * noise4(q / 6. + 4.).x));
       }
     }
     float glint = mix(.105, .045, night), shade = mix(.035, .016, night); vec3 shine = night > .5 ? vec3(.369, .525, .651) : vec3(1.);
@@ -102,8 +116,14 @@
       c = mix(c, stops(vec3(.760, .250, .250), vec3(.820, .325, .270), vec3(.865, .420, .315), vec3(.885, .490, .360), .4, .75, hue) * (.86 + .30 * fine), m * .50);
     } else {
       c = stops(vec3(.039, .078, .125), vec3(.034, .070, .112), vec3(.027, .055, .090), vec3(.020, .043, .075), .4, .75, v);
-      float lamp = .34 + .74 * smoothstep(.34, .74, noise4(w / vec2(280., 260.) + 55.).y);
-      c = mix(c, stops(vec3(.420, .070, .095), vec3(.600, .125, .105), vec3(.730, .205, .120), vec3(.790, .290, .145), .4, .75, hue) * (.78 + .5 * fine) * lamp, m * .74);
+      float lamp_ = .34 + .74 * smoothstep(.34, .74, noise4(w / vec2(280., 260.) + 55.).y);
+      float glow = lamp.z * exp(-dot(p - lamp.xy, p - lamp.xy) / 52000.); lamp_ += glow * 1.15;
+      c = mix(c, stops(vec3(.420, .070, .095), vec3(.600, .125, .105), vec3(.730, .205, .120), vec3(.790, .290, .145), .4, .75, hue) * (.78 + .5 * fine) * lamp_, m * .74);
+      // the lantern in the hand: its warmth on the water, and its own light drawn out below it
+      if (lamp.z > .002) {
+        vec2 q = p - lamp.xy; float d = length(q), down = q.y / 150., lane = exp(-pow((q.x + b.x * 70. + 9. * (noise4(vec2(2., p.y / 13. - time * .4)).x - .5)) / (7. + max(q.y, 0.) * .09), 2.)) * smoothstep(-6., 10., q.y) * exp(-max(down, 0.) * 2.2);
+        c += lamp.z * (vec3(.150, .072, .026) * exp(-d / 120.) + vec3(1., .66, .34) * (.34 * lane * smoothstep(.30, .66, noise4(vec2(p.x / 60., p.y / 5. - time * .5)).z) + .26 * exp(-d * d / 190.)));
+      }
       // stars, broken by the ripples; none where the trees stand
       vec2 s = (u + b * vec2(26., 40.)) / 84., cell = floor(s); vec4 k = texelFetch(grain, ivec2(mod(cell, 256.)), 0);
       if (k.x > .52) { vec2 q = (s - cell - .15 - .7 * k.yz) * 84.; float size = mix(.75, 1.5, k.w * k.w); c += vec3(.78, .87, 1.) * exp(-dot(q, q) / (size * size)) * (.20 + .62 * k.w) * (.55 + .45 * sin(time * (.5 + k.y) + k.z * 40.)) * (1. - m) * (1. - .55 * smoothstep(.2, 1., p.y / view.y)); }
@@ -121,7 +141,7 @@
   const FLOATS = `#version 300 es
   precision highp float;
   layout(location = 0) in vec4 a; layout(location = 1) in vec4 b; layout(location = 2) in vec4 c;
-  uniform vec2 view, shift; uniform float time, scroll, shadow, night, sway;
+  uniform vec2 view, shift; uniform float time, scroll, shadow, night, sway; uniform vec3 lamp;
   out vec2 uv; out vec2 spot; out vec4 tone; flat out vec4 frame; flat out float lod;
   ${RINGS}
   void main() {
@@ -144,7 +164,8 @@
     #else
       frame = vec4(mod(b.z, 4.) * .25, floor(b.z / 4.) * .25, .25, .25);
       float near = exp(-pow((a.x - view.x + 110.) / 330., 2.) - pow((a.y - 330.) / 420., 2.));
-      vec3 dark = vec3(1.08, .90, .84) * (.66 + .34 * near);
+      vec2 off = p - lamp.xy; float lit = lamp.z * exp(-dot(off, off) / 30000.);      // what the lantern reaches
+      vec3 dark = mix(vec3(1.08, .90, .84), vec3(1.16, .94, .74), lit) * ((.66 + .34 * near) * (1. - .16 * lamp.z) + .80 * lit);
     #endif
     uv = corner * .5 + .5; spot = corner; lod = shadow > .5 ? 1.5 : b.w * 1.5;
     tone = vec4(c.rgb * mix(vec3(1.), dark, night), c.a);
@@ -178,7 +199,7 @@
   const software = (gl) => { const info = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); };
   const context = (canvas, alpha) => canvas.getContext('webgl2', { alpha, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
 
-  const s = { time: 40, drops: Array.from({ length: DROPS }, () => [0, 0, 9, 0]), next: 0, rings: false, quality: 1 };
+  const s = { broken: 0, palm: [0, 0, 0], lamp: [0, 0, 0], time: 40, drops: Array.from({ length: DROPS }, () => [0, 0, 9, 0]), next: 0, rings: false, quality: 1 };
   const at = { W: 0, H: 0, scroll: 0, sea: 1e6 }; let stale = true;
   function measure() {
     stale = false; at.W = root.clientWidth || window.innerWidth; at.H = window.innerHeight; at.scroll = window.scrollY;
@@ -210,7 +231,7 @@
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
         }
         gl.uniform2f(u('view'), W, H); gl.uniform1f(u('dpr'), dpr); gl.uniform1f(u('time'), s.time); gl.uniform1f(u('slide'), Math.min(at.scroll * .5, 1600)); gl.uniform1f(u('bank'), home);
-        gl.uniform1f(u('night'), day ? 0 : 1); gl.uniform1f(u('rings'), s.rings ? 1 : 0); if (s.rings) gl.uniform4fv(u('drops'), spread());
+        gl.uniform1f(u('night'), day ? 0 : 1); gl.uniform1f(u('apart'), s.broken); gl.uniform3fv(u('palm'), s.palm); gl.uniform3fv(u('lamp'), s.lamp); gl.uniform1f(u('rings'), s.rings ? 1 : 0); if (s.rings) gl.uniform4fv(u('drops'), spread());
         gl.drawArrays(gl.TRIANGLES, 0, 3); canvas.classList.add('is-ready'); return true;
       },
     };
@@ -280,35 +301,67 @@
     }
   }
   function arrange() {
-    const turn = ++job; measure(); plan = survey(); count = 0; laid = 0;
+    const turn = ++job; measure(); plan = survey(); count = 0; laid = 0; gone.fill(0);
     lay(at.scroll + at.H + 160);
     const more = () => { if (turn !== job) return; const from = performance.now(); while (laid < plan.long && performance.now() - from < 6) lay(laid + CELL); if (laid < plan.long) quietly(more, 30); };
     quietly(more, 300);
   }
   const first = (y) => { let a = 0, b = count; while (a < b) { const m = a + b >> 1; if (things[m * FIELDS + Y] < y) a = m + 1; else b = m; } return a; };
 
-  /* ---------- Falling ---------- */
-  const COVERED = 'a, button, input, summary, p, h1, h2, h3, li, img, figure, pre, table, dl, .card, .pet-dock, .article-toc';
-  const air = []; let nextFall = 1.4;
+  /* ---------- In the air ---------- */
+  const COVERED = 'a, button, input, summary, p, h1, h2, h3, li, img, figure, pre, table, dl, .card, .pet-dock, .article-toc, .season-panel';
+  // Off the water a thing is on its way down (fall), loose in the air (free) or in a hand (held).
+  // Its place is where its shadow lies; drawn, it stands above that by its height.
+  const air = [], gone = new Float32Array(MAX), LEAN = 58, RISE = 132; let nextFall = 1.4;      // gone: how long a place stays empty after its petal has left
+  const aloft = (o, more) => { const one = { o, mode: 'free', age: 0, last: 0, stay: spring ? 34 : 46, spin: (Math.random() - .5) * (spring ? 2.2 : 1.5), phase: Math.random() * TAU, landed: false, h: .02, vx: 0, vy: 0, vh: 0, curl: 0, fade: 0, ...more }; air.push(one); return one; };
+  const fresh = (x, y) => { const i = count; if (i >= MAX) return null; add(x, y); count = i; const o = things.slice(i * FIELDS, (i + 1) * FIELDS); if (!spring) o[SIZE] = Math.max(o[SIZE], 27); return o; };      // borrows the way things are made
+  const lift = (k, more) => { const o = things.slice(k * FIELDS, (k + 1) * FIELDS); o[X] += o[OX]; o[Y] += o[OY]; o.fill(0, OX, VY + 1); gone[k] = 24 + Math.random() * 16; return aloft(o, more); };
+  // Everything on the water within reach of a point on the screen, with its distance.
+  const around = (x, y, reach, each) => {
+    for (let k = first(at.scroll + y - reach - 90); k < count; k++) {
+      const i = k * FIELDS; if (things[i + Y] > at.scroll + y + reach + 90) break; if (gone[k] > 0) continue;
+      const dx = things[i + X] + things[i + OX] - x, dy = things[i + Y] + things[i + OY] - at.scroll - y, r = Math.hypot(dx, dy) + .01; if (r < reach && each(k, dx, dy, r) === false) return;
+    }
+  };
   function fall() {
     const { W, H } = at;
     for (let k = 0; k < 18; k++) {
       const x = 14 + Math.random() * (W - 28), py = plan.top + 26 + Math.random() * (H - plan.top - 80), y = at.scroll + py;
       if (y > at.sea + 60 || clear(x, y, 20) < .99) continue;
       if ([[0, 0], [-26, -14], [30, 14]].some(([a, b]) => document.elementFromPoint(clamp(x + a, 1, W - 2), clamp(py + b, 1, H - 2))?.closest(COVERED))) continue;      // never onto text
-      const i = count; if (i >= MAX) return; add(x, y); count = i;                 // borrows the way things are made
-      const o = things.subarray(i * FIELDS, (i + 1) * FIELDS).slice(); if (!spring) o[SIZE] = Math.max(o[SIZE], 27);
-      air.push({ o, age: 0, last: spring ? 6 + Math.random() * 2.5 : 5.2 + Math.random() * 1.8, stay: spring ? 34 : 46, spin: (Math.random() - .5) * (spring ? 2.2 : 1.5), phase: Math.random() * TAU, landed: false }); return;
+      const o = fresh(x, y); if (o) aloft(o, { mode: 'fall', last: spring ? 6 + Math.random() * 2.5 : 5.2 + Math.random() * 1.8, fade: .9 }); return;
     }
   }
+  // Clicked, the petals there whirl up; where there are none, a gust brings some.
+  function whirl(x, y) {
+    let n = 0; const R = 150; splash(x, y, .5);
+    around(x, y, R, (k, dx, dy, r) => { if (Math.random() < r / R * .4) return; const q = 1 - r / R, turn = (120 + 150 * Math.random()) * (.45 + .55 * q); lift(k, { vx: -dy / r * turn + dx / r * 52, vy: dx / r * turn + dy / r * 52, vh: .45 + (.45 + 1.25 * Math.random()) * (.3 + .7 * q), curl: 1.5 + Math.random() * 1.6, spin: (Math.random() - .5) * 9 }); return ++n < 70; });
+    if (n < 9) for (let k = 0; k < 15; k++) {
+      const back = 150 + Math.random() * 430, side = (Math.random() - .5) * 170, v = 270 + Math.random() * 190, o = fresh(x - .95 * back - .3 * side, y + at.scroll - .3 * back + .95 * side); if (!o) return;
+      const h = .45 + Math.random() * .6; o[X] += LEAN * h; o[Y] += RISE * h; aloft(o, { h, vx: v * .95, vy: v * .3, vh: .05 + Math.random() * .3, curl: (Math.random() - .5) * .7, spin: (Math.random() - .5) * 8, fade: 2.6 });
+    }
+  }
+  function land(f) {
+    f.landed = true; f.h = 0; f.last = f.age; f.mode = 'fall'; f.vx = f.vy = 0; if (!spring && clear(f.o[X], f.o[Y]) < .6) f.stay = 12;      // not for long under words
+    if (Math.abs(f.o[Y] - at.scroll - at.H / 2) < at.H && (!spring || !f.loose || Math.random() < .2)) drop(f.o[X], f.o[Y], spring ? (f.loose ? .15 : .26) : .74);
+  }
   function drift(dt) {
-    if ((nextFall -= dt) < 0) { nextFall = spring ? 1.5 + Math.random() * 1.9 : 3.4 + Math.random() * 3.4; if (air.length < 26) fall(); }
+    if ((nextFall -= dt) < 0) { nextFall = spring ? 1.5 + Math.random() * 1.9 : 3.4 + Math.random() * 3.4; if (air.filter((f) => f.mode === 'fall').length < 26) fall(); }
     for (let i = air.length - 1; i >= 0; i--) {
-      const f = air[i]; f.age += dt;
-      if (!f.landed && f.age >= f.last) { f.landed = true; if (Math.abs(f.o[Y] - at.scroll - at.H / 2) < at.H) drop(f.o[X], f.o[Y], spring ? .26 : .74); }
-      if (f.landed) { f.o[X] += (spring ? 5.5 : 1.1) * dt; f.o[Y] += (spring ? 1.6 : .5) * dt; }
-      else f.o[AN] += f.spin * dt * clamp((f.last - f.age) * 1.4);
-      if (f.age > f.last + f.stay) air.splice(i, 1);
+      const f = air[i], { o } = f; f.age += dt;
+      if (f.landed) { o[X] += (spring ? 5.5 : 1.1) * dt; o[Y] += (spring ? 1.6 : .5) * dt; if (f.age > f.last + f.stay) air.splice(i, 1); continue; }
+      if (f.mode === 'fall') { f.h = 1 - f.age / f.last; o[AN] += f.spin * dt * clamp((f.last - f.age) * 1.4); if (f.h <= 0) land(f); continue; }
+      if (f.mode === 'held') {
+        f.h += (f.hold - f.h) * Math.min(1, 7 * dt); const stiff = f.grip ? 130 : 46, slack = f.grip ? 15 : 7.5;
+        f.vx += ((hand.x + f.dx + LEAN * f.h - o[X]) * stiff - f.vx * slack) * dt; f.vy += ((hand.y + f.dy + at.scroll + RISE * f.h - o[Y]) * stiff - f.vy * slack) * dt; o[X] += f.vx * dt; o[Y] += f.vy * dt;
+        o[AN] += (f.grip ? clamp(f.vx * .0035, -2.4, 2.4) : f.spin + f.vx * .006) * dt;
+        if (!f.grip && ((f.time -= dt) < 0 || !hand.near)) { f.mode = 'free'; f.vh = .16; f.vx *= .4; f.vy *= .4; f.loose = true; }
+        continue;
+      }
+      // Loose: thin things soon stop rising and sink slowly; what speed they had turns in on itself.
+      f.loose = true; f.vh += ((spring ? -.25 : -.36) - f.vh) * (spring ? 1.5 : 2.4) * dt; f.h += f.vh * dt;
+      const c = f.curl * Math.exp(-f.age * .7) * dt, vx = f.vx * Math.cos(c) - f.vy * Math.sin(c), vy = f.vx * Math.sin(c) + f.vy * Math.cos(c), slow = Math.min(1, .75 * dt); f.vx = vx + ((spring ? 24 : 0) - vx) * slow; f.vy = vy + ((spring ? 8 : 0) - vy) * slow;
+      o[X] += f.vx * dt; o[Y] += f.vy * dt; o[AN] += f.spin * dt * Math.min(1, f.h * 5); if (f.h <= 0) land(f); else if (o[X] > at.W + 160) air.splice(i, 1);
     }
   }
 
@@ -338,18 +391,19 @@
           W = at.W; H = at.H; q = s.quality; const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.9e6 / (W * H))) * (q < .8 ? .75 : 1);
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
         }
-        let n = 0; const t = things, end = count, room = (MAX >> 1) - 40, { scroll } = at;
+        let n = 0; const t = things, end = count, room = (MAX >> 1) - 180, { scroll } = at;
         for (let k = first(scroll - 180); k < end && n < room; k++) {
           const i = k * FIELDS; if (t[i + Y] > scroll + H + 180) break;
+          if (gone[k] > 0) { gone[k] -= dt; if (gone[k] > 3) continue; }
           if (dt > 0) move(i, dt);
           const x = t[i + X] + t[i + OX], y = t[i + Y] + t[i + OY] - scroll; if (y < -50 || y > H + 50) continue;
-          put(n++, t, i, x, y, 0, 1);
+          put(n++, t, i, x, y, 0, gone[k] > 0 ? 1 - gone[k] / 3 : 1);
         }
         for (const f of air) {
-          const y = f.o[Y] - scroll; if (y < -160 || y > H + 160) continue;
+          const { o, h } = f, y = o[Y] - scroll; if (y < -160 || y > H + 260 || n > (MAX >> 1) - 2) continue;
           // comes down in slow swings; the swings narrow towards the water
-          const height = f.landed ? 0 : 1 - f.age / f.last, swing = Math.sin(f.age * (spring ? 1.5 : 1.9) + f.phase) * Math.min(1, height * 2.4) * (spring ? 22 : 34), tilt = Math.cos(f.age * (spring ? 1.5 : 1.9) + f.phase) * Math.min(1, height * 3), was = f.o[TX];
-          f.o[TX] = was * (1 - .42 * tilt * tilt); put(n++, f.o, 0, f.o[X] + swing, y, height, Math.min(1, f.age * .9, (f.last + f.stay - f.age) / 6)); f.o[TX] = was;
+          const beat = f.age * (spring ? 1.5 : 1.9) + f.phase, held = f.mode === 'held', swing = held ? 0 : Math.sin(beat) * Math.min(1, h * 2.4) * (spring ? 22 : 34), tilt = held ? Math.min(1, Math.hypot(f.vx, f.vy) / 620) : Math.cos(f.loose ? beat * 2.3 : beat) * Math.min(1, h * 3), was = o[TX];
+          o[TX] = was * (1 - .42 * tilt * tilt); put(n++, o, 0, o[X] + swing, y, h, Math.min(1, f.fade ? f.age * f.fade : 1, f.landed ? (f.last + f.stay - f.age) / 6 : 1)); o[TX] = was;
         }
         // With nothing on the screen there is no layer for the browser to put on top of the page.
         if (!n) { if (!bare) { bare = true; canvas.style.visibility = 'hidden'; } return true; }
@@ -357,7 +411,7 @@
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, n * NUM);
         const day = isDay();
-        gl.uniform2f(u('view'), W, H); gl.uniform1f(u('time'), s.time); gl.uniform1f(u('scroll'), scroll); gl.uniform1f(u('night'), day ? 0 : 1); gl.uniform1f(u('sway'), spring ? 8 : 2.2);
+        gl.uniform2f(u('view'), W, H); gl.uniform1f(u('time'), s.time); gl.uniform1f(u('scroll'), scroll); gl.uniform1f(u('night'), day ? 0 : 1); gl.uniform1f(u('sway'), spring ? 8 : 2.2); gl.uniform3fv(u('lamp'), s.lamp);
         gl.uniform1f(u('rings'), s.rings ? 1 : 0); if (s.rings) gl.uniform4fv(u('drops'), spread());
         if (spring) gl.uniform4f(u('dusk'), ...(day ? [.27, .39, .42, .20] : [.004, .02, .04, .40])); else gl.uniform4f(u('dusk'), ...(day ? [.20, .28, .33, .30] : [.002, .008, .02, .55]));
         gl.uniform1f(u('shadow'), 1); gl.uniform2f(u('shift'), spring ? 1.4 : 2.2, spring ? 3.2 : 5.2); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
@@ -368,8 +422,8 @@
   }
 
   /* ---------- The pointer is a hand in the water ---------- */
-  const hand = { x: -9999, y: -9999, vx: 0, vy: 0, near: 0, live: 0 };      // live: fades once it rests, and the petals come back
-  const REACH = spring ? 96 : 84, BACK = spring ? .42 : .20, DRAG = spring ? 1.5 : 1.7, LIGHT = spring ? 1 : .62;
+  const hand = { x: -9999, y: -9999, vx: 0, vy: 0, near: 0, live: 0, seen: 0 };      // live: fades once it rests, and the petals come back
+  const REACH = spring ? 96 : 84, BACK = spring ? .42 : .20, DRAG = spring ? 1.5 : 1.7, LIGHT = spring ? 1 : .16;
   function move(i, dt) {
     const t = things; let ox = t[i + OX], oy = t[i + OY], vx = t[i + VX], vy = t[i + VY];
     if (hand.near) {
@@ -377,7 +431,7 @@
       if (dx < REACH && dx > -REACH && dy < REACH && dy > -REACH) {
         const r = Math.hypot(dx, dy) + .01, own = REACH * (.62 + .38 * Math.sin(i * 1.7) ** 2);      // no two give way at the same distance
         if (r < own) {
-          const f = (1 - r / own) ** 2 * LIGHT, speed = Math.hypot(hand.vx, hand.vy), out = f * (speed * 5.2 + 130 * hand.live) * dt;
+          const f = (1 - r / own) ** 2 * LIGHT, speed = Math.hypot(hand.vx, hand.vy), out = f * (speed * 5.2 + (spring ? 130 * hand.live : 0)) * dt;
           vx += dx / r * out + hand.vx * f * 2.6 * dt; vy += dy / r * out + hand.vy * f * 2.6 * dt; t[i + VA] += (dx * hand.vy - dy * hand.vx) / r * f * .032 * dt * 10;
         }
       }
@@ -400,6 +454,50 @@
     wake();
   }
 
+  // Petals like a hand: passing slowly, a few of them cling to it for some seconds. A quick one sends them flying.
+  let cling = 0;
+  function touch(x, y, dx, dy, speed) {
+    if (speed > 1250) { let n = 0; around(x, y, 62, (k, a, b, r) => { if (air.length > 120) return false; if (Math.random() < .35) return; const v = Math.min(560, speed * .17) * (.5 + .7 * Math.random()), l = Math.hypot(dx, dy) || 1; lift(k, { vx: dx / l * v + a / r * 50, vy: dy / l * v + b / r * 50, vh: .55 + Math.random() * 1.05, curl: (Math.random() - .5) * 2.4, spin: (Math.random() - .5) * 9 }); return ++n < 6; }); return; }
+    if (performance.now() < cling || speed < 60 || air.filter((f) => f.mode === 'held').length > 5) return;
+    around(x, y, 24, (k) => { if (things[k * FIELDS + SIZE] > 24) return; cling = performance.now() + 420; const a = Math.random() * TAU, d = 13 + Math.random() * 15; lift(k, { mode: 'held', hold: .10 + Math.random() * .10, dx: Math.cos(a) * d, dy: Math.sin(a) * d + 6, time: 2.6 + Math.random() * 3.2, spin: (Math.random() - .5) * 1.6 }); return false; });
+  }
+  // The moon in the water: touched, it breaks, and a small one stays in the hand until the water has calmed.
+  const moon = { since: 1e9 }, moonAt = () => [at.W * .785, 132 - Math.min(at.scroll * .5, 1600)];
+  function scoop(x, y) {
+    const [mx, my] = moonAt(); if (!spring || isDay() || moon.since < 7 || Math.hypot(x - mx, y - my) > 48) return false;
+    moon.since = 0; s.palm = [x, y, 0]; drop(mx, my + at.scroll, .9); return true;
+  }
+  // Leaves can be picked up. The nearest under the pointer, on the water or freshly fallen.
+  let grip = null, taken = false, hover = false, aimed = null;
+  function under(x, y) {
+    let best = null, near = 1; const y0 = y + at.scroll;
+    around(x, y, 36, (k, a, b, r) => { const d = r / (things[k * FIELDS + SIZE] * .5 + 5); if (d < near) { near = d; best = k; } });
+    for (const f of air) if (f.landed && f.last + f.stay - f.age > 2) { const d = Math.hypot(f.o[X] - x, f.o[Y] - y0) / (f.o[SIZE] * .5 + 5); if (d < near) { near = d; best = f; } }
+    return best;
+  }
+  const raise = (leaf, more) => (typeof leaf === 'number' ? lift(leaf, more) : Object.assign(leaf, { landed: false, age: 0, fade: 0, stay: 46 }, more));
+  const point = (leaf) => { const over = leaf !== null && leaf !== false; aimed = over ? leaf : null; if (over === hover) return; hover = over; root.style.cursor = grip ? 'grabbing' : over ? 'grab' : ''; };
+  function letGo() { if (!grip) return; const v = Math.hypot(grip.vx, grip.vy), k = .34 * Math.min(1, 420 / (v || 1)); Object.assign(grip, { mode: 'free', grip: false, vx: grip.vx * k, vy: grip.vy * k, vh: .05, spin: clamp(grip.vx * .004, -2, 2) + (Math.random() - .5) }); grip = null; hover = null; point(null); }
+  document.addEventListener('pointerdown', (event) => {
+    taken = false; if (spring || still() || !plan || event.button || event.target.closest?.(COVERED)) return;
+    const { clientX: x, clientY: y } = event, leaf = under(x, y) ?? aimed; if (leaf === null) return;      // it may just have rocked out from under the hand
+    taken = true;
+    if (event.pointerType === 'touch') { raise(leaf, { mode: 'free', h: .02, vh: 1.15, vx: (Math.random() - .5) * 110, vy: -20 - Math.random() * 40, spin: (Math.random() - .5) * 4 }); drop(x, y + at.scroll, .4); wake(); return; }
+    Object.assign(hand, { x, y, near: 1, live: 1 }); grip = raise(leaf, { mode: 'held', grip: true, hold: .34, dx: 0, dy: 0, vx: 0, vy: 0 }); drop(x, y + at.scroll, .34); hover = null; point(0); wake();
+  });
+  document.addEventListener('mousedown', (event) => { if (grip) event.preventDefault(); });      // a leaf is carried, not a selection drawn
+  for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, letGo);
+  // By night in autumn the hand carries a light. It follows a little late, and is put out when the hand has left.
+  function carry(dt) {
+    if (spring) {
+      moon.since += dt; const t = moon.since, there = ease(0, .5, t) * ease(4.9, 3.5, t); s.broken = t > 9 ? 0 : ease(0, .22, t) * (t < 3.6 ? 1 : ease(8.4, 3.6, t)); if (isDay()) s.broken = 0;
+      s.palm[2] = isDay() ? 0 : there; if (hand.near) { const k = Math.min(1, dt * 11); s.palm[0] += (hand.x - s.palm[0]) * k; s.palm[1] += (hand.y - s.palm[1]) * k; }
+      return;
+    }
+    const want = !isDay() && hand.near && hand.seen ? 1 : 0, l = s.lamp; if (want && l[2] < .02) { l[0] = hand.x; l[1] = hand.y; }
+    l[2] += (want - l[2]) * Math.min(1, dt * (want ? 2.6 : 1.4)); if (l[2] < .003) l[2] = 0; const k = Math.min(1, dt * 7); if (hand.near) { l[0] += (hand.x - l[0]) * k; l[1] += (hand.y - l[1]) * k; }
+  }
+
   /* ---------- Frames ---------- */
   let water = null, floats = null, raf = 0, last = 0, painted = 0, floated = 0, drawn = null, held = 0;
   // Fewer pixels where a machine is slow. If even the fewest do not help (a browser that allows only
@@ -419,16 +517,17 @@
     const gone = (now - last) / 1000 || .016, dt = Math.min(.05, gone), quiet = still(), moving = window.scrollY !== at.scroll; last = now;
     if (stale || moving) measure();
     if (!quiet) {
-      s.time += dt; hand.vx *= Math.exp(-7 * dt); hand.vy *= Math.exp(-7 * dt); hand.live *= Math.exp(-1.1 * dt); if (plan) drift(dt);
+      s.time += dt; hand.vx *= Math.exp(-7 * dt); hand.vy *= Math.exp(-7 * dt); hand.live *= Math.exp(-1.1 * dt); if (plan) { carry(dt); drift(dt); }
       if (s.rings) { s.rings = false; for (const d of s.drops) { d[2] += dt; if (d[3] * Math.exp(-.92 * d[2]) < .03) d[3] = 0; if (d[3] > 0) s.rings = true; } }
       judge(gone);
     }
     // Every new picture makes the browser put the whole screen together again. So both layers keep one
     // beat: at full speed under a hand or a scroll, half of it while something falls, a third at rest.
     const theme = root.dataset.theme, turned = drawn !== theme, size = at.W * 1e4 + at.H; held += quiet ? 0 : dt;
-    const beat = quiet || moving || turned || hand.live > .3 ? 0 : s.rings || air.some((one) => !one.landed) ? 28 : 44;
+    const flying = air.some((f) => !f.landed && (f.mode === 'held' || Math.abs(f.vx) + Math.abs(f.vy) > 90)), stirred = s.rings || s.broken > 0 || s.palm[2] > 0 || s.lamp[2] > 0 && hand.live > .1;
+    const beat = quiet || moving || turned || flying || hand.live > .3 ? 0 : stirred || air.some((f) => !f.landed) ? 28 : 44;
     if (now - floated >= beat) {
-      const wet = moving || s.rings ? 28 : at.scroll > at.H ? 120 : 60;                       // the water itself moves slowly, and further down there is little to see in it
+      const wet = moving || stirred ? 28 : at.scroll > at.H ? 120 : 60;                       // the water itself moves slowly, and further down there is little to see in it
       if (turned || (quiet ? moving && !soft || painted < 2 || water.drawnAt !== size : now - painted >= wet)) { if (water.draw()) { painted = now; water.drawnAt = size; } }
       floats.draw(held); held = 0; floated = now; if (painted) drawn = theme;
     }
@@ -439,16 +538,24 @@
 
   let far = 0;
   window.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch' || still()) return;
-    const { clientX: x, clientY: y } = event;
+    if (event.pointerType === 'touch' || still() || !plan) return;
+    const { clientX: x, clientY: y } = event, open = !event.target.closest?.(COVERED), passed = event.timeStamp - hand.seen; hand.seen = event.timeStamp;
     if (hand.near) {
       const dx = x - hand.x, dy = y - hand.y; hand.vx = clamp(hand.vx * .6 + dx * 7, -900, 900); hand.vy = clamp(hand.vy * .6 + dy * 7, -900, 900); far += Math.hypot(dx, dy);
-      if (far > 130) { far = 0; if (!event.target.closest?.(COVERED)) drop(x, y + at.scroll, clamp(Math.hypot(dx, dy) / 70, .10, .30)); }
+      if (far > 130) { far = 0; if (open && !grip) drop(x, y + at.scroll, clamp(Math.hypot(dx, dy) / 70, .10, .30)); }
+      if (spring) touch(x, y, dx, dy, passed > 0 && passed < 120 ? Math.hypot(dx, dy) / passed * 1000 : 0);
     }
     hand.x = x; hand.y = y; hand.near = hand.live = 1;
+    if (spring) { if (open) scoop(x, y); } else if (!grip) point(open ? under(x, y) : null);
   }, { passive: true });
-  root.addEventListener('pointerleave', () => { hand.near = 0; });
-  document.addEventListener('click', (event) => { if (!still() && plan && !event.target.closest(COVERED)) splash(event.clientX, event.clientY, 1); });
+  root.addEventListener('pointerleave', () => { hand.near = 0; letGo(); });
+  document.addEventListener('click', (event) => {
+    if (taken || still() || !plan || event.target.closest(COVERED)) { taken = false; return; }
+    const { clientX: x, clientY: y } = event;
+    if (spring) { if (scoop(x, y)) { s.palm[0] = x; s.palm[1] = y; } else whirl(x, y); wake(); return; }
+    // One leaf answers: first its shadow on the water, then the leaf.
+    splash(x, y, .4); const o = fresh(x, y + at.scroll); if (o && air.length < 60) aloft(o, { mode: 'fall', last: 2.9 + Math.random() * .7, fade: 1.6 });
+  });
   window.addEventListener('scroll', wake, { passive: true });
   let width = 0, tall = 0, resizing = 0;
   const reflow = () => { stale = true; wake(); window.clearTimeout(resizing); resizing = window.setTimeout(() => {

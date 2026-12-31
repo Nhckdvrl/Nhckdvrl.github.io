@@ -221,6 +221,25 @@
     holder.append(button, panel); toggle.before(holder);
   }
 
+  // The line beside the pause button first says what this site is about. After a while it turns
+  // into an invitation: every season, by day and by night, has something of its own to do.
+  const line = document.querySelector('.hero-note p');
+  if (line && scenes[season] && !reduce && window.matchMedia('(hover: hover)').matches) {
+    const INVITE = {
+      spring: ['Run a hand through the petals.', 'The moon is within reach.'],
+      summer: ['Press the sky, and it fizzes.', 'Hold a spark, then let it go.'],
+      autumn: ['Pick up a leaf. Let it fall.', 'Your hand carries a lantern.'],
+      winter: ['Hold still, and catch a snowflake.', 'Trace the stars with your hand.'],
+    };
+    const own = line.textContent, face = document.documentElement; let ready = false;
+    const say = () => {
+      const text = ready && INVITE[face.dataset.season] ? INVITE[face.dataset.season][face.dataset.theme === 'day' ? 0 : 1] : own; if (line.dataset.says === text) return; line.dataset.says = text;
+      line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished.then((fade) => { line.textContent = line.dataset.says; line.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, easing: 'ease-out' }); fade.cancel(); }, () => {});
+    };
+    line.dataset.says = own; window.setTimeout(() => { ready = true; say(); }, 6500);
+    new MutationObserver(say).observe(face, { attributes: true, attributeFilter: ['data-theme', 'data-season'] });
+  }
+
   // Music for the season, sung by Pearlfin (music.js) once Home has loaded; nothing plays before
   // someone presses her note. `id` is the number in the song's address on music.163.com, and a
   // season without a song has no note. While music is on, pages open over Home, so this may be one.
