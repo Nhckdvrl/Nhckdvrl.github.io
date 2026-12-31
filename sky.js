@@ -10,7 +10,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const random = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let n = Math.imul(seed ^ seed >>> 15, 1 | seed); n ^= n + Math.imul(n ^ n >>> 7, 61 | n); return ((n ^ n >>> 14) >>> 0) / 4294967296; };
   const isDay = () => root.dataset.theme === 'day';
-  const pond = () => root.dataset.season === 'spring' || root.dataset.season === 'autumn';      // one looks down on water then, and not up (pond.js)
+  const pond = () => root.dataset.season === 'spring' || root.dataset.season === 'autumn' || root.dataset.season === 'novel';      // one looks down on water then, and not up (pond.js), or into a picture (novel.js)
 
   /* ---------- Stars ---------- */
   // The sky over Nagoya at nine this evening: catalogue stars in their true places,
@@ -341,7 +341,7 @@
     const holder = document.createElement('div');
     holder.className = 'sea'; holder.setAttribute('aria-hidden', 'true');
     sea = document.createElement('canvas'); holder.append(sea);
-    if (root.dataset.season === 'winter' || pond()) {      // the goldfish is under the ice, or under what floats there
+    if (root.dataset.season === 'winter' || pond() && root.dataset.season !== 'novel') {      // the goldfish is under the ice, or under what floats there
       const den = document.createElement('div'); den.className = 'stage ice-stage'; den.dataset.stage = 'goldfish'; den.dataset.fit = '1.02'; den.dataset.turn = '.5'; den.dataset.pull = '90'; holder.append(den);
     }
     g2 = sea.getContext('2d');

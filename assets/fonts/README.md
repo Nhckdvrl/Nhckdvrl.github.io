@@ -17,3 +17,5 @@ From Google Fonts, cut down to single characters with the `text=` parameter of i
 
 - `song-sc-few.woff2`: Noto Serif SC, only the Chinese characters that appear in titles. A new Chinese title may need new characters; until they are added it falls back to the reader's own Song typeface.
 - `arrows.woff2`: six arrows from Inter (Rasmus Andersson), so they look the same on every device.
+
+- `dotgothic16-latin.woff2`: DotGothic16 (Fontworks), Latin only, as packaged by Fontsource. Every letter of the theme "2000", always at whole multiples of 16 dots; no other theme loads it.

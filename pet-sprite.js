@@ -288,7 +288,7 @@ export function createSpritePet(doc = document, win = window) {
     puppet.add(name, image);
     const rest = SHEETS[name].slice(), one = () => { if (!puppet || !rest.length) return; puppet.prepare(rest.shift()); (win.requestIdleCallback ?? win.setTimeout)(one); }; one();
   })().catch(() => {});
-  const fit = () => { const scale = clamp(play.clientWidth * Math.min(win.devicePixelRatio || 1, 3) / CELL.width, 1, 2.5), w = Math.round(VIEW.width * scale), h = Math.round(VIEW.height * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
+  const fit = () => { const scale = doc.documentElement.dataset.season === 'novel' ? play.clientWidth / CELL.width / (win.novel?.dot() || 2) : clamp(play.clientWidth * Math.min(win.devicePixelRatio || 1, 3) / CELL.width, 1, 2.5), w = Math.round(VIEW.width * scale), h = Math.round(VIEW.height * scale); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
 
   // She can be put anywhere in the window, and stays there for the visit. Near her own seat she sits down again.
   const PLACE = 'pet-place', room = () => [Math.max(8, doc.documentElement.clientWidth - dock.offsetWidth - 6), Math.max(8, win.innerHeight - dock.offsetHeight - 6)];
@@ -323,7 +323,7 @@ export function createSpritePet(doc = document, win = window) {
     if (glide) slide(owed);
     if (direction !== null && now - quiet > 7000) { direction = null; life.look(null, 0, 0); }      // nothing to look at any more
     for (const steps = Math.ceil(owed / .017), dt = owed / steps, i = { n: 0 }; i.n < steps; i.n++) life.step(dt, singing); owed = 0;
-    life.draw(); if (dock.dataset.ready !== 'true') dock.dataset.ready = 'true';
+    life.draw(); win.novel?.pearl(canvas); if (dock.dataset.ready !== 'true') dock.dataset.ready = 'true';
   }
   function reconcile() {
     win.cancelAnimationFrame(frame); frame = 0; dock.hidden = hidden; show.hidden = !hidden;

@@ -1,0 +1,294 @@
+/* 2000: the site as a visual novel. Loaded only for that theme, by the script in each head.
+   --m is one dot of the picture, --k one dot of the large letters and --d one of the small
+   ones, in px; novel.js keeps them to whole dots of the screen. */
+@font-face { font-family: "Dots"; src: url("./assets/fonts/dotgothic16-latin.woff2") format("woff2"); font-display: block; }
+html[data-season="novel"] {
+  --m: 2; --k: 2; --d: 1.5; --big: calc(16px * var(--k)); --small: calc(16px * var(--d)); --bar: calc(24px * var(--k)); --choice: calc(38px * var(--k)); --edge-x: calc(24px * var(--k));
+  --dots: "Dots", "MS Gothic", "SimSun", "Songti SC", "Hiragino Mincho ProN", "Noto Serif CJK SC", monospace;
+  --display: var(--dots); --sans: var(--dots); --song: var(--dots);
+  --paper: #0b0b26; --ink: #fff; --muted: #efeaf8; --faint: #c9c2e0; --caption: #d6d0ea; --accent: #ffdf8a; --star: #ffdf8a;
+  --line: rgba(255, 255, 255, .34); --line-strong: rgba(255, 255, 255, .7); --surface: none; --edge: none; --lift: none; --wash: transparent; --row: transparent; --code: rgba(255, 255, 255, .14);
+  --text: 1; --head: 1; --lead: 0; --wght: 400; --max: calc(560px * var(--k));
+  --mesh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath fill='%2304041a' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E") 0 0 / calc(2px * var(--m)) calc(2px * var(--m));
+  --deep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath fill='%2304041a' d='M0 0h2v1H1v1H0z'/%3E%3Cpath fill='%2304041a' fill-opacity='.62' d='M1 1h1v1H1z'/%3E%3C/svg%3E") 0 0 / calc(2px * var(--m)) calc(2px * var(--m));
+  --outline: calc(1px * var(--d)) calc(1px * var(--d)) 0 #000; background: #000; scroll-padding-top: calc(var(--bar) + 20px);
+}
+html[data-season="novel"] body { background: none; color: var(--ink); font: 400 var(--small)/1.5 var(--dots); letter-spacing: 0; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; text-shadow: var(--outline); }
+html[data-season="novel"] body::before, html[data-season="novel"] body::after, html[data-season="novel"] .sky::before, html[data-season="novel"] .sky::after, html[data-season="novel"] :is(.sky-layer, .sky-depth, .figures, .meteor, .scroll-light, .nav-glider, .sea, .creature-toggle) { display: none; }
+html[data-season="novel"] .sky { background: #000; }
+.novel-scene { position: absolute; top: 0; left: 0; image-rendering: pixelated; opacity: 0; }
+.novel-scene.is-ready { opacity: 1; }
+html[data-season="novel"] :is(.creature-canvas, .pet-dock .pet-play canvas, .pet-dock .pet-fallback) { visibility: hidden !important; }
+html[data-season="novel"] :is(h1, h2, h3, h4, p, a, li, span, b, strong, em, cite, i, time, code, button) { font-family: var(--dots); font-weight: 400; font-style: normal; letter-spacing: 0; font-variation-settings: normal; }
+html[data-season="novel"] .stage { position: fixed; right: auto; bottom: auto; margin: 0; opacity: 1; }
+html[data-season="novel"] :is(.news-stage, .voyage-stage) { display: none; }
+
+/* ---------- The system line, and the choices ---------- */
+html[data-season="novel"] body > header.nav-shell { position: fixed; top: 0; left: 0; right: 0; z-index: 12; display: flex; align-items: center; gap: calc(22px * var(--k)); width: 100%; height: var(--bar); margin: 0; padding: 0 calc(16px * var(--k)); background: var(--mesh); view-transition-name: none; }
+/* (Not quite opaque: Chrome leaves out what is behind an opaque bar fixed inside another one, at the wrong end of the window.) */
+html[data-season="novel"].is-scrolled body > header.nav-shell { background: rgba(8, 8, 30, .99); }
+html[data-season="novel"] .sky { view-transition-name: none; }
+html[data-season="novel"] .wordmark { display: none; }
+html[data-season="novel"] .nav-shell nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 0; height: var(--choice); margin: 0; padding: 0 calc(40px * var(--k)) 0 calc(28px * var(--k)); background: rgba(8, 8, 30, .99); -webkit-mask: none; mask: none; overflow: visible; }
+html[data-season="novel"] .nav-shell nav a { position: relative; min-height: calc(24px * var(--k)); padding: 0 0 0 calc(12px * var(--k)); color: #fff; font-size: var(--big); line-height: 1; transition: none; }
+html[data-season="novel"] .nav-shell nav a::before { content: ""; position: absolute; left: 0; top: 50%; width: calc(8px * var(--k)); height: calc(12px * var(--k)); margin-top: calc(-6px * var(--k)); background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; }
+html[data-season="novel"] .nav-shell nav a:is(.active, :hover, :focus-visible) { color: var(--accent); outline: 0; }
+html[data-season="novel"] .nav-shell nav:not(:hover, :focus-within) a.active::before, html[data-season="novel"] .nav-shell nav a:is(:hover, :focus-visible)::before { opacity: 1; }
+
+/* ---------- The message window ---------- */
+html[data-season="novel"] :is(.hero, .page-hero) { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; min-height: 100vh; min-height: 100svh; margin: 0; padding: var(--bar) var(--edge-x) calc(var(--choice) + 10px * var(--k)); }
+html[data-season="novel"] .hero-copy { position: relative; width: calc(500px * var(--k)); max-width: 100%; padding: calc(8px * var(--k)) calc(16px * var(--k)) calc(10px * var(--k)); background: var(--mesh); text-shadow: calc(1px * var(--k)) calc(1px * var(--k)) 0 #000, calc(1px * var(--k)) 0 0 #000, 0 calc(1px * var(--k)) 0 #000; }
+html[data-season="novel"] .page-hero > h1, html[data-season="novel"] .page-hero > :is(.page-lead, .hero-actions) { width: calc(500px * var(--k)); max-width: 100%; margin: 0; background: var(--mesh); text-shadow: calc(1px * var(--k)) calc(1px * var(--k)) 0 #000, calc(1px * var(--k)) 0 0 #000, 0 calc(1px * var(--k)) 0 #000; }
+html[data-season="novel"] .page-hero > h1 { padding: calc(8px * var(--k)) calc(16px * var(--k)) 0; }
+html[data-season="novel"] .page-hero > .page-lead { padding: 0 calc(16px * var(--k)) calc(10px * var(--k)); }
+html[data-season="novel"] :is(.hero, .page-hero) h1 { margin: 0; font-size: calc(32px * var(--k)); line-height: calc(40px * var(--k)); color: #fff; animation: none; }
+html[data-season="novel"] .hero h1 { padding: 0; }
+html[data-season="novel"] :is(.hero-lead, .page-lead) { max-width: none; color: #fff; font-size: var(--big); line-height: calc(24px * var(--k)); letter-spacing: 0; }
+html[data-season="novel"] .hero-lead strong { color: inherit; }
+html[data-season="novel"] main :is(cite, .arrow, code, b, i):not(.novel-more) { font-size: 1em; }
+html[data-season="novel"] .avatar-orbit { display: none; }
+@media (min-width: 640px) { html[data-season="novel"] .hero-copy { max-width: calc(100% - 150px * var(--k)); } }      /* she stands to the right of it */
+html[data-season="novel"] .hero .hero-actions { margin: 0; }
+html[data-season="novel"] .hero .hero-actions > .pill { display: none; }
+html[data-season="novel"] .hero-links { position: absolute; top: calc(18px * var(--k)); right: calc(16px * var(--k)); width: auto; margin: 0; gap: calc(14px * var(--k)); }
+html[data-season="novel"] .hero-links a { min-height: 0; color: #fff; font-size: var(--big); line-height: calc(20px * var(--k)); }
+html[data-season="novel"] .hero-links a:hover { color: var(--accent); }
+html[data-season="novel"] .hero-links svg { display: none; }
+html[data-season="novel"] :is(.hero-note, .hero-down) { display: none; }
+html[data-season="novel"] .pet-dock:not(.is-free) { position: fixed; top: auto; left: auto; right: calc(6px * var(--k)); bottom: calc(44px * var(--k)); z-index: 3; width: var(--she); margin: 0; }
+html[data-season="novel"] .pet-dock.is-out { z-index: 13; }
+html[data-season="novel"] { --she: calc(168px * var(--k)); }
+html[data-season="novel"].is-covered { --she: calc(64px * var(--k)); }
+/* While there is music she comes along to the other pages, in front of their pictures and not in them. */
+html[data-season="novel"].is-covered .pet-dock .pet-play canvas { visibility: visible !important; image-rendering: pixelated; }
+html[data-season="novel"] :is(.pet-motion, .pet-hide) { background: none; color: #fff; }
+
+/* ---------- Waiting for a click ---------- */
+.novel-more { display: none; }
+html[data-season="novel"] .novel-more { display: inline-block; width: calc(9px * var(--k)); height: calc(6px * var(--k)); margin-left: calc(6px * var(--k)); background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: 0; }
+html[data-season="novel"] .novel-more.is-here { opacity: 1; animation: novel-more 1s steps(2, jump-none) infinite alternate; }
+html[data-season="novel"]:is(.is-still, .is-reading) .novel-more { animation: none; }
+@keyframes novel-more { to { transform: translateY(calc(3px * var(--k))); } }
+html[data-season="novel"] main .is-typing.is-typing, html[data-season="novel"] main .is-typing.is-typing * { color: transparent !important; text-shadow: none !important; }
+::highlight(said) { color: #fff; text-shadow: calc(1px * var(--k, 2)) calc(1px * var(--k, 2)) 0 #000; }
+
+/* ---------- The system line ---------- */
+.novel-menu { display: flex; align-items: center; gap: calc(12px * var(--k)); }
+html[data-season="novel"] .novel-menu button { min-height: calc(20px * var(--k)); padding: 0; border: 0; background: none; color: #fff; font: 400 var(--big)/1 var(--dots); text-shadow: inherit; cursor: pointer; }
+html[data-season="novel"] .novel-menu button:is(:hover, :focus-visible, .is-on) { color: var(--accent); outline: 0; }
+html[data-season="novel"] .novel-menu button.is-on { text-decoration: underline; text-decoration-thickness: calc(1px * var(--k)); text-underline-offset: calc(3px * var(--k)); }
+html[data-season="novel"] .season { margin-left: auto; }
+html[data-season="novel"] :is(.theme-toggle, .season-toggle) { width: auto; height: calc(20px * var(--k)); border-radius: 0; color: #fff; box-shadow: none; text-shadow: inherit; }
+html[data-season="novel"] :is(.theme-toggle, .season-toggle) svg { display: none; }
+html[data-season="novel"] .season-toggle::after { content: "Seasons"; font: 400 var(--big)/1 var(--dots); }
+html[data-season="novel"] .theme-toggle::after { content: "Night"; font: 400 var(--big)/1 var(--dots); }
+html[data-season="novel"][data-hour="night"] .theme-toggle::after { content: "Dusk"; }
+html[data-season="novel"] :is(.theme-toggle, .season-toggle):is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--accent); box-shadow: none; outline: 0; }
+.novel-clock { color: #fff; font: 400 var(--big)/1 var(--dots); white-space: nowrap; }
+html[data-season="novel"] .season-panel { top: calc(24px * var(--k)); right: 0; padding: calc(6px * var(--k)); border-radius: 0; background: #08081e; box-shadow: 0 0 0 calc(1px * var(--k)) #fff; transition: none; transform: none; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-season="novel"] .season-panel { grid-template-columns: repeat(2, min(146px, 50vw - 34px)); }
+html[data-season="novel"] .season-panel :is(b, span) { padding: 0; white-space: nowrap; }
+html[data-season="novel"] .season-panel button { padding: 4px 4px 8px; border-radius: 0; font: 400 16px/1.2 var(--dots); }
+html[data-season="novel"] .season-panel button:hover { background: none; color: var(--accent); }
+html[data-season="novel"] .season-panel i { border-radius: 0; }
+html[data-season="novel"] .season-panel b { font: 400 16px/1.2 var(--dots); }
+html[data-season="novel"] .season-panel span { font-size: 16px; }
+
+/* ---------- What is told after the first picture ---------- */
+html[data-season="novel"] main { padding-bottom: calc(var(--choice) + 16px * var(--k)); }
+html[data-season="novel"] .wrap { width: min(calc(100% - 2 * var(--edge-x)), var(--max)); }
+html[data-season="novel"] :is(.hero, .page-hero).wrap { width: 100%; max-width: none; }
+html[data-season="novel"] main > :is(.block, .blog-list) { margin-top: calc(12px * var(--k)); padding: calc(18px * var(--k)) calc(20px * var(--k)) calc(20px * var(--k)); border: 0; background: var(--deep); }
+html[data-season="novel"] .reveal { opacity: 1; transform: none; animation: none; }
+html[data-season="novel"] :is(.hero-copy, .page-hero, .article-head, .about-head) > * { animation: none; }
+html[data-season="novel"] :is(h2, .block-head, .split-head > h2) { color: var(--accent); font-size: var(--big); line-height: 1.3; }
+html[data-season="novel"] .split { grid-template-columns: calc(124px * var(--k)) minmax(0, 1fr); column-gap: calc(16px * var(--k)); }
+html[data-season="novel"] .split-head > h2 { top: calc(var(--bar) + 14px * var(--k)); }
+html[data-season="novel"] .block-head { margin-bottom: calc(10px * var(--k)); }
+html[data-season="novel"] main :is(h3, h3 a) { color: #fff; font-size: var(--big); line-height: 1.25; }
+html[data-season="novel"] main :is(.news ul li, .news time, .news time span, .directions p, .project-grid p, .summary, .authors, .authors strong, .paper-drawer p, .showcase-body p, .showcase-body .showcase-credit, .exp-role, .exp-text, .edu-detail, .cross-note, .about-rest > p, .facts p, .facts span, .about address, .voyage-list p, .badge, .badges, .badges span, .exp-date, .tags, .tags li, .blog-date, .blog-date span, .blog-row p, .blog-meta), html[data-season="novel"] .footer, html[data-season="novel"] .footer :is(a, p, button) { font: 400 var(--small)/1.5 var(--dots); letter-spacing: 0; }
+html[data-season="novel"] .authors sup { color: var(--accent); }
+html[data-season="novel"] :is(.news > li, .paper-card, .facts > div, .experience-block) { border-color: rgba(255, 255, 255, .3); border-top-width: calc(1px * var(--d)); }
+html[data-season="novel"] .news > li { grid-template-columns: calc(78px * var(--d)) minmax(0, 1fr); padding-block: calc(9px * var(--k)); }
+html[data-season="novel"] .news > li:first-child { padding-top: 0; }
+html[data-season="novel"] .news ul { gap: calc(5px * var(--k)); }
+html[data-season="novel"] .news ul li { max-width: none; }
+html[data-season="novel"] :is(.news a, .cross-note a, .about-rest > p:not([class]) a, .showcase-credit a) { color: var(--accent); background: none; text-decoration: underline; text-decoration-thickness: calc(1px * var(--d)); text-underline-offset: calc(3px * var(--d)); }
+html[data-season="novel"] :is(.news a, .cross-note a, .about-rest > p:not([class]) a, .showcase-credit a):hover { color: #fff; }
+
+/* Buttons are choices: a gold mark, and no box. */
+html[data-season="novel"] .pill { position: relative; min-height: calc(20px * var(--d)); padding: 0 0 0 calc(12px * var(--d)); border-radius: 0; background: none; box-shadow: none; color: #fff; font: 400 var(--small)/1.25 var(--dots); text-shadow: inherit; }
+html[data-season="novel"] .pill:is(:hover, :focus-visible) { color: var(--accent); box-shadow: none; outline: 0; }
+html[data-season="novel"] .pill:active { transform: none; }
+html[data-season="novel"] .pill::before { content: ""; position: absolute; left: 0; top: 50%; width: calc(6px * var(--d)); height: calc(10px * var(--d)); margin-top: calc(-5px * var(--d)); background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+html[data-season="novel"] .pill svg { display: none; }
+html[data-season="novel"] .paper-toggle[aria-expanded="true"] { color: var(--accent); box-shadow: none; }
+html[data-season="novel"] .paper-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+html[data-season="novel"] .card-actions { gap: calc(4px * var(--d)) calc(18px * var(--d)); }
+html[data-season="novel"] .page-hero > .hero-actions { display: flex; flex-wrap: wrap; gap: 0 calc(20px * var(--k)); padding: 0 calc(16px * var(--k)) calc(10px * var(--k)); }
+html[data-season="novel"] .page-hero > .hero-actions .pill { min-height: calc(24px * var(--k)); font-size: var(--big); padding-left: calc(12px * var(--k)); }
+
+html[data-season="novel"] .directions { gap: calc(16px * var(--k)); }
+html[data-season="novel"] .directions svg { display: none; }
+html[data-season="novel"] .directions h3 { margin-top: 0; }
+html[data-season="novel"] .paper-card { column-gap: calc(18px * var(--k)); padding-block: calc(16px * var(--k)); }
+html[data-season="novel"] .paper-card:first-child { padding-top: calc(4px * var(--k)); border-top: 0; }
+html[data-season="novel"] .paper-card:last-child { padding-bottom: 0; }
+html[data-season="novel"] .paper-card h3 { margin: calc(4px * var(--k)) 0; }
+html[data-season="novel"] .paper-card .card-actions { margin-top: calc(8px * var(--k)); }
+html[data-season="novel"] .paper-figure { border-radius: 0; background: #0a1020; box-shadow: 0 0 0 calc(1px * var(--k)) rgba(255, 255, 255, .8); }
+html[data-season="novel"] .paper-drawer { border-radius: 0; background: rgba(4, 4, 26, .9); box-shadow: 0 0 0 calc(1px * var(--k)) rgba(255, 255, 255, .5); }
+html[data-season="novel"] :is(.paper-drawer--bib code, .copy-bib) { font: 400 16px/1.5 var(--dots); }
+
+html[data-season="novel"] .showcase { gap: calc(12px * var(--k)); margin-top: calc(12px * var(--k)); padding-bottom: 0; }
+html[data-season="novel"] .card { border-radius: 0; background: var(--deep); box-shadow: none; }
+html[data-season="novel"] .card::after { display: none; }
+html[data-season="novel"] .showcase-card { padding: calc(8px * var(--k)); }
+html[data-season="novel"] .showcase-media { position: relative; border-radius: 0; box-shadow: 0 0 0 calc(1px * var(--k)) rgba(255, 255, 255, .8); }
+html[data-season="novel"] .showcase-media img { transform: none; transition: none; }
+.novel-print { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+html[data-season="novel"] .showcase-card:is(:hover, :focus-within) .novel-print { visibility: hidden; }
+html[data-season="novel"] .showcase-body { padding: calc(8px * var(--k)) calc(4px * var(--k)) calc(2px * var(--k)); }
+html[data-season="novel"] .showcase-body h2, html[data-season="novel"] .showcase-body h2 a { margin: 0; color: #fff; font-size: var(--big); }
+html[data-season="novel"] .showcase-card:hover h2 a { color: var(--accent); }
+html[data-season="novel"] .showcase-body .card-actions { padding-top: calc(8px * var(--k)); }
+
+html[data-season="novel"] .project-grid { gap: calc(16px * var(--k)); }
+html[data-season="novel"] .project-grid .card { padding: 0; background: none; }
+html[data-season="novel"] .project-grid p { margin: calc(3px * var(--k)) 0 calc(5px * var(--k)); }
+html[data-season="novel"] .project-grid .card:hover h3 a { color: var(--accent); }
+
+html[data-season="novel"] .org { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(16px * var(--k)); }
+html[data-season="novel"] .org-logo { padding: 0; }
+html[data-season="novel"] .exp-text { margin-top: calc(6px * var(--k)); }
+
+/* On Home she stands beside the words all the way down. */
+@media (min-width: 1000px) { html[data-season="novel"] main > .hero ~ .block { width: calc(500px * var(--k)); max-width: calc(100% - 198px * var(--k)); margin-inline: var(--edge-x) auto; } }
+
+/* Home ends with the choices themselves, so the card with the same links is not needed. */
+html[data-season="novel"] main > section:has(> .voyage) { display: none; }
+
+html[data-season="novel"] .blog-row { border: 0; padding: 0; }
+html[data-season="novel"] .blog-row h2 { color: #fff; font-size: var(--big); }
+html[data-season="novel"] .blog-row:hover h2 { color: var(--accent); }
+
+html[data-season="novel"] .about.wrap { display: block; width: 100%; max-width: none; padding: 0; }
+html[data-season="novel"] .about-photo { display: none; }
+html[data-season="novel"] .about-rest { width: min(calc(100% - 2 * var(--edge-x)), var(--max)); margin: calc(12px * var(--k)) auto 0; padding: calc(18px * var(--k)) calc(20px * var(--k)) calc(20px * var(--k)); background: var(--deep); }
+html[data-season="novel"] .about-rest h2 { margin: calc(16px * var(--k)) 0 calc(6px * var(--k)); }
+html[data-season="novel"] .about-rest > p:not([class]) { max-width: none; margin-bottom: calc(6px * var(--k)); }
+html[data-season="novel"] .facts > div { grid-template-columns: calc(80px * var(--d)) minmax(0, 1fr); padding: calc(5px * var(--k)) 0; }
+html[data-season="novel"] :is(.about-links, .contact-email) { margin: calc(8px * var(--k)) 0; }
+
+/* ---------- The first picture of About, and of an article ---------- */
+html[data-season="novel"] :is(.about-head, .article-head) { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; margin: 0; padding: var(--bar) var(--edge-x) calc(var(--choice) + 10px * var(--k)); border: 0; }
+html[data-season="novel"] :is(.about-head, .article-head) > * { width: calc(500px * var(--k)); max-width: 100%; margin: 0; padding: 0 calc(16px * var(--k)); background: var(--mesh); color: #fff; font: 400 var(--big)/calc(24px * var(--k)) var(--dots); letter-spacing: 0; text-shadow: calc(1px * var(--k)) calc(1px * var(--k)) 0 #000, calc(1px * var(--k)) 0 0 #000, 0 calc(1px * var(--k)) 0 #000; }
+html[data-season="novel"] :is(.about-head, .article-head) > h1 { font-size: calc(32px * var(--k)); line-height: calc(40px * var(--k)); }
+html[data-season="novel"] :is(.about-head, .article-head) > :first-child { padding-top: calc(8px * var(--k)); }
+html[data-season="novel"] :is(.about-head, .article-head) > :last-child { padding-bottom: calc(10px * var(--k)); }
+html[data-season="novel"] .article-head > h1 { font-size: calc(24px * var(--k)); line-height: calc(32px * var(--k)); }
+html[data-season="novel"] .article-head > .dek { line-height: calc(23px * var(--k)); }
+html[data-season="novel"] .article-head > :is(.article-meta, .article-tags) { gap: 0 calc(12px * var(--d)); font-size: var(--small); line-height: calc(20px * var(--d)); }
+html[data-season="novel"] .article-head > .article-tags { display: none; }
+html[data-season="novel"] .article-tags li { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+
+/* ---------- The article ---------- */
+html[data-season="novel"] .latent-article { width: 100%; max-width: none; padding-top: 0; font: 400 var(--small)/1.7 var(--dots); }
+html[data-season="novel"] .back-link { position: absolute; top: calc(var(--bar) + 8px * var(--k)); left: var(--edge-x); color: #fff; font: 400 var(--small)/1.5 var(--dots); }
+html[data-season="novel"] .latent-article .article-toc { position: static; width: min(calc(100% - 2 * var(--edge-x)), var(--max)); max-height: none; margin: calc(12px * var(--k)) auto 0; padding: calc(14px * var(--k)) calc(20px * var(--k)); border: 0; border-radius: 0; background: var(--deep); opacity: 1; pointer-events: auto; font: inherit; }
+html[data-season="novel"] .latent-article .article-toc summary { color: var(--accent); font: inherit; pointer-events: auto; }
+html[data-season="novel"] .latent-article .article-toc ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(16px * var(--k)); }
+html[data-season="novel"] .latent-article .article-toc li { padding: calc(1px * var(--k)) 0; border: 0; }
+html[data-season="novel"] .latent-article .article-toc a { color: #fff; font: inherit; }
+html[data-season="novel"] .latent-article .article-toc a:hover { color: var(--accent); }
+html[data-season="novel"] .latent-prose { width: min(calc(100% - 2 * var(--edge-x)), var(--max)); margin: calc(12px * var(--k)) auto 0; padding: calc(18px * var(--k)) calc(20px * var(--k)) calc(20px * var(--k)); background: var(--deep); font: 400 var(--small)/1.85 var(--dots); }
+html[data-season="novel"] .latent-prose :is(h2, h3, strong, p, li, td, th, caption) { font-family: var(--dots); font-weight: 400; letter-spacing: 0; }
+html[data-season="novel"] .latent-prose h2 { margin: calc(24px * var(--k)) 0 calc(8px * var(--k)); padding-top: calc(12px * var(--k)); border-top: calc(1px * var(--d)) solid rgba(255, 255, 255, .3); color: var(--accent); font-size: var(--big); }
+html[data-season="novel"] .latent-prose h3 { color: var(--accent); font-size: var(--small); }
+html[data-season="novel"] .latent-prose strong { color: var(--accent); }
+html[data-season="novel"] .latent-prose :is(table, th, td, caption, .table-hint, .references, .references li, .reference-back, .back-to-top, .back-to-top a), html[data-season="novel"] .latent-article .back-to-top { font-size: var(--small); }
+html[data-season="novel"] .latent-prose .citation { font-size: calc(8px * var(--d)); }
+html[data-season="novel"] .latent-prose math { text-shadow: none; }
+html[data-season="novel"] .latent-prose :is(code, .math-block, .table-scroll, table, th, caption) { border-radius: 0; }
+
+
+html[data-season="novel"] .footer { width: 100%; max-width: none; margin: 0; padding: calc(8px * var(--k)) var(--edge-x) calc(var(--choice) + 8px * var(--k)); background: #08081e; }
+html[data-season="novel"] main:has(+ .footer) { padding-bottom: calc(16px * var(--k)); }
+html[data-season="novel"] .footer > div { gap: calc(16px * var(--d)); }
+
+/* ---------- Her note, and the player ---------- */
+html[data-season="novel"] .pet-music { border-radius: 0; background: #08081e; color: #fff; box-shadow: 0 0 0 calc(1px * var(--d)) #fff; font: 400 16px/1 var(--dots); }
+html[data-season="novel"] .is-singing .pet-music { background: var(--accent); color: #08081e; text-shadow: none; }
+html[data-season="novel"] .music-card.music-card { --bubble: #08081e; right: calc(8px * var(--k)); border-radius: 0; box-shadow: 0 0 0 calc(1px * var(--k)) #fff; font: 400 16px/1.2 var(--dots); }
+html[data-season="novel"] .music-card:not(.is-placed) { bottom: calc(var(--choice) + var(--she) * 1.084 + 26px * var(--k)); }
+html[data-season="novel"] .music-card::after { display: none; }
+html[data-season="novel"] .music-frame { border-radius: 0; }
+html[data-season="novel"] .music-card :is(a, button) { border-radius: 0; background: none; box-shadow: none; color: #fff; font: inherit; }
+html[data-season="novel"] .music-card :is(a, button):is(:hover, :focus-visible) { color: var(--accent); }
+
+/* ---------- Save and Load ---------- */
+.novel-file { position: fixed; inset: 0; z-index: 30; display: grid; align-content: center; justify-content: center; gap: calc(10px * var(--k)); padding: calc(10px * var(--k)); overflow: auto; background: rgba(4, 4, 26, .9); color: #fff; }
+.novel-file[hidden] { display: none; }
+.novel-file-head { display: flex; align-items: baseline; gap: calc(14px * var(--k)); }
+.novel-file-head strong { color: var(--accent); font-size: calc(32px * var(--k)); line-height: 1.1; }
+.novel-file-head button { margin-left: auto; }
+.novel-file button { padding: 0; border: 0; background: none; color: #fff; font: 400 var(--small)/1.4 var(--dots); text-shadow: inherit; text-align: left; cursor: pointer; }
+.novel-file button:disabled { opacity: .5; cursor: default; }
+.novel-file button:is(:hover, :focus-visible):not(:disabled) { color: var(--accent); outline: 0; }
+.novel-slots { display: grid; grid-template-columns: repeat(3, calc(160px * var(--k))); gap: calc(10px * var(--k)) calc(12px * var(--k)); }
+.novel-file .novel-slot { display: grid; grid-template-columns: 1fr; gap: calc(1px * var(--k)); align-content: start; }
+.novel-slot :is(img, .novel-empty) { display: block; width: 100%; height: auto; aspect-ratio: 160 / 96; margin-bottom: calc(3px * var(--k)); background: var(--mesh) #1a1a48; image-rendering: pixelated; box-shadow: 0 0 0 calc(1px * var(--k)) rgba(255, 255, 255, .7); }
+.novel-slot:is(:hover, :focus-visible):not(:disabled) :is(img, .novel-empty) { box-shadow: 0 0 0 calc(2px * var(--k)) var(--accent); }
+.novel-slot :is(b, span) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---------- Only the picture ---------- */
+html.is-bare body > :is(header, main, footer) { visibility: hidden; }
+html.is-bare body > main :is(.pet-dock, .pet-play) { visibility: visible; }
+html.is-leaving body > :is(header, main, footer) { opacity: 0; transition: opacity .3s steps(4); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 999px) {
+  html[data-season="novel"] .split { grid-template-columns: minmax(0, 1fr); row-gap: calc(8px * var(--k)); }
+  html[data-season="novel"] .split-head > h2 { position: static; }
+  html[data-season="novel"] .about.split { display: block; }
+}
+@media (max-width: 639px) {
+  html[data-season="novel"] { --edge-x: 12px; --bar: 40px; --choice: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  html[data-season="novel"] body > header.nav-shell { justify-content: space-between; gap: 6px; padding: 0 12px; }
+  .novel-menu { display: contents; }
+  html[data-season="novel"] .novel-menu button, html[data-season="novel"] :is(.theme-toggle, .season-toggle) { min-height: 40px; }
+  html[data-season="novel"] .season { margin-left: 0; }
+  .novel-menu .novel-pause, .novel-clock { display: none; }
+  html[data-season="novel"] .season-panel { top: 40px; right: -50px; }
+  html[data-season="novel"] .nav-shell nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-content: center; padding: 0 20px env(safe-area-inset-bottom, 0px) 14px; }
+  html[data-season="novel"] .nav-shell nav a { min-height: 42px; padding-left: 14px; }
+  html[data-season="novel"] .nav-shell nav a::before { width: 8px; height: 12px; margin-top: -6px; }
+  html[data-season="novel"] :is(.hero, .page-hero, .about-head, .article-head) { padding-bottom: calc(var(--choice) + 12px); }
+  html[data-season="novel"] .hero-copy { padding: 10px 14px 12px; }
+  html[data-season="novel"] .page-hero > h1 { padding: 12px 14px 0; }      /* heights in fours: the patterns of the parts have to meet */
+  html[data-season="novel"] .page-hero > .page-lead { padding: 0 14px 12px; }
+  html[data-season="novel"] :is(.about-head, .article-head) > * { padding-inline: 14px; }
+  html[data-season="novel"] .hero-links { position: static; margin-top: 6px; }
+  html[data-season="novel"] .hero-links a { min-height: 36px; }
+  html[data-season="novel"], html[data-season="novel"].is-covered { --she: 88px; }
+  html[data-season="novel"] .pet-dock.is-out .pet-play canvas { visibility: visible !important; image-rendering: pixelated; }
+  html[data-season="novel"] .pet-dock.is-out:not(.is-free) { right: 12px; bottom: calc(var(--choice) + 6px); }
+  html[data-season="novel"] .pet-dock:not(.is-free, .is-out) { position: relative; order: -1; right: auto; bottom: auto; align-self: flex-end; width: 150px; margin: 0 4px 2px 0; }
+  html[data-season="novel"] .hero > .pet-dock { order: 0; }
+  html[data-season="novel"] .hero > .hero-copy { order: 1; }
+  html[data-season="novel"] main > :is(.block, .blog-list), html[data-season="novel"] :is(.about-rest, .latent-prose) { padding: 18px 14px 20px; }
+  html[data-season="novel"] .latent-article .article-toc { padding: 14px; }
+  html[data-season="novel"] .latent-article .article-toc ol { grid-template-columns: minmax(0, 1fr); }
+  html[data-season="novel"] .latent-article .article-toc li { padding: 6px 0; }
+  html[data-season="novel"] :is(.paper-card, .directions, .showcase, .org) { grid-template-columns: minmax(0, 1fr); }
+  html[data-season="novel"] .paper-card > * { grid-column: 1; grid-row: auto; }
+  html[data-season="novel"] .paper-figure { margin-bottom: 14px; }
+  html[data-season="novel"] .org-aside { grid-column: 1; grid-row: auto; flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  html[data-season="novel"] .news > li { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding-block: 16px; }
+  html[data-season="novel"] .news time span { display: inline; margin-left: 8px; }
+  html[data-season="novel"] .facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 0; }
+  html[data-season="novel"] .pill { min-height: 36px; }
+  .novel-file { align-content: start; justify-content: stretch; padding: 16px 14px 24px; }
+  .novel-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+  .novel-file button { min-height: 36px; }
+}
