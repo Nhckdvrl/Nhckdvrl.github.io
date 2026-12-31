@@ -581,8 +581,10 @@
     let next = null, growing = false, wanted = false, held = null, timer = 0, x = 0, y = 0, from = [0, 0];
     const prepare = () => {
       if (growing || next || !isDay()) return; growing = true; const work = grow(Math.random);
-      const go = (rest) => { if (document.hidden) { window.setTimeout(go, 1500); return; } const until = performance.now() + Math.min(7, Math.max(3, rest?.timeRemaining?.() ?? 5)); do { const one = work.next(); if (one.done) { next = one.value; growing = false; if (wanted) { wanted = false; come(); } return; } } while (performance.now() < until); idle(go); };
-      idle(go);
+      // In the idle moments of the page, but not for ever: a busy one has few of them. And at once when a hand is already waiting.
+      const soon = () => { if (wanted) window.setTimeout(go, 4); else if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 160 }); else window.setTimeout(go, 40); };
+      const go = (rest) => { if (document.hidden) { window.setTimeout(go, 1500); return; } const until = performance.now() + (wanted ? 9 : Math.min(7, Math.max(4, rest?.timeRemaining?.() ?? 4))); do { const one = work.next(); if (one.done) { next = one.value; growing = false; if (wanted) { wanted = false; come(); } return; } } while (performance.now() < until); soon(); };
+      soon();
     };
     const lose = (blown) => {
       window.clearTimeout(timer); if (!held) return; const { box, flake, coming } = held; held = null; root.style.cursor = '';
